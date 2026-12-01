@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261118d">
+  <link rel="stylesheet" href="style.css?v=20261201a">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-REX8G8DYST"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -42,7 +42,7 @@
   </script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="ambient-field.js?v=20261118b" defer></script>
-  <script src="script.js?v=20261118d" defer></script>
+  <script src="script.js?v=20261201a" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -262,6 +262,7 @@
           <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="Palimpsest teaser and method">
             <div class="media-stage"><img class="media-primary" src="assets/projects/palimpsest-teaser.webp" alt="Palimpsest teaser showing how an agent builds, revisits, evolves, and reads a persistent spatial world belief" width="1671" height="978" loading="lazy">
             <img class="media-secondary" src="assets/projects/palimpsest-method.webp" alt="Palimpsest method for building, evolving, and reading layered spatial beliefs" width="1200" height="676" loading="lazy"></div>
+            <button class="media-video" type="button" data-video-open="palimpsest-video" aria-label="Play the Palimpsest explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show Palimpsest method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
           </div>
           <div class="publication-body">
@@ -269,7 +270,7 @@
             <h3>Palimpsest: Spatial Belief Improvement through Self-Evolving Agents</h3>
             <p class="authors"><strong>Tianjun Gu</strong>, Shao Zeng, Ruixin Zhang, Chenghua Gong, Haoran Li, Haonan Wang, Yuan Xie, Jingyu Gong, Jingyun Zhang, Jun Wang, Rizen Guo, Lizhuang Ma, Shouhong Ding, Xin Tan</p>
             <p class="summary"><strong>What it contributes.</strong> A self-evolving agent that builds an executable spatial world from video, revisits relevant observations, and writes accepted revisions back for spatial programs to use.</p>
-            <div class="paper-links"><a href="https://arxiv.org/abs/2611.40627" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.40627" target="_blank" rel="noopener">PDF</a><a href="https://grady10086.github.io/tianjungu.github.io/palimpsest/" target="_blank" rel="noopener">Project</a><a href="https://www.alphaxiv.org/abs/2611.40627" target="_blank" rel="noopener">alphaXiv</a></div>
+            <div class="paper-links"><a href="https://arxiv.org/abs/2611.40627" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.40627" target="_blank" rel="noopener">PDF</a><a href="https://grady10086.github.io/tianjungu.github.io/palimpsest/" target="_blank" rel="noopener">Project</a><a href="palimpsest/assets/palimpsest-video.mp4" data-video-open="palimpsest-video">Video</a><a href="https://www.alphaxiv.org/abs/2611.40627" target="_blank" rel="noopener">alphaXiv</a></div>
           </div>
         </article>
 
@@ -475,5 +476,11 @@
       <a href="#about">Back to top <i data-lucide="arrow-up" aria-hidden="true"></i></a>
     </div>
   </footer>
+  <dialog class="video-dialog" id="palimpsest-video" aria-label="Palimpsest explainer video">
+    <button class="video-close" type="button" data-video-close aria-label="Close video"><i data-lucide="x" aria-hidden="true"></i></button>
+    <video controls playsinline preload="none" poster="palimpsest/assets/video-poster.jpg">
+      <source src="palimpsest/assets/palimpsest-video.mp4" type="video/mp4">
+    </video>
+  </dialog>
 </body>
 </html>

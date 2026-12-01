@@ -3459,3 +3459,66 @@ body.companion-active .wordmark-mark img {
   font-weight: 700;
   text-transform: uppercase;
 }
+
+/* Paper video: thumbnail pill + lightbox player */
+.media-video {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  min-height: 30px;
+  padding: 0 10px 0 8px;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  background: rgba(119, 83, 68, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 4px;
+  box-shadow: 0 5px 16px rgba(20, 28, 43, 0.18);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 4;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.media-video:hover { background: rgba(164, 120, 100, 0.95); transform: translateY(-1px); }
+.media-video:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
+.media-video svg { width: 12px; height: 12px; fill: currentColor; stroke-width: 1.8; }
+
+.video-dialog {
+  width: min(1100px, 94vw);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #15110e;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.5);
+  overflow: visible;
+}
+
+.video-dialog::backdrop { background: rgba(14, 18, 26, 0.72); backdrop-filter: blur(4px); }
+.video-dialog video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #15110e; }
+
+.video-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: #fff;
+  background: #26364d;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.video-close svg { width: 16px; height: 16px; }
+
+@media (max-width: 640px) {
+  .video-close { top: -42px; right: 0; }
+}

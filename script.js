@@ -394,3 +394,23 @@ document.addEventListener("click", (event) => {
     });
   }
 });
+
+// Paper video lightbox
+document.querySelectorAll("[data-video-open]").forEach((trigger) => {
+  const dialog = document.getElementById(trigger.dataset.videoOpen);
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const video = dialog.querySelector("video");
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    dialog.showModal();
+    video.play().catch(() => {});
+  });
+});
+
+document.querySelectorAll(".video-dialog").forEach((dialog) => {
+  const video = dialog.querySelector("video");
+  dialog.querySelector("[data-video-close]")?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => video.pause());
+});
