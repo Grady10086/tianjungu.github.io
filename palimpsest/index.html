@@ -207,6 +207,7 @@ a { color: inherit }
 .path-wrap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: clamp(1rem, 3vw, 2rem) }
 #gain { width: 100%; height: auto; display: block }
 #gain text { font-family: var(--f-body) }
+#gain .halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round }
 
 /* cases */
 .cases { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 2rem; align-items: center }
@@ -801,13 +802,14 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { fn(); io.disconnect(); } }, { threshold: th }); io.observe(el); }
 
 (() => { // rings (Fig. 1)
-  const svg = $('#rings'), NS = 'http://www.w3.org/2000/svg', cx = 260, cy = 260;
+  const svg = $('#rings'), NS = 'http://www.w3.org/2000/svg', cx = 260, cy = 260, PH = innerWidth < 560;
+  if (PH) svg.setAttribute('viewBox', '-56 -14 632 560');
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const slot = 2 * Math.PI / 7, gap = .07;
   const arc = (r, a0, a1) => { const x0 = cx + r * Math.sin(a0), y0 = cy - r * Math.cos(a0), x1 = cx + r * Math.sin(a1), y1 = cy - r * Math.cos(a1);
     return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1},${y1}`; };
   const c1 = el('text', { x: cx, y: cy - 4, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 600, fill: '#775344', 'font-family': 'Newsreader, Georgia, serif' }); c1.textContent = '67.2';
-  const c2 = el('text', { x: cx, y: cy + 20, 'text-anchor': 'middle', 'font-size': 11, fill: '#6F5F55', 'letter-spacing': '1.5' }); c2.textContent = 'SEVEN-TASK MEAN';
+  const c2 = el('text', { x: cx, y: cy + 20, 'text-anchor': 'middle', 'font-size': PH ? 16 : 11, fill: '#6F5F55', 'letter-spacing': '1.5' }); c2.textContent = 'SEVEN-TASK MEAN';
   const radii = [200, 160, 120], arcs = [];
   SYS.forEach(([name, v, color], si) => {
     const r = radii[si];
@@ -822,8 +824,8 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
       p.addEventListener('pointerleave', () => { p.setAttribute('stroke-width', 26); c1.textContent = '67.2'; c2.textContent = 'SEVEN-TASK MEAN'; c1.setAttribute('fill', '#775344'); });
       p.style.transition += ', stroke-width .25s';
       svg.append(p); arcs.push([p, len * (1 - amt)]);
-      if (si === 0) { const am = (a0 + a1) / 2, rr = 238; const tx = el('text', { x: cx + rr * Math.sin(am), y: cy - rr * Math.cos(am) + 3, 'text-anchor': 'middle', 'font-size': 13, fill: '#6F5F55' }); tx.textContent = t; svg.append(tx);
-        const vx = el('text', { x: cx + rr * Math.sin(am), y: cy - rr * Math.cos(am) + 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: '#A47864' }); vx.textContent = v[i]; svg.append(vx); }
+      if (si === 0) { const am = (a0 + a1) / 2, sn = Math.sin(am), side = PH && Math.abs(sn) > .5, rr = side ? 222 : 238, anc = side ? (sn > 0 ? 'start' : 'end') : 'middle'; const tx = el('text', { x: cx + rr * Math.sin(am), y: cy - rr * Math.cos(am) + (PH ? 0 : 3), 'text-anchor': anc, 'font-size': PH ? 21 : 13, 'font-weight': 500, fill: '#6F5F55' }); tx.textContent = t; svg.append(tx);
+        const vx = el('text', { x: cx + rr * Math.sin(am), y: cy - rr * Math.cos(am) + (PH ? 21 : 19), 'text-anchor': anc, 'font-size': PH ? 19 : 12, 'font-weight': 600, fill: '#A47864' }); vx.textContent = v[i]; svg.append(vx); }
     });
   });
   svg.append(c1, c2);
@@ -862,7 +864,34 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
   draw(); onView(board, () => { shown = true; grow(); }, .15);
 })();
 
+(() => { // gain path, phone layout
+  if (innerWidth >= 560) return;
+  const svg = $('#gain'), NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const S = [['Initial world', 'read directly', 42.49, null], ['Evidence checks', '+ observation|acquisition', 48.76, '+6.27'], ['Name verification', '+ object recovery', 59.30, '+10.54'], ['Full Palimpsest', '+ binding and readout|corrections', 67.2, '+7.91']];
+  svg.setAttribute('viewBox', '0 0 340 440'); svg.dataset.phone = 1;
+  const X = v => 160 + (v - 35) / 40 * 166, Y = i => 80 + i * 104;
+  [40, 50, 60, 70].forEach(v => { svg.append(el('line', { x1: X(v), x2: X(v), y1: 30, y2: 410, stroke: '#E6DCD3' })); const t = el('text', { x: X(v), y: 20, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 500, fill: '#9A8A80' }); t.textContent = v; svg.append(t); });
+  svg.append(el('line', { x1: X(47.32), x2: X(47.32), y1: 30, y2: 410, stroke: '#939597', 'stroke-dasharray': '5 5' }));
+  const dt = el('text', { class: 'halo', x: X(47.32) - 4, y: 430, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 500, fill: '#939597' }); dt.textContent = 'direct video 47.32'; svg.append(dt);
+  const d = S.map(([, , v], i) => `${i ? 'L' : 'M'}${X(v)},${Y(i)}`).join(' ');
+  const area = el('path', { d: d + ` L${X(35)},${Y(3)} L${X(35)},${Y(0)} Z`, fill: '#A47864', 'fill-opacity': 0 }); area.style.transition = 'fill-opacity 1s .8s'; svg.append(area);
+  const line = el('path', { d, fill: 'none', stroke: '#A47864', 'stroke-width': 4 }); svg.append(line);
+  const len = 600; line.setAttribute('stroke-dasharray', len); line.setAttribute('stroke-dashoffset', len); line.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.65,0,.25,1)';
+  const dots = S.map(([n, sub, v, g], i) => {
+    const grp = el('g', {}); grp.style.opacity = 0; grp.style.transition = `opacity .5s ${.35 + i * .4}s`;
+    grp.append(el('circle', { cx: X(v), cy: Y(i), r: i === 3 ? 10 : 8, fill: i === 3 ? '#775344' : '#FBF8F4', stroke: '#775344', 'stroke-width': 3 }));
+    const right = X(v) < 240;
+    const tv = el('text', { class: 'halo', x: X(v) + (right ? 18 : -18), y: Y(i) + 10, 'text-anchor': right ? 'start' : 'end', 'font-size': 30, 'font-weight': 600, fill: '#775344', 'font-family': 'Newsreader, Georgia, serif' }); tv.textContent = v.toFixed(2).replace(/0$/, ''); grp.append(tv);
+    const tn = el('text', { class: 'halo', x: 0, y: Y(i) - 4, 'font-size': 15.5, 'font-weight': 600, fill: '#2A211C' }); tn.textContent = n; grp.append(tn);
+    const ts = el('text', { class: 'halo', x: 0, y: Y(i) + 15, 'font-size': 13, 'font-weight': 500, fill: '#6F5F55' }); sub.split('|').forEach((p, k) => { const sp = el('tspan', { x: 0, dy: k ? 16 : 0 }); sp.textContent = p; ts.append(sp); }); grp.append(ts);
+    if (g) { const tg = el('text', { x: 326, y: Y(i) - 30, 'text-anchor': 'end', 'font-size': 14, fill: '#A47864', 'font-weight': 600 }); tg.textContent = g; grp.append(tg); }
+    svg.append(grp); return grp; });
+  onView(svg, () => { line.setAttribute('stroke-dashoffset', 0); area.setAttribute('fill-opacity', .1); dots.forEach(g => g.style.opacity = 1); });
+})();
+
 (() => { // gain path (Sect. 4.4)
+  if (innerWidth < 560) return;
   const svg = $('#gain'), NS = 'http://www.w3.org/2000/svg';
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const S = [['Initial world', 'read directly', 42.49, null], ['Evidence checks', '+ observation acquisition', 48.76, '+6.27'], ['Name verification', '+ object recovery', 59.30, '+10.54'], ['Full Palimpsest', 'binding + readout corrections', 67.2, '+7.91 [6.49, 9.33]']];
@@ -952,5 +981,6 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
   v.addEventListener('ended', () => box.classList.remove('playing'));
 })();
 </script>
+
 
 </html>

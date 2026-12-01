@@ -1,0 +1,109 @@
+WEBVTT
+
+1
+00:00:03.400 --> 00:00:07.176
+Ask a robot to find the nearest sofa, in a home it has never seen.
+
+2
+00:00:07.336 --> 00:00:14.798
+A typical vision-language agent sees one frame at a time and keeps a flat log. So it spins, and searches the same rooms again.
+
+3
+00:00:14.958 --> 00:00:20.348
+People navigate with two streams. The dorsal stream asks where. The ventral stream asks what.
+
+4
+00:00:20.508 --> 00:00:25.479
+DORAEMON gives an agent both, and its memory grows into a map that leads to the sofa.
+
+5
+00:00:28.479 --> 00:00:35.432
+A Decentralized, Ontology-Aware Reliable Agent with Enhanced Memory-Oriented Navigation.
+
+6
+00:00:37.432 --> 00:00:44.911
+Each step, the agent gets panoramic RGB, depth and pose. Nothing is trained, and no map is built in advance.
+
+7
+00:00:45.071 --> 00:00:50.484
+Two streams feed one decision maker, and a safety layer called Nav-Ensurance checks every move.
+
+8
+00:00:52.284 --> 00:00:57.933
+The Action Proposer casts candidate moves in polar form, from 0.5 to 1.7 metres.
+
+9
+00:00:58.093 --> 00:01:02.624
+It drops headings it has already explored, and numbers the rest right on the image.
+
+10
+00:01:04.624 --> 00:01:11.461
+The dorsal stream knows where. Each step adds a node to a topological map: pose, image, caption and embedding.
+
+11
+00:01:11.621 --> 00:01:15.825
+Nodes are grouped bottom-up into areas, rooms, and the whole environment.
+
+12
+00:01:15.985 --> 00:01:20.151
+Every few steps the upper levels are rebuilt, so early mistakes do not stick.
+
+13
+00:01:20.311 --> 00:01:26.245
+To recall the sofa, a top-down search scores memories by meaning, distance, keywords and recency.
+
+14
+00:01:28.045 --> 00:01:36.245
+The ventral stream knows what. CoDe-VLM compiles the instruction into a knowledge graph: what a sofa looks like, and where it tends to be.
+
+15
+00:01:36.405 --> 00:01:42.772
+Exec-VLM reasons step by step over the view, the memory and that graph, and picks one numbered action.
+
+16
+00:01:44.572 --> 00:01:51.687
+Nav-Ensurance watches the trajectory. Little progress, or lots of turning for little distance, means the agent is stuck.
+
+17
+00:01:51.847 --> 00:01:59.086
+It escapes by context: a large turn in a dead end, a short step back in a narrow passage. Near the goal, steps shrink.
+
+18
+00:02:00.886 --> 00:02:09.340
+To measure wasted exploration, the paper introduces AORI, the Area Overlap Redundancy Index. Lower means less revisiting.
+
+19
+00:02:11.940 --> 00:02:19.691
+Here are real episodes in the Habitat simulator. Every frame shows the numbered candidates the agent chooses from, until it stops.
+
+20
+00:02:26.091 --> 00:02:36.456
+On HM3Dv2 object navigation, success rises from 51.6% with VLMNav to 62.0%, with higher SPL and lower AORI.
+
+21
+00:02:36.616 --> 00:02:40.012
+On GOAT, from 22.1% to 24.3%.
+
+22
+00:02:40.172 --> 00:02:48.057
+Under the standard discrete protocol, it has the best success rate on all three datasets, while its SPL trails map-based methods.
+
+23
+00:02:49.857 --> 00:02:59.718
+Remove parts: without the dorsal stream, success drops from 61.0% to 59.0%. Without Nav-Ensurance, 60.0%. Without both streams, 51.6%.
+
+24
+00:03:02.318 --> 00:03:06.463
+We also ran DORAEMON on a real robot, in an office it had never seen.
+
+25
+00:03:06.623 --> 00:03:13.717
+It completed its tasks, and when blocked between sofas, Nav-Ensurance got it out. A qualitative check, not a benchmark.
+
+26
+00:03:18.717 --> 00:03:24.606
+Training-free, zero-shot navigation: a memory that knows where, and a task model that knows what.
+
+27
+00:03:24.766 --> 00:03:30.513
+The paper is on arXiv, 2505.21969, and the code is on GitHub.

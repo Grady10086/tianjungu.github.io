@@ -280,6 +280,7 @@
           <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="DORAEMON memory structure and full method architecture">
             <div class="media-stage"><img class="media-primary" src="assets/projects/doraemon-fig4.jpg" alt="DORAEMON topological map and hierarchical construction" width="1200" height="708" loading="lazy">
             <img class="media-secondary" src="assets/projects/doraemon-method.webp" alt="DORAEMON dorsal and ventral streams for memory integration, scene assessment, and action selection" width="1200" height="676" loading="lazy"></div>
+            <button class="media-video" type="button" data-video-open="doraemon-video" aria-label="Play the DORAEMON explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show DORAEMON method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
           </div>
           <div class="publication-body">
@@ -289,7 +290,9 @@
             <p class="summary"><strong>What it contributes.</strong> A zero-shot navigation framework that connects hierarchical semantic-spatial memory, topological memory, and safety-aware VLM planning.</p>
             <div class="paper-links">
               <a href="https://arxiv.org/abs/2505.21969" target="_blank" rel="noopener">Paper</a>
-              <a href="https://grady10086.github.io/DORAEMON/" target="_blank" rel="noopener">Project</a>
+              <a href="https://grady10086.github.io/tianjungu.github.io/doraemon/" target="_blank" rel="noopener">Project</a>
+              <a href="https://github.com/Grady10086/DORAEMON" target="_blank" rel="noopener">Code</a>
+              <a href="doraemon/assets/doraemon-video.mp4" data-video-open="doraemon-video">Video</a>
             </div>
           </div>
         </article>
@@ -487,6 +490,12 @@
     <button class="video-close" type="button" data-video-close aria-label="Close video"><i data-lucide="x" aria-hidden="true"></i></button>
     <video controls playsinline preload="none" poster="escherverse/assets/video-poster.jpg">
       <source src="escherverse/assets/escherverse-video.mp4" type="video/mp4">
+    </video>
+  </dialog>
+  <dialog class="video-dialog" id="doraemon-video" aria-label="DORAEMON explainer video">
+    <button class="video-close" type="button" data-video-close aria-label="Close video"><i data-lucide="x" aria-hidden="true"></i></button>
+    <video controls playsinline preload="none" poster="doraemon/assets/video-poster.jpg">
+      <source src="doraemon/assets/doraemon-video.mp4" type="video/mp4">
     </video>
   </dialog>
 </body>
