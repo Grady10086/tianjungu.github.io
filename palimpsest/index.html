@@ -452,43 +452,101 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -50, 50);
   const root = new THREE.Group(); scene.add(root);
 
-  // floor grid
-  const grid = new THREE.GridHelper(7.2, 24, C.rule, C.rule); grid.material.transparent = true; grid.material.opacity = .55; grid.position.set(-.1, 0, -.25); root.add(grid);
-  const lineMat = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity });
-  function boxEdges(c, s, mat) { const g = new THREE.EdgesGeometry(new THREE.BoxGeometry(...s)); const l = new THREE.LineSegments(g, mat); l.position.set(...c); return l; }
-  // room shell: back wall + left wall outlines and counters (context, not entities)
-  const shell = new THREE.Group(); root.add(shell);
-  const wallMat = lineMat(C.rule, .9);
-  [[[-.1, 1.3, -2.05], [6.4, 2.6, .02]], [[-3.3, 1.3, -.25], [.02, 2.6, 3.6]]].forEach(([c, s]) => shell.add(boxEdges(c, s, wallMat)));
-  const ctrMat = lineMat(0xC9B9AE, .8);
-  [[[0.45, .43, -1.68], [4.5, .86, .6]], [[2.45, .43, -.25], [.6, .86, 2.2]]].forEach(([c, s]) => shell.add(boxEdges(c, s, ctrMat)));
+  // ---------- light: soft daylight on a paper diorama ----------
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene.add(new THREE.HemisphereLight(0xFFF6EC, 0xDCC6B6, .7));
+  const sun = new THREE.DirectionalLight(0xFFF4EA, .48); sun.position.set(-3.5, 8, 5); sun.target.position.set(0, 0, -.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0006;
+  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: .5, far: 20 });
+  root.add(sun, sun.target);
 
-  // entities (schematic of the Fig. 2 kitchen)
+  const lineMat = (color, opacity = 1) => new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const P = { cab: 0xEFE3D9, door: 0xF7EFE8, top: 0xC7A089, wood: 0xB48468, woodD: 0x8E634D, white: 0xF7F2ED, metal: 0xB8ACA4, dark: 0x4B3A32, glass: 0x5C4A41, wall: 0xF8F1EA, floor: 0xE8D8CC };
+  // a "kit" collects meshes, materials and ink edges for one object so it can fade as a unit
+  function kit(parent) {
+    const g = new THREE.Group(); parent.add(g);
+    const mats = [], ink = lineMat(C.brown, 0);
+    const mat = c => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: .82, metalness: 0, transparent: true, opacity: 0 }); mats.push(m); return m; };
+    function add(geo, c, x, y, z, edges = true) { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m);
+      if (edges) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), ink); l.position.copy(m.position); g.add(l); } return m; }
+    const box = (w, h, d, c, x, y, z, e) => add(new THREE.BoxGeometry(w, h, d), c, x, y, z, e);
+    const cyl = (rt, rb, h, c, x, y, z, e, seg = 28) => add(new THREE.CylinderGeometry(rt, rb, h, seg), c, x, y, z, e);
+    let shown = -1;
+    function fade(k, inkK = .55) { if (Math.abs(k - shown) < .002) return; shown = k;
+      mats.forEach(m => { m.opacity = k; const t = k < .995; if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t || k > .6; m.needsUpdate = true; } });
+      ink.opacity = k * inkK; g.visible = k > .002; }
+    return { g, box, cyl, add, fade, ink };
+  }
+
+  // ---------- context: diorama base, walls, cabinetry (not entities) ----------
+  const ctx = kit(root);
+  ctx.box(6.5, .08, 4.3, P.floor, -.1, -.04, -.1, true);
+  const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 4.3), new THREE.ShadowMaterial({ opacity: .18 }));
+  shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.set(-.1, .002, -.1); shadowFloor.receiveShadow = true; root.add(shadowFloor);
+  const grid = new THREE.GridHelper(6.4, 32, 0xDCC9BC, 0xDCC9BC); grid.material.transparent = true; grid.material.opacity = .5; grid.position.set(-.1, .004, -.1); root.add(grid);
+  ctx.box(6.5, 2.3, .08, P.wall, -.1, 1.15, -2.21);                 // back wall
+  ctx.box(.08, 1.3, 4.3, P.wall, 3.11, .65, -.1);                  // right wall, cut away
+  // back run of base cabinets (x -1.95 … 2.15) and right run (z -1.38 … .9)
+  ctx.box(4.1, .82, .6, P.cab, .1, .41, -1.68); ctx.box(4.14, .05, .64, P.top, .1, .845, -1.68);
+  for (let i = 0; i < 7; i++) { const x = -1.66 + i * .585; ctx.box(.54, .66, .02, P.door, x, .43, -1.37); ctx.box(.12, .02, .03, P.woodD, x, .7, -1.35, false); }
+  ctx.box(.6, .82, 2.25, P.cab, 2.45, .41, -.25); ctx.box(.64, .05, 2.3, P.top, 2.45, .845, -.25);
+  for (let i = 0; i < 4; i++) { const z = -1.05 + i * .53; ctx.box(.02, .66, .48, P.door, 2.14, .43, z); ctx.box(.03, .02, .12, P.woodD, 2.12, .7, z, false); }
+  // wall cabinets and range hood
+  for (let i = 0; i < 4; i++) { const x = -.75 + i * .6; ctx.box(.56, .55, .34, P.cab, x, 1.88, -2.0); ctx.box(.5, .48, .02, P.door, x, 1.88, -1.82); }
+  ctx.box(.5, .12, .5, P.metal, 2.6, 1.95, .15); ctx.cyl(.1, .14, .45, P.metal, 2.75, 2.25, .15);
+  // second and third chairs + TV console (context)
+  // context chairs are built later inside their own kit so the line edges follow the group
+  const ctxChairs = kit(root);
+  [[-.95, 1.2, 0], [-.95, -.1, Math.PI]].forEach(([x, z, r]) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; ctxChairs.g.add(g); });
+  ctx.box(.42, .46, 1.3, P.woodD, -2.95, .23, .7); ctx.box(.36, .02, 1.2, P.wood, -2.95, .47, .7);
+
+  // ---------- entities: crafted models + the world's record box around each ----------
   const E = [
-    { key: 'fridge', id: 't6', c: [-2.35, .9, -1.6], s: [.75, 1.8, .7], names: ['fridge'] },
-    { key: 'sink', id: 't157', c: [-.55, .9, -1.68], s: [.8, .1, .5], names: ['sink'] },
-    { key: 'board', c: [.3, .91, -1.6], s: [.42, .04, .3], names: ['cutting board'], opt: 'C' },
-    { key: 't11', id: 't11', c: [1.25, 1.04, -1.66], s: [.32, .36, .32], names: ['coffee maker', 'multi-cooker'], opt: 'D' },
-    { key: 'micro', c: [2.2, 1.05, -1.7], s: [.52, .32, .38], names: ['microwave'], ref: true },
-    { key: 'stove', id: 't13', c: [2.45, .9, .15], s: [.58, .06, .58], names: ['stove'] },
-    { key: 'table', c: [-.95, .37, .55], s: [1.15, .74, .7], names: [] },
-    { key: 'remote', c: [-1.15, .77, .45], s: [.2, .04, .07], names: ['remote controller'], opt: 'B' },
-    { key: 'chair', c: [.05, .45, .85], s: [.45, .9, .45], names: ['chair'], opt: 'A' },
-    { key: 'tv', id: 't2', c: [-3.2, 1.15, .7], s: [.08, .6, 1.0], names: ['TV'] },
-    { key: 'hyp', id: 't233', c: [-1.55, 1.45, -1.95], s: [.34, .42, .1], names: ['hypothesis'], hyp: true },
+    { key: 'fridge', c: [-2.35, .9, -1.6], s: [.75, 1.8, .7], names: ['fridge'] },
+    { key: 'sink', c: [-.55, .9, -1.68], s: [.8, .1, .5], names: ['sink'] },
+    { key: 'board', c: [.3, .9, -1.6], s: [.42, .04, .3], names: ['cutting board'], opt: 'C' },
+    { key: 't11', c: [1.25, 1.06, -1.66], s: [.32, .36, .32], names: ['coffee maker', 'multi-cooker'], opt: 'D' },
+    { key: 'micro', c: [2.2, 1.04, -1.7], s: [.52, .32, .38], names: ['microwave'], ref: true },
+    { key: 'stove', c: [2.45, .89, .15], s: [.58, .04, .58], names: ['stove'] },
+    { key: 'table', c: [-.95, .38, .55], s: [1.15, .76, .7], names: [] },
+    { key: 'remote', c: [-1.15, .785, .45], s: [.2, .03, .07], names: ['remote controller'], opt: 'B' },
+    { key: 'chair', c: [.05, .45, .6], s: [.45, .9, .45], names: ['chair'], opt: 'A' },
+    { key: 'tv', c: [-2.95, .95, .7], s: [.12, .62, 1.0], names: ['TV'] },
+    { key: 'hyp', c: [-1.55, 1.5, -2.05], s: [.38, .46, .14], names: ['hypothesis'], hyp: true },
   ];
+  const MODEL = {
+    fridge(k) { k.box(.74, 1.78, .68, P.white, 0, 0, 0); k.box(.7, .02, .02, P.metal, 0, .32, .345, false);
+      k.box(.03, .42, .04, P.metal, -.3, .62, .37); k.box(.03, .6, .04, P.metal, -.3, -.1, .37); },
+    sink(k) { k.box(.62, .03, .4, P.metal, 0, -.035, 0); k.box(.54, .02, .32, P.dark, 0, -.02, 0, false);
+      k.cyl(.02, .02, .22, P.metal, 0, .09, -.2); k.box(.03, .03, .16, P.metal, 0, .2, -.13); },
+    board(k) { k.box(.42, .03, .28, P.wood, 0, 0, 0); k.box(.06, .012, .2, P.woodD, -.16, .02, 0, false); },
+    t11(k) { k.cyl(.15, .15, .22, P.white, 0, -.06, 0); k.cyl(.13, .155, .08, P.dark, 0, .09, 0); k.cyl(.03, .03, .03, P.dark, 0, .145, 0);
+      k.box(.12, .07, .02, P.glass, 0, -.06, .15, false); k.box(.04, .03, .12, P.metal, .17, .02, 0); k.box(.04, .03, .12, P.metal, -.17, .02, 0); },
+    micro(k) { k.box(.52, .32, .38, P.white, 0, 0, 0); k.box(.32, .22, .02, P.glass, -.06, 0, .19, false); k.box(.1, .22, .02, P.metal, .19, 0, .19, false); },
+    stove(k) { k.box(.56, .025, .56, P.dark, 0, 0, 0); [[-.13, -.13], [.13, -.13], [-.13, .13], [.13, .13]].forEach(([x, z]) => {
+      const t = k.add(new THREE.TorusGeometry(.07, .008, 8, 32), P.metal, x, .016, z, false); t.rotation.x = Math.PI / 2; }); },
+    table(k) { k.box(1.15, .05, .7, P.wood, 0, .355, 0); [[-.52, -.3], [.52, -.3], [-.52, .3], [.52, .3]].forEach(([x, z]) => k.box(.05, .7, .05, P.woodD, x, -.03, z)); },
+    remote(k) { k.box(.2, .025, .06, P.dark, 0, 0, 0); k.box(.03, .006, .03, P.mocha || 0xA47864, .05, .015, 0, false); },
+    chair(k) { k.box(.42, .05, .42, P.wood, 0, .01, 0); [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]].forEach(([x, z]) => k.box(.04, .44, .04, P.woodD, x, -.22, z));
+      k.box(.42, .42, .04, P.wood, 0, .25, .19); k.box(.36, .05, .02, P.woodD, 0, .38, .17); },
+    tv(k) { k.box(.05, .56, .96, P.dark, 0, .04, 0); k.box(.02, .5, .9, P.glass, .03, .04, 0, false); k.box(.14, .04, .3, P.dark, 0, -.29, 0); },
+    hyp() {},
+  };
   const byKey = {}; E.forEach(e => byKey[e.key] = e);
   E.forEach((e, i) => {
     e.g = new THREE.Group(); e.g.position.set(...e.c); root.add(e.g);
-    const geo = new THREE.BoxGeometry(...e.s);
-    e.fillMat = new THREE.MeshBasicMaterial({ color: e.ref ? 0xDCE1EC : C.head, transparent: true, opacity: 0, depthWrite: false });
+    e.kit = kit(e.g); MODEL[e.key](e.kit); if (e.key === 'chair') e.kit.g.rotation.y = -Math.PI / 2;
+    const geo = new THREE.BoxGeometry(e.s[0] + .06, e.s[1] + .06, e.s[2] + .06);
+    e.fillMat = new THREE.MeshBasicMaterial({ color: e.ref ? 0xB9C3DA : 0xD9B8A3, transparent: true, opacity: 0, depthWrite: false });
     e.fill = new THREE.Mesh(geo, e.fillMat); e.g.add(e.fill);
     if (e.hyp) { e.lineMat = new THREE.LineDashedMaterial({ color: C.mocha, dashSize: .05, gapSize: .04, transparent: true, opacity: 0 });
       e.line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), e.lineMat); e.line.computeLineDistances(); }
-    else { e.lineMat = lineMat(e.ref ? C.blue : C.brown, 0); e.line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), e.lineMat); }
+    else { e.lineMat = lineMat(e.ref ? C.blue : C.mocha, 0); e.line = new THREE.LineSegments(new THREE.EdgesGeometry(geo), e.lineMat); }
     e.g.add(e.line);
-    e.delay = i * .045;
+    e.delay = i * .045; e.k = 0;
   });
+  // context chairs share the chair model
+  ctxChairs.g.children.slice().forEach(g => { const k = kit(g); MODEL.chair(k); k.g.position.y = .45; ctxChairs.kids = (ctxChairs.kids || []).concat(k); });
 
   // camera trajectory + frustums
   const path = new THREE.CatmullRomCurve3([[-2.6, 1.55, 1.5], [-1.2, 1.6, 1.25], [.3, 1.5, 1.1], [1.5, 1.55, .6], [1.6, 1.6, -.4], [.4, 1.55, -.6], [-1.0, 1.5, -.4]].map(p => new THREE.Vector3(...p)));
@@ -570,7 +628,7 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight; narrow = W < 900;
     renderer.setSize(W, H, false);
-    const span = narrow ? 4.4 : 3.05, asp = W / H;
+    const asp = W / H, span = narrow ? Math.max(4.6, 3.75 / asp) : 3.6;
     cam.left = -span * asp; cam.right = span * asp; cam.top = span; cam.bottom = -span; cam.updateProjectionMatrix();
   }
   addEventListener('resize', resize); resize();
@@ -589,7 +647,7 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
   function pick(ev) {
     const r = stage.getBoundingClientRect(), nx = (ev.clientX - r.left) / r.width * 2 - 1, ny = (ev.clientY - r.top) / r.height * 2 - 1;
     ndc.set(nx, -ny); caster.setFromCamera(ndc, cam);
-    const hits = caster.intersectObjects(E.filter(e => e.fillMat.opacity > .1).map(e => e.fill));
+    const hits = caster.intersectObjects(E.filter(e => e.k > .1).map(e => e.fill));
     return { nx, ny, hit: hits.length ? E.find(e => e.fill === hits[0].object) : null };
   }
   stage.addEventListener('pointermove', ev => {
@@ -612,7 +670,7 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
     const yaw = -.72 + (reduce ? 0 : Math.sin(el * .12) * .08 + ptr.x * .16) + T * .05 + ptr.drag;
     const r = 10;
     cam.position.set(Math.sin(yaw) * r, 7.2 + (reduce ? 0 : ptr.y * 1.4), Math.cos(yaw) * r); cam.lookAt(0, .6, -.4);
-    root.position.x = narrow ? 0 : 1.25; root.position.y = narrow ? .9 : -.35;
+    root.position.x = narrow ? .1 : 1.75; root.position.y = narrow ? 1.6 : -.35;
     cam.zoom = narrow ? 1 : 1 + (T > 3 && T < 6.2 ? .06 : 0); cam.updateProjectionMatrix();
     root.updateMatrixWorld();
 
@@ -621,17 +679,19 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
     const pa = pg.attributes.position.array;
     PTS.forEach((p, i) => { const k = ease(clamp((b - p.a) / .25)); pa[i * 3] = p.src.x + (p.tgt.x - p.src.x) * k; pa[i * 3 + 1] = p.src.y + (p.tgt.y - p.src.y) * k; pa[i * 3 + 2] = p.src.z + (p.tgt.z - p.src.z) * k; });
     pg.attributes.position.needsUpdate = true;
-    pmat.opacity = .9 - seg(T, 1.6, 2.4) * .55;
+    pmat.opacity = .9 - seg(T, 1.1, 2.0) * .78;
     // live camera along path
     const u = (el * .06) % 1; liveCam.position.copy(path.getPoint(u)); liveCam.lookAt(look);
     liveCam.material.opacity = 1 - seg(T, 1.5, 2.2) * .7;
     frames.forEach(f => f.material.opacity = .45 * (1 - seg(T, 1.6, 2.6) * .6));
     pathLine.material.opacity = .35 * (1 - seg(T, 1.6, 2.6) * .6);
 
+    // context diorama appears with the first entities
+    const kc = ease(seg(T, .7, 1.35)); ctx.fade(kc, .4); ctxChairs.kids.forEach(k => k.fade(kc, .5)); grid.material.opacity = .5 * (1 - kc * .5); shadowFloor.material.opacity = .18 * kc;
     // entities appear
     E.forEach(e => { const k = ease(seg(T, 1.0 + e.delay, 1.6 + e.delay));
-      e.lineMat.opacity = e.hyp ? k * .8 : k; e.fillMat.opacity = k * (e.ref ? .5 : .55);
-      const sc = .6 + .4 * k; e.g.scale.set(sc, sc, sc);
+      e.k = k; e.kit.fade(k); e.lineMat.opacity = e.hyp ? k * .85 : k * (.35 + .35 * seg(T, 2.0, 2.6)); e.fillMat.opacity = 0;
+      const sc = .82 + .18 * k; e.g.scale.set(sc, sc, sc);
       e.lab.style.opacity = k;
     });
     // hypothesis check pulse
@@ -653,7 +713,7 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
     // revisit
     const rk = seg(T, 3.9, 4.3) * (1 - seg(T, 5.2, 5.5));
     rv.forEach((r, i) => { r.f.material.opacity = rk; r.ray.material.opacity = rk * .9; rvChips[i].style.opacity = rk; place(rvChips[i], r.p); });
-    const hl = seg(T, 4.2, 4.5); t11.fillMat.color.setHex(hl > 0 && T < 6.6 ? 0xE2C6B3 : C.head);
+    const hl = seg(T, 4.2, 4.5) * (1 - seg(T, 6.4, 6.8)); t11.fillMat.opacity = Math.max(t11.fillMat.opacity, .32 * hl);
     chips.ok.style.opacity = seg(T, 4.6, 4.8) * (1 - seg(T, 5.1, 5.3)); place(chips.ok, t11p.clone().add(new THREE.Vector3(0, -.55, .3)));
 
     // read distances
@@ -674,9 +734,9 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
     // focus: hovered or tapped entity → its nearest views light up
     const f = hover || sticky;
     E.forEach(e => e.lab.classList.toggle('focus', e === f));
-    if (f && f.fillMat.opacity > .1) {
+    if (f && f.k > .1) {
       const fp = new THREE.Vector3(...f.c), [ex, ey] = toScreen(fp);
-      f.fillMat.opacity = .92; f.lineMat.opacity = 1;
+      f.fillMat.opacity = .3; f.lineMat.opacity = 1;
       frames.map(fr => [fr, fr.position.distanceTo(fp)]).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([fr], i) => {
         fr.material.opacity = .95; const [fx, fy] = toScreen(fr.position), L = linkLines[i];
         L.setAttribute('x1', fx); L.setAttribute('y1', fy); L.setAttribute('x2', ex); L.setAttribute('y2', ey); L.style.opacity = .95; L.style.strokeDashoffset = -el * 24; });
