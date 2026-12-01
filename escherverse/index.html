@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="description" content="EscherVerse (Nature Communications): Teleo-Spatial Intelligence benchmark from 11,328 real-world videos. 27 vision-language models reach at most 57.26% while humans average 90.62%.">
+<meta property="og:title" content="EscherVerse: Vision-language models lag human performance on physical dynamics and intent reasoning">
+<meta property="og:description" content="An 8,000-question benchmark and 35,963-example training set for reasoning about physical dynamics and human intent.">
+<meta property="og:image" content="https://grady10086.github.io/tianjungu.github.io/escherverse/assets/teaser.jpg">
+<meta name="citation_title" content="Vision-language models lag human performance on physical dynamics and intent reasoning">
+<meta name="citation_journal_title" content="Nature Communications">
+<meta name="citation_arxiv_id" content="2601.01547">
+<link rel="icon" href="assets/logo.png">
+<style>body{margin:0}</style>
+<title>EscherVerse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: an Escher cube tessellation runs behind the masthead; below it a single 1120px column
+   alternates full-width "stage" panels (3D room, funnel, leaderboard) with reading-width text.
+   Palette is lifted from the EscherVerse logo: rose / sea teal / ink / slate on a cool paper. */
+:root{
+  --bg:#F5F4F3; --surface:#FFFFFF; --sunk:#ECEAE9; --fg:#1B1D22; --muted:#5B5E66; --line:#E0DCDB;
+  --rose:#F2C4CC; --rose-soft:#FBE7EA; --rose-ink:#B44A63;
+  --teal:#84ADA9; --teal-soft:#E1EEEC; --teal-ink:#2A6764;
+  --slate:#96979C; --cube-ink:#1B1D22; --human:#2A6764; --closed:#2B2E35;
+  --shadow:0 1px 2px rgba(27,29,34,.06),0 12px 32px -12px rgba(27,29,34,.18);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --w:1120px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131518; --surface:#1B1E22; --sunk:#202328; --fg:#EDEBEA; --muted:#A4A6AD; --line:#2D3137;
+  --rose:#E7A9B6; --rose-soft:#3A262C; --rose-ink:#F0A3B4;
+  --teal:#7FAEA9; --teal-soft:#1D302F; --teal-ink:#8CC7C1;
+  --slate:#7E8086; --cube-ink:#0B0C0E; --human:#8CC7C1; --closed:#D3D5DA;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131518; --surface:#1B1E22; --sunk:#202328; --fg:#EDEBEA; --muted:#A4A6AD; --line:#2D3137;
+  --rose:#E7A9B6; --rose-soft:#3A262C; --rose-ink:#F0A3B4;
+  --teal:#7FAEA9; --teal-soft:#1D302F; --teal-ink:#8CC7C1;
+  --slate:#7E8086; --cube-ink:#0B0C0E; --human:#8CC7C1; --closed:#D3D5DA;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+p{margin:0}
+.wrap{max-width:var(--w);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+
+/* ---------- nav ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 18px/1 var(--f-display);letter-spacing:-.01em}
+.brand img{width:26px;height:26px}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:block;padding:8px 12px;border-radius:999px;text-decoration:none;font:600 14px/1 var(--f-body);color:var(--muted);transition:background .2s,color .2s}
+.nav ul a:hover,.nav ul a.on{background:var(--sunk);color:var(--fg)}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;padding-block:56px 40px}
+#tess{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.85) 40%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.85) 40%,transparent 92%)}
+.hero-veil{position:absolute;inset:0;background:radial-gradient(70% 60% at 30% 40%,var(--bg) 25%,color-mix(in srgb,var(--bg) 55%,transparent) 70%,transparent 100%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
+.venue{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px}
+.pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:7px 14px;border-radius:999px;font:600 13px/1.2 var(--f-body);background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pill b{font-weight:700}
+.pill .dot{width:9px;height:9px;border-radius:2px;background:var(--rose-ink);transform:rotate(45deg)}
+.pill.si{background:var(--teal-soft);border-color:transparent;color:var(--teal-ink);box-shadow:none}
+.hero h1{font-size:clamp(34px,5.2vw,62px);line-height:1.02;font-weight:800}
+.hero h1 .ev{display:block;font-size:.5em;letter-spacing:.01em;color:var(--rose-ink);margin-bottom:10px;font-weight:700}
+.authors{margin-top:24px;font:500 16.5px/1.7 var(--f-body)}
+.authors a{text-decoration:none;border-bottom:2px solid transparent;transition:border-color .2s}
+.authors a:hover{border-bottom-color:var(--rose)}
+.authors sup{font-size:.68em;color:var(--muted);margin-left:1px}
+.affil{margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:62ch}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px;border-radius:12px;text-decoration:none;font:600 15px/1 var(--f-body);background:var(--fg);color:var(--bg);transition:transform .18s,box-shadow .18s;border:0;cursor:pointer}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.alt{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.logo-stage{position:relative;aspect-ratio:1;max-width:100%;perspective:900px}
+.logo-stage img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(27,29,34,.22));transition:transform .25s ease-out;animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.logo-stage{width:170px;order:-1;margin-bottom:-6px}}
+
+/* ---------- teaser ---------- */
+.teaser{margin-top:8px}
+.teaser figure{margin:0;background:var(--surface);border-radius:22px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);transform-style:preserve-3d;transition:transform .3s ease-out;position:relative;overflow:hidden}
+.teaser img{display:block;width:100%;border-radius:12px;background:#fff}
+.teaser figure::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-100%);animation:sweep 6s 1s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%{transform:translateX(-100%)}35%,100%{transform:translateX(100%)}}
+.teaser figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;margin-top:14px;font-size:14px;color:var(--muted)}
+.teaser figcaption b{color:var(--fg);font-weight:600}
+
+/* ---------- sections ---------- */
+section{padding-block:88px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--rose-ink);margin-bottom:14px}
+.eyebrow::before{content:"";width:12px;height:12px;background:conic-gradient(from 90deg,var(--rose) 0 33%,var(--teal) 0 66%,var(--cube-ink) 0);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.sec-h{font-size:clamp(28px,3.6vw,44px);line-height:1.08;max-width:22ch}
+.lede{margin-top:16px;font-size:18px;line-height:1.6;color:var(--muted);max-width:64ch}
+.lede b{color:var(--fg);font-weight:600}
+
+/* abstract + stats */
+.abs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:start}
+.abs p{font-size:17.5px;line-height:1.72;max-width:66ch}
+.abs p+p{margin-top:14px}
+.abs em{font-style:normal;font-weight:600;background:linear-gradient(transparent 62%,var(--rose-soft) 62%)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px}
+.stat .v{font:800 clamp(28px,3vw,36px)/1 var(--f-display);letter-spacing:-.02em}
+.stat .k{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.stat:nth-child(1) .v{color:var(--teal-ink)} .stat:nth-child(4) .v{color:var(--rose-ink)}
+@media (max-width:860px){.abs{grid-template-columns:1fr;gap:28px}}
+
+/* gap meter */
+.gap{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 28px 22px;box-shadow:var(--shadow)}
+.gap-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:baseline}
+.gap-top h3{font-size:22px}
+.gap-top .big{font:800 44px/1 var(--f-display);color:var(--rose-ink);letter-spacing:-.03em}
+.gap-top .big small{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.gap-svg-box{overflow-x:auto;margin-top:8px}
+#gapSvg{display:block;width:100%;min-width:640px;height:auto}
+.gap-note{font-size:13.5px;color:var(--muted);margin-top:6px}
+
+/* ---------- concept stage ---------- */
+.stage{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.stage-3d{position:relative;min-height:520px;background:radial-gradient(90% 80% at 50% 40%,var(--surface),var(--sunk));touch-action:pan-y;cursor:grab}
+.stage-3d:active{cursor:grabbing}
+#room{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font:600 12.5px/1 var(--f-body);padding:6px 10px;border-radius:8px;background:var(--fg);color:var(--bg);box-shadow:0 6px 16px -6px rgba(0,0,0,.35);transition:opacity .25s}
+@media (max-width:600px){.tag{font-size:11px;padding:5px 7px}.tag.geo i{display:none}}
+.tag.geo{background:var(--surface);color:var(--fg);border:2px solid var(--rose-ink)}
+.tag.geo i{font-style:normal;color:var(--muted);font-family:var(--f-mono);font-weight:500;margin-left:6px}
+.tag.int{background:var(--teal-ink);color:#fff}
+.tag.fut{background:var(--rose-ink);color:#fff}
+.tag.dist{background:var(--rose-ink);color:#fff;font-family:var(--f-mono)}
+.stage-hint{position:absolute;left:16px;bottom:14px;font:500 12.5px/1 var(--f-body);color:var(--muted);display:flex;gap:8px;align-items:center}
+.stage-hint svg{width:16px;height:16px}
+.stage-side{border-left:1px solid var(--line);padding:26px 24px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:14px;padding:4px;position:relative}
+.mode button{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);font:700 14px/1.15 var(--f-body);padding:11px 8px;border-radius:11px;cursor:pointer;transition:color .25s}
+.mode button small{display:block;font:500 11.5px/1.3 var(--f-body);margin-top:3px}
+.mode button.on{color:var(--fg)}
+.mode .knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:var(--surface);box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.6,0,.2,1)}
+.slider-row{display:flex;flex-direction:column;gap:8px}
+.slider-row label{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--rose) 0%,var(--teal) 100%);outline-offset:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--surface);border:4px solid var(--fg);box-shadow:var(--shadow);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:4px solid var(--fg);cursor:pointer}
+.qcard{border-radius:16px;padding:16px 16px 14px;background:var(--rose-soft);transition:background .4s}
+.qcard.int{background:var(--teal-soft)}
+.qcard .qk{font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rose-ink)}
+.qcard.int .qk{color:var(--teal-ink)}
+.qcard .qq{margin-top:8px;font:600 17px/1.35 var(--f-display);letter-spacing:-.01em}
+.qcard .qa{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.qcard .qa b{color:var(--fg)}
+.side-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:auto}
+.play{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 13.5px/1 var(--f-body);padding:9px 14px;border-radius:999px;cursor:pointer}
+.play svg{width:14px;height:14px}
+@media (max-width:900px){.stage{grid-template-columns:1fr}.stage-side{border-left:0;border-top:1px solid var(--line)}.stage-3d{min-height:400px}}
+
+/* ---------- six dimensions ---------- */
+.dims{margin-top:36px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px}
+.dim-list{display:flex;flex-direction:column;gap:6px}
+.grp{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 6px 6px;display:flex;justify-content:space-between}
+.grp:first-child{margin-top:0}
+.grp b{font-family:var(--f-display);font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg)}
+.dim{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;border:1px solid transparent;background:transparent;border-radius:14px;padding:8px 12px 8px 8px;cursor:pointer;color:var(--fg);transition:background .2s,border-color .2s,transform .2s}
+.dim:hover{background:var(--surface);transform:translateX(3px)}
+.dim.on{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.dim canvas{width:52px;height:52px;border-radius:12px;background:var(--sunk);display:block}
+.dim .dn{font:600 15px/1.25 var(--f-body)}
+.dim .ds{font-size:12.5px;color:var(--muted);margin-top:2px}
+.dim-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:18px}
+.dp-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.dp-head h3{font-size:26px;line-height:1.1}
+.dp-head .what{color:var(--muted);font-size:15px;margin-top:6px;max-width:56ch}
+.qtype{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;border-radius:8px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.film{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:918/107}
+.film img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+.film::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),#111 calc(25% - 3px) 25%);pointer-events:none;opacity:.0}
+.dp-q{font:600 19px/1.45 var(--f-display);letter-spacing:-.005em}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans div{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ans .vlm{background:var(--rose-soft)} .ans .hum{background:var(--teal-soft)}
+.ans span{font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.ans .vlm span{color:var(--rose-ink)} .ans .hum span{color:var(--teal-ink)}
+.ans b{font:700 17px/1.3 var(--f-display)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bars h4{margin:0;font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--sunk);border-radius:999px;overflow:hidden}
+.bar .f{height:100%;border-radius:999px;transition:width .8s cubic-bezier(.3,.7,.2,1)}
+.bar .n{text-align:right;font:600 14px/1 var(--f-mono)}
+@media (max-width:900px){.dims{grid-template-columns:1fr}.dim-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grp{grid-column:1/-1}}
+@media (max-width:520px){.dim-list{grid-template-columns:1fr}.ans{grid-template-columns:1fr}.bar{grid-template-columns:104px minmax(0,1fr) 48px;font-size:13px}}
+
+/* ---------- pipeline ---------- */
+.pipe{margin-top:36px;display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:center}
+.step .lab{font:600 15px/1.3 var(--f-body)}
+.step .lab small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+.step .track{position:relative;height:58px;display:flex;align-items:center}
+.step .blk{height:100%;border-radius:14px;display:flex;align-items:center;padding:0 18px;font:800 22px/1 var(--f-display);letter-spacing:-.01em;white-space:nowrap;min-width:min-content;transition:width 1.1s cubic-bezier(.3,.7,.2,1)}
+.step .blk small{font:600 13px/1 var(--f-body);margin-left:10px;opacity:.8;letter-spacing:0}
+.b0{background:var(--cube-ink);color:#fff}
+.b1{background:var(--slate);color:#fff}
+.b2{background:var(--teal);color:#0f2624;font:600 16px/1.2 var(--f-body)!important;white-space:normal!important}
+.b3{background:var(--rose);color:#3a1520}
+.b4{background:var(--teal-ink);color:#fff}
+.split{display:flex;gap:10px;width:100%;height:100%}
+.split .blk{flex:1 1 0}
+.chev{height:22px;display:flex;justify-content:flex-start;padding-left:240px}
+.chev svg{width:34px;height:22px;color:var(--line)}
+.models-used{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font:500 13.5px/1.2 var(--f-body)}
+.chip b{font-weight:700}
+.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.qtypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.qt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.qt b{display:block;font:700 16px/1.2 var(--f-display)}
+.qt p{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+@media (max-width:760px){.step{grid-template-columns:minmax(0,1fr);gap:8px}.step .blk{font-size:18px;padding:0 12px;min-width:0}.split .blk{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.split .blk small{margin-left:0}.chev{padding-left:4px}.qtypes{grid-template-columns:1fr 1fr}}
+
+/* ---------- leaderboard ---------- */
+.lb{margin-top:32px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 22px 18px}
+.lb-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.seg{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 13.5px/1 var(--f-body);padding:9px 13px;border-radius:999px;cursor:pointer;transition:all .2s}
+.seg:hover{color:var(--fg)}
+.seg.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px}
+.lb-rows{position:relative;display:flex;flex-direction:column;gap:3px}
+.row{display:grid;grid-template-columns:28px 236px minmax(0,1fr) 62px;gap:10px;align-items:center;height:27px;font-size:13.5px;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.row .rk{font:600 12px/1 var(--f-mono);color:var(--muted);text-align:right}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.row.escher .nm{font-weight:700;color:var(--rose-ink)}
+.row .tr{position:relative;height:16px}
+.row .fl{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.row .vv{text-align:right;font:600 13px/1 var(--f-mono)}
+.g-closed .fl{background:var(--closed)}
+.g-open .fl{background:var(--slate);opacity:.75}
+.g-sim .fl{background:var(--teal)}
+.g-escher .fl{background:var(--rose-ink)}
+.row:hover{background:var(--sunk);border-radius:6px}
+.humanband{position:absolute;top:-6px;bottom:-6px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--teal) 30%,transparent) 0 6px,color-mix(in srgb,var(--teal) 14%,transparent) 6px 12px);border-left:3px solid var(--teal-ink);border-right:3px solid var(--teal-ink);border-radius:4px;pointer-events:none;transition:opacity .4s}
+.humanband span{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--teal-ink);color:#fff;font:700 12px/1 var(--f-body);padding:6px 9px;border-radius:7px}
+.lb-scroll{overflow-x:auto}
+.lb-inner{min-width:620px}
+.axis{display:grid;grid-template-columns:28px 236px minmax(0,1fr) 62px;gap:10px;margin-top:8px;font:500 11.5px/1 var(--f-mono);color:var(--muted)}
+.axis div:nth-child(3){position:relative;height:14px}
+.axis span{position:absolute;transform:translateX(-50%)}
+@media (max-width:640px){.row,.axis{grid-template-columns:22px 150px minmax(0,1fr) 52px}}
+
+/* data-quality + scatter */
+.duo{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:19px}
+.card .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.dq{display:flex;align-items:flex-end;gap:14px;height:230px;margin-top:22px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.dq .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
+.dq .col{width:100%;border-radius:10px 10px 4px 4px;transition:height 1s cubic-bezier(.3,.7,.2,1)}
+.dq .v{font:800 20px/1 var(--f-display)}
+.dq-l{display:flex;gap:14px;margin-top:10px}
+.dq-l div{flex:1;text-align:center;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.dq-l b{display:block;color:var(--fg);font-weight:600;font-size:13px}
+#scatter{width:100%;height:auto;display:block;margin-top:10px}
+#scatter .pt{cursor:pointer;transition:r .2s}
+@media (max-width:860px){.duo{grid-template-columns:1fr}}
+
+/* ---------- failure cases ---------- */
+.cases{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;min-width:0}
+.case .ct{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.case h3{font-size:20px}
+.case .fail{font:600 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rose-ink)}
+.case .q{font:500 15.5px/1.5 var(--f-body)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:11px;padding:9px 12px;font:500 14px/1.35 var(--f-body);cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover{border-color:var(--slate)}
+.opt.right{border-color:var(--teal-ink);background:var(--teal-soft)}
+.opt.wrong{border-color:var(--rose-ink);background:var(--rose-soft)}
+.blank{display:flex;gap:8px;flex-wrap:wrap}
+.who{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.who div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:11px;background:var(--sunk);font-size:14px}
+.who b{font:700 14px/1.2 var(--f-mono)}
+.who .ok{background:var(--teal-soft)} .who .ok b{color:var(--teal-ink)}
+.who .no b{color:var(--rose-ink)}
+.who em{font-style:normal;font-size:12.5px;color:var(--muted);grid-column:1/-1;line-height:1.4}
+.yourpick{font-size:13px;color:var(--muted);min-height:1.4em}
+@media (max-width:980px){.cases{grid-template-columns:1fr}}
+
+/* ---------- findings ---------- */
+.finds{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.find{border-top:4px solid var(--fg);padding-top:16px}
+.find:nth-child(2){border-color:var(--rose-ink)} .find:nth-child(3){border-color:var(--teal-ink)}
+.find h3{font-size:19px;line-height:1.25}
+.find p{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.6}
+@media (max-width:860px){.finds{grid-template-columns:1fr}}
+
+/* ---------- video ---------- */
+.vid{margin-top:30px;border-radius:22px;overflow:hidden;background:#000;box-shadow:var(--shadow);aspect-ratio:16/9}
+.vid video{display:block;width:100%;height:100%}
+
+/* ---------- resources + cite ---------- */
+.res{margin-top:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.res a{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.res a:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.res svg{width:26px;height:26px}
+.res b{font:700 17px/1.2 var(--f-display)}
+.res span{font-size:13.5px;color:var(--muted);line-height:1.45}
+@media (max-width:860px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.res{grid-template-columns:minmax(0,1fr)}}
+.res span{overflow-wrap:anywhere}
+.bib{margin-top:22px;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.bib pre{margin:0;padding:22px;overflow-x:auto;font:500 13.5px/1.65 var(--f-mono);color:var(--fg)}
+.bib button{position:absolute;top:12px;right:12px}
+footer{margin-top:96px;padding-block:28px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+
+/* ================= v2: editorial chapters, bands, concept modules ================= */
+body{counter-reset:ch}
+.lede{font-weight:500}
+section.ch{counter-increment:ch}
+.sh{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 56px;align-items:end;position:relative}
+.sh::before{content:counter(ch,decimal-leading-zero);grid-column:1/-1;font:800 clamp(64px,8vw,112px)/.78 var(--f-display);letter-spacing:-.05em;color:transparent;background:linear-gradient(135deg,var(--rose) 0 50%,var(--teal) 50% 100%);-webkit-background-clip:text;background-clip:text;margin-bottom:18px;opacity:.95}
+.sh .eyebrow{grid-column:1}
+.sh .sec-h{grid-column:1;max-width:none;font-size:clamp(30px,4.2vw,54px);line-height:1.02;font-weight:800}
+.sh .lede{grid-column:2;grid-row:2/4;align-self:end;margin-top:0;font-size:17.5px}
+@media (max-width:900px){.sh{grid-template-columns:minmax(0,1fr)}.sh .lede{grid-column:1;grid-row:auto;margin-top:12px}}
+
+/* dark band: same look in both themes */
+.band{--bg:#16181C;--surface:#1F2227;--sunk:#272B31;--fg:#F2F0EF;--muted:#AEB0B7;--line:#343840;
+  --rose-soft:#3D272E;--rose-ink:#F2A6B7;--teal-soft:#1C3331;--teal-ink:#8FCBC5;--closed:#D3D5DA;--slate:#8C8E94;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.7);
+  background:var(--bg);color:var(--fg);margin-top:96px;padding-block:96px;position:relative;overflow:hidden;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .band{--bg:#0D0E11;--surface:#17191D;--sunk:#1E2126}}
+:root[data-theme="dark"] .band{--bg:#0D0E11;--surface:#17191D;--sunk:#1E2126}
+.band::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;
+  background:conic-gradient(from 30deg at 50% 50%,var(--rose) 0 120deg,var(--teal) 0 240deg,transparent 0) 0 0/56px 97px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 40%);mask-image:linear-gradient(180deg,#000,transparent 40%)}
+.band .wrap{position:relative;z-index:1}
+.band + section{padding-top:96px}
+
+/* marquee of dimensions */
+.marq{margin-top:56px;border-block:2px solid var(--fg);overflow:hidden;white-space:nowrap;padding-block:16px;background:var(--surface)}
+.marq-in{display:inline-flex;gap:0;animation:marq 48s linear infinite}
+.marq span{display:inline-flex;align-items:center;gap:22px;padding-right:22px;font:700 clamp(20px,2.4vw,30px)/1 var(--f-display);letter-spacing:-.01em}
+.marq span::after{content:"";width:18px;height:18px;background:conic-gradient(from 90deg,var(--rose) 0 33%,var(--teal) 0 66%,var(--fg) 0);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.marq span:nth-child(3n+2){color:var(--rose-ink)} .marq span:nth-child(3n){color:var(--teal-ink)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* scroll reveal (only when JS runs) */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---------- 01 why ---------- */
+.stakes{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stake{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;overflow:hidden}
+.stake svg{width:44px;height:44px;color:var(--rose-ink)}
+.stake:nth-child(2) svg{color:var(--teal-ink)}
+.stake .v{font:800 clamp(52px,6vw,76px)/.9 var(--f-display);letter-spacing:-.04em}
+.stake .k{font:600 16px/1.4 var(--f-body)}
+.stake .s{font:500 12.5px/1.3 var(--f-mono);color:var(--muted);letter-spacing:.04em;margin-top:auto}
+.stake::before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(var(--rose-soft),transparent 70%)}
+.whyq{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:stretch}
+.whyq > div{border-radius:20px;padding:22px 24px;border:2px solid var(--line)}
+.whyq .w1{background:var(--sunk)}
+.whyq .w2{border-color:var(--rose-ink);background:color-mix(in srgb,var(--rose-ink) 10%,var(--surface))}
+.whyq small{display:block;font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.whyq .w2 small{color:var(--rose-ink)}
+.whyq b{font:700 20px/1.3 var(--f-display)}
+.whyq .arr{display:flex;align-items:center;color:var(--rose-ink)}
+.whyq .arr svg{width:56px;height:36px}
+.note{margin-top:22px;font-size:13.5px;color:var(--muted);max-width:80ch;line-height:1.55}
+@media (max-width:860px){.stakes{grid-template-columns:1fr}.whyq{grid-template-columns:1fr}.whyq .arr{justify-content:center;transform:rotate(90deg)}}
+
+/* ---------- 02 TSI composer ---------- */
+.etym{display:inline-flex;align-items:baseline;gap:12px;margin-top:20px;padding:10px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.etym b{font:700 26px/1 "Noto Serif",Georgia,serif;color:var(--rose-ink)}
+.etym span{font:600 14px/1.3 var(--f-body);color:var(--muted)}
+.comp{margin-top:36px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.comp-stage{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+#tsiCv{display:block;width:100%;aspect-ratio:2/1;background:linear-gradient(180deg,var(--surface),var(--sunk))}
+.comp-q{padding:18px 22px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:104px}
+.comp-q .k{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+.comp-q .q{font:700 19px/1.35 var(--f-display);letter-spacing:-.01em}
+.comp-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;width:100%;padding:18px 18px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .3s,background .3s,transform .2s}
+.tog:hover{transform:translateY(-2px)}
+.tog .sw{grid-row:1/3;width:50px;height:30px;border-radius:999px;background:var(--sunk);position:relative;transition:background .3s}
+.tog .sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.5,0,.2,1.4)}
+.tog[aria-pressed="true"] .sw::after{transform:translateX(20px)}
+.tog b{font:700 18px/1.2 var(--f-display)}
+.tog span{font:500 14px/1.45 var(--f-body);color:var(--muted)}
+.tog.phys[aria-pressed="true"]{border-color:var(--rose-ink);background:color-mix(in srgb,var(--rose) 18%,var(--surface))}
+.tog.phys[aria-pressed="true"] .sw{background:var(--rose-ink)}
+.tog.goal[aria-pressed="true"]{border-color:var(--teal-ink);background:color-mix(in srgb,var(--teal) 18%,var(--surface))}
+.tog.goal[aria-pressed="true"] .sw{background:var(--teal-ink)}
+.sum{border-radius:20px;padding:18px;background:var(--fg);color:var(--bg);display:flex;flex-direction:column;gap:6px;transition:opacity .4s}
+.sum small{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.sum b{font:700 18px/1.3 var(--f-display)}
+.sum p{font:500 14px/1.5 var(--f-body);opacity:.85}
+.roots{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.roots > small{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.root{padding:9px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font:600 14px/1.2 var(--f-body)}
+.root i{font-style:normal;color:var(--muted);font-weight:500;margin-left:6px;font-size:12.5px}
+.pillars{margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pil{border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--surface)}
+.pil small{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.pil.p1 small{color:var(--rose-ink)} .pil.p2 small{color:var(--teal-ink)}
+.pil b{font:700 20px/1.2 var(--f-display)}
+.pil p{font:500 14.5px/1.55 var(--f-body);color:var(--muted)}
+.pil ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.pil li{font:600 12.5px/1 var(--f-body);padding:7px 10px;border-radius:8px;background:var(--sunk)}
+.pil.p3{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pil.p3 small{color:inherit;opacity:.7} .pil.p3 p{color:color-mix(in srgb,var(--bg) 78%,var(--fg))}
+@media (max-width:900px){.comp{grid-template-columns:1fr}.pillars{grid-template-columns:1fr}}
+
+/* ---------- levels ---------- */
+.lv{margin-top:38px;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:26px;align-items:center}
+#stairs{width:100%;height:auto;display:block;overflow:visible}
+#stairs .stp{cursor:pointer;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+#stairs .stp:hover{transform:translateY(-6px)}
+#stairs .stp.on{transform:translateY(-14px)}
+#stairs text{font:800 26px var(--f-display);pointer-events:none}
+.lv-panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lv-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.lv-tabs button{border:2px solid var(--line);background:var(--surface);color:var(--muted);font:700 14px/1 var(--f-body);padding:10px 14px;border-radius:999px;cursor:pointer;transition:all .25s}
+.lv-tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.lv-panel h3{font-size:26px;line-height:1.1}
+.lv-panel .def{font:500 15.5px/1.55 var(--f-body);color:var(--muted)}
+.lv-panel .need{display:flex;flex-wrap:wrap;gap:6px}
+.need span{font:600 12.5px/1 var(--f-body);padding:7px 10px;border-radius:8px;border:2px solid var(--line);color:var(--muted)}
+.need span.y{border-color:var(--teal-ink);color:var(--teal-ink);background:var(--teal-soft)}
+.lv-ex{border-radius:16px;background:var(--sunk);padding:14px;display:flex;flex-direction:column;gap:10px}
+.lv-ex small{font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rose-ink)}
+.lv-ex p{font:600 16px/1.45 var(--f-display)}
+.pairs{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;align-items:center}
+.pairs h3{font-size:24px;line-height:1.15}
+.pairs p{margin-top:10px;font:500 15px/1.6 var(--f-body);color:var(--muted)}
+#pairSvg{width:100%;height:auto;display:block}
+@media (max-width:900px){.lv,.pairs{grid-template-columns:1fr}}
+
+/* ---------- landscape matrix ---------- */
+.mx-box{margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:10px 8px;overflow-x:auto}
+.mx{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+.mx th,.mx td{padding:12px 10px;text-align:center;font:600 14px/1.25 var(--f-body)}
+.mx thead th{font:700 13px/1.25 var(--f-body);color:var(--muted);vertical-align:bottom;transition:color .2s}
+.mx thead th.hl{color:var(--fg)}
+.mx tbody th{text-align:left;white-space:nowrap;font:700 15px/1.2 var(--f-display)}
+.mx tbody th small{display:block;font:500 12.5px/1.3 var(--f-body);color:var(--muted);margin-top:3px;white-space:normal;max-width:220px}
+.mx td.hl{background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.mx tr.grp td{padding:16px 10px 6px;text-align:left;font:600 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mx tr.me th,.mx tr.me td{background:color-mix(in srgb,var(--rose) 22%,var(--surface))}
+.mx tr.me th{border-radius:14px 0 0 14px;color:var(--rose-ink)} .mx tr.me td:last-child{border-radius:0 14px 14px 0}
+.mk{width:26px;height:26px;display:inline-block;vertical-align:middle;transition:transform .5s cubic-bezier(.3,1.6,.4,1)}
+.js .mx .mk{transform:scale(0)} .js .mx.in .mk{transform:scale(1)}
+.mx-leg{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font:500 13.5px/1 var(--f-body);color:var(--muted);align-items:center}
+.mx-leg span{display:inline-flex;align-items:center;gap:8px}
+.mx-leg .mk{width:18px;height:18px;transform:none!important}
+
+/* ---------- verification facts ---------- */
+.vf{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.vf div{border-radius:16px;padding:16px;background:var(--sunk)}
+.vf b{display:block;font:800 26px/1 var(--f-display);letter-spacing:-.02em}
+.vf span{display:block;margin-top:8px;font:500 13.5px/1.45 var(--f-body);color:var(--muted)}
+@media (max-width:860px){.vf{grid-template-columns:1fr 1fr}}
+
+/* ---------- inside the gap ---------- */
+.ig{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+.ig .card{box-shadow:none}
+.ig .card.wide{grid-column:1/-1}
+.ig h3{font-size:22px}
+.ig .sub{font-weight:500}
+#percSvg{width:100%;height:auto;display:block;margin-top:14px}
+.errbar{display:flex;height:54px;border-radius:14px;overflow:hidden;margin-top:20px;gap:3px}
+.errbar button{border:0;padding:0;cursor:pointer;flex:0 0 auto;position:relative;transition:filter .2s,transform .3s;color:#16181C;font:800 14px/1 var(--f-display)}
+.errbar button:hover,.errbar button.on{filter:brightness(1.12);transform:scaleY(1.08)}
+.errlist{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+.errlist button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:transparent;color:var(--fg);padding:8px 10px;border-radius:10px;cursor:pointer;font:600 14px/1.25 var(--f-body)}
+.errlist button i{width:14px;height:14px;border-radius:4px}
+.errlist button b{font:700 14px/1 var(--f-mono)}
+.errlist button.on,.errlist button:hover{background:var(--sunk)}
+.errdesc{margin-top:14px;border-radius:14px;background:var(--sunk);padding:14px 16px;font:500 14.5px/1.55 var(--f-body);min-height:76px}
+.errdesc b{font-family:var(--f-display);font-weight:700}
+.corr{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:40px;align-items:center;margin-top:20px}
+#corrGrid{display:grid;width:100%;max-width:500px;grid-template-columns:84px repeat(6,minmax(0,1fr));gap:3px;font:600 11.5px/1 var(--f-body)}
+#corrGrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font:700 11.5px/1 var(--f-mono)}
+#corrGrid .lab{aspect-ratio:auto;justify-content:flex-end;padding-right:6px;color:var(--muted);font:600 12px/1.1 var(--f-body)}
+#corrGrid .top{aspect-ratio:auto;height:28px;align-items:flex-end;color:var(--muted);font:600 11px/1 var(--f-body);writing-mode:horizontal-tb}
+.pc{text-align:center}
+.pc b{display:block;font:800 clamp(44px,5vw,64px)/1 var(--f-display);letter-spacing:-.03em;color:var(--teal-ink)}
+.pc span{display:block;font:600 13px/1.4 var(--f-body);color:var(--muted);max-width:16ch;margin:8px auto 0}
+@media (max-width:900px){.ig{grid-template-columns:1fr}.errlist{grid-template-columns:1fr}.corr{grid-template-columns:1fr}}
+
+/* ---------- training ---------- */
+.tr2{margin-top:38px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+.abl-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.abl-btns button{border:2px solid var(--line);background:var(--surface);color:var(--fg);font:700 13.5px/1 var(--f-body);padding:10px 14px;border-radius:999px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:all .25s}
+.abl-btns button i{width:12px;height:12px;border-radius:50%}
+.abl-btns button.on{border-color:var(--fg);background:var(--sunk)}
+#ablSvg,#isiSvg{width:100%;height:auto;display:block;margin-top:10px}
+.did{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;border-radius:14px;background:var(--sunk);padding:14px 16px}
+.did b{font:800 30px/1 var(--f-display);color:var(--rose-ink);letter-spacing:-.02em}
+.did span{font:500 14px/1.45 var(--f-body);color:var(--muted);flex:1 1 220px}
+@media (max-width:900px){.tr2{grid-template-columns:1fr}}
+
+/* ---------- scope ---------- */
+.scope{margin-top:36px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sc{border-radius:22px;padding:24px;border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.sc small{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sc.s1{border-color:var(--teal-ink)} .sc.s1 small{color:var(--teal-ink)}
+.sc.s2{border-color:var(--rose-ink)} .sc.s2 small{color:var(--rose-ink)}
+.sc b{font:700 20px/1.25 var(--f-display)}
+.sc ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font:500 14.5px/1.5 var(--f-body);color:var(--muted)}
+.sc .big{font:800 44px/1 var(--f-display);letter-spacing:-.03em}
+@media (max-width:900px){.scope{grid-template-columns:1fr}}
+
+
+/* ---------- native Figure 2a ---------- */
+.f2{margin-top:8px}
+.f2-card{position:relative;border-radius:28px;padding:26px 26px 20px;background:
+  radial-gradient(60% 80% at 0% 0%,color-mix(in srgb,var(--rose) 22%,transparent),transparent 70%),
+  radial-gradient(60% 80% at 100% 0%,color-mix(in srgb,var(--teal) 24%,transparent),transparent 70%),var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.f2-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px) minmax(0,1fr);gap:14px;align-items:center}
+.f2-room{min-width:0;display:flex;flex-direction:column;gap:6px}
+.f2-room svg{width:100%;height:auto;display:block;overflow:visible}
+.f2-h{display:flex;align-items:center;gap:12px}
+.f2-h img,.f2-ic{width:44px;height:44px;flex:none}
+.f2-ic{border-radius:12px;background:var(--sunk);position:relative}
+.f2-ic::after{content:"";position:absolute;inset:10px;border:4px dashed var(--slate);border-radius:4px}
+.f2-h small{display:block;font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.f2-h b{display:block;margin-top:5px;font:800 clamp(18px,1.8vw,24px)/1.1 var(--f-display);letter-spacing:-.015em}
+.f2-mid{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.f2-call{font:600 14px/1.4 var(--f-body);padding:12px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);box-shadow:var(--shadow)}
+.f2-call.c1 b{color:var(--rose-ink)} .f2-call.c2 b{color:var(--teal-ink)}
+.f2-call.c1{border-color:color-mix(in srgb,var(--rose-ink) 45%,var(--line))}
+.f2-call.c2{border-color:color-mix(in srgb,var(--teal-ink) 45%,var(--line))}
+#f2Arrow{width:100%;max-width:200px;height:auto}
+.f2-from{font:800 17px/1.25 var(--f-display);letter-spacing:-.01em}
+.f2-from .r{color:var(--rose-ink)} .f2-from .t{color:var(--teal-ink)}
+.f2-groups{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f2-g{font:800 clamp(18px,2vw,24px)/1.1 var(--f-display);letter-spacing:-.015em;padding-left:4px}
+.f2-g span{color:var(--rose-ink)} .f2-g.h span{color:var(--teal-ink)}
+.f2-g.h{text-align:right}
+.f2-tiles{margin-top:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.f2-t{border:0;border-radius:18px;padding:12px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--fg);text-align:center;transition:transform .25s,box-shadow .25s;min-width:0}
+.f2-t:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.f2-t.o{background:color-mix(in srgb,var(--rose) 26%,var(--surface))}
+.f2-t.h{background:color-mix(in srgb,var(--teal) 24%,var(--surface))}
+.f2-t b{font:700 13.5px/1.25 var(--f-body);min-height:2.5em;display:flex;align-items:center}
+.f2-t canvas{width:100%;aspect-ratio:8/5;display:block}
+.f2-cap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;margin-top:16px;font-size:14px;color:var(--muted)}
+.f2-cap b{color:var(--fg);font-weight:600}
+@media (max-width:980px){.f2-top{grid-template-columns:minmax(0,1fr)}.f2-mid{flex-direction:row;flex-wrap:wrap;justify-content:center}#f2Arrow{max-width:140px}.f2-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.f2-card{padding:18px 14px 14px}.f2-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.f2-groups{grid-template-columns:1fr}.f2-g.h{text-align:left}.f2-mid .f2-call{font-size:13px}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.png" alt="">EscherVerse</a>
+    <ul><li><a href="#why">Why</a></li><li><a href="#tsi">TSI</a></li><li><a href="#levels">Levels</a></li><li><a href="#dimensions">Dimensions</a></li><li><a href="#build">Benchmark</a></li><li><a href="#results">Results</a></li><li><a href="#inside">The gap</a></li><li><a href="#training">Training</a></li><li><a href="#cases">Cases</a></li><li><a href="#cite">Cite</a></li></ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="tess" aria-hidden="true"></canvas>
+  <div class="hero-veil"></div>
+  <div class="wrap">
+    <div>
+      <div class="venue">
+        <span class="pill"><span class="dot"></span><b>Nature Communications</b> · 2026</span>
+        <span class="pill si">Recommended for the special issue <b>Agentic AI Systems</b></span>
+      </div>
+      <h1><span class="ev">EscherVerse</span>Vision-language models lag human performance on physical dynamics and intent reasoning</h1>
+      <p class="authors">
+        <a href="https://grady10086.github.io/tianjungu.github.io/">Tianjun Gu</a><sup>1</sup>,
+        Jingyu Gong<sup>1</sup>, Zhizhong Zhang<sup>1</sup>, Yuan Xie<sup>1,2</sup>, Lizhuang Ma<sup>1</sup>,
+        Xin Tan<sup>1✉</sup>, Athanasios V. Vasilakos<sup>3,4</sup>
+      </p>
+      <p class="affil"><sup>1</sup>East China Normal University · <sup>2</sup>Shanghai Innovation Institute · <sup>3</sup>Computer Science Center (National Supercomputer Center in Jinan), Qilu University of Technology · <sup>4</sup>Shandong Provincial Key Laboratory of Computing Power Internet and Service Computing</p>
+      <div class="links">
+        <a class="btn" href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
+        <a class="btn alt" href="https://github.com/Grady10086/EscherVerse" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+        <a class="btn alt" href="https://huggingface.co/datasets/Gradygu3u/EscherVerse-Data" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>Data</a>
+        <a class="btn alt" href="#video" id="videoBtn" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>Video</a>
+        <a class="btn alt" href="#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"/></svg>BibTeX</a>
+      </div>
+    </div>
+    <div class="logo-stage" id="logoStage"><img src="assets/logo.png" alt="EscherVerse logo: a hexagon tiled with rose, teal, grey and black facets"></div>
+  </div>
+</header>
+
+<div class="wrap f2">
+  <div class="f2-card">
+    <div class="f2-top">
+      <div class="f2-room">
+        <div class="f2-h"><span class="f2-ic geo"></span><div><small>Traditional perception</small><b>The geometric cage</b></div></div>
+        <svg id="roomGeo" viewBox="0 0 440 330" role="img" aria-label="Isometric living room in which every object is boxed and labelled with a category and a distance"></svg>
+      </div>
+      <div class="f2-mid">
+        <p class="f2-call c1">Current paradigms are limited to <b>passive geometric description.</b></p>
+        <svg id="f2Arrow" viewBox="0 0 200 120" aria-hidden="true"></svg>
+        <p class="f2-from">From <span class="r">static geometry</span> to <span class="t">teleo-spatial cognition</span></p>
+        <p class="f2-call c2">TSI enables holistic <b>intent-driven understanding.</b></p>
+      </div>
+      <div class="f2-room">
+        <div class="f2-h"><img src="assets/logo.png" alt=""><div><small>EscherVerse</small><b>Teleo-Spatial Intelligence</b></div></div>
+        <svg id="roomTsi" viewBox="0 0 440 330" role="img" aria-label="The same room read by intent: the person's current state, a ghosted future state beside the table, and a thick path toward the cup they are reaching for"></svg>
+      </div>
+    </div>
+    <div class="f2-groups">
+      <div class="f2-g o"><span>Object-centric</span> Where &amp; What</div>
+      <div class="f2-g h"><span>Human-centric</span> How &amp; Why</div>
+    </div>
+    <div class="f2-tiles" id="f2Tiles"></div>
+    <div class="f2-cap"><span><b>From static geometry to teleo-spatial cognition.</b> The same room, read two ways, and the six dimensions EscherVerse tests. Click a dimension to see a real benchmark case.</span><span>After Figure 2a</span></div>
+  </div>
+</div>
+
+<div class="marq" aria-hidden="true"><div class="marq-in"><span>Object permanence</span><span>Deformation &amp; state</span><span>Dynamic relations</span><span>Prediction &amp; counterfactuals</span><span>Action &amp; intent</span><span>Reference frames</span><span>Object permanence</span><span>Deformation &amp; state</span><span>Dynamic relations</span><span>Prediction &amp; counterfactuals</span><span>Action &amp; intent</span><span>Reference frames</span><span>Object permanence</span><span>Deformation &amp; state</span><span>Dynamic relations</span><span>Prediction &amp; counterfactuals</span><span>Action &amp; intent</span><span>Reference frames</span><span>Object permanence</span><span>Deformation &amp; state</span><span>Dynamic relations</span><span>Prediction &amp; counterfactuals</span><span>Action &amp; intent</span><span>Reference frames</span></div></div>
+
+<section id="abstract">
+  <div class="wrap">
+    <div class="abs">
+      <div>
+        <div class="eyebrow">Abstract</div>
+        <p>Spatial intelligence is central to embodied cognition, yet contemporary AI systems still struggle to reason about physical interactions in open-world human environments. Vision-language models often fail to jointly model physical dynamics, reference frames, and the latent human intentions that drive spatial change.</p>
+        <p>We introduce <em>Teleo-Spatial Intelligence (TSI)</em>: integrating physical dynamics and action goals to reason about actions and their spatial consequences. To evaluate it we present <em>EscherVerse</em>, built from 11,328 real-world videos, with an 8,000-example benchmark and a 35,963-example instruction-tuning set. Across 27 vision-language models and first-pass responses from 11 human annotators, the strongest proprietary model reaches 57.26%, while human performance ranges from 84.81% to 95.14%. Fine-tuning on real-world, intent-aware data narrows this gap for open-weight models but does not close it.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v num" data-count="11328">11,328</div><div class="k">real-world videos, filtered from 3.77 M online clips</div></div>
+        <div class="stat"><div class="v num" data-count="8000">8,000</div><div class="k">benchmark questions across six reasoning dimensions</div></div>
+        <div class="stat"><div class="v num" data-count="35963">35,963</div><div class="k">instruction-tuning examples (EscherVerse-35k)</div></div>
+        <div class="stat"><div class="v num" data-count="27">27</div><div class="k">vision-language models evaluated against 11 human annotators</div></div>
+      </div>
+    </div>
+
+    <div class="gap" id="gap">
+      <div class="gap-top">
+        <h3>The teleo-spatial reasoning gap</h3>
+        <div class="big num">33.36<small>percentage points, best model to mean human</small></div>
+      </div>
+      <div class="gap-svg-box"><svg id="gapSvg" viewBox="0 0 1000 232" role="img" aria-label="Overall accuracy: ViCA2 16.45%, Qwen3-VL-8B 46.34%, Escher-8B 49.85%, GPT-5 53.24%, Gemini-2.5-pro 57.26%, humans 84.81 to 95.14% with mean 90.62%"></svg></div>
+      <p class="gap-note">Overall accuracy on the 8,000-question benchmark. Human band shows the range across 11 independent first-pass annotators; the line marks their mean.</p>
+    </div>
+  </div>
+</section>
+
+<section id="video" hidden>
+  <div class="wrap">
+    <div class="eyebrow">Explainer video</div>
+    <h2 class="sec-h">EscherVerse in three minutes</h2>
+    <div class="vid"><video id="vidEl" controls playsinline preload="metadata" poster="assets/video-poster.jpg"></video></div>
+  </div>
+</section>
+
+<section id="why" class="ch band">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">Why it matters</div>
+      <h2 class="sec-h">AI now acts in spaces it shares with people</h2>
+      <p class="lede">When AI systems move into homes, factories and streets, their outputs feed spatial decisions that can affect safety. Those decisions need more than where objects are. They need to anticipate how a scene will change, and why.</p>
+    </header>
+    <div class="stakes">
+      <div class="stake rv">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 42h20M14 42V30l10-10M24 20l10 6M34 26l4-8"/><circle cx="24" cy="20" r="4"/><circle cx="14" cy="30" r="3"/></svg>
+        <div class="v num" data-count="77">77</div>
+        <div class="k">robot-related accidents in OSHA severe-injury reports</div>
+        <div class="s">United States · 2015–2022</div>
+      </div>
+      <div class="stake rv">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 42V22l10 6v-6l10 6v-6l10 6V10h6v32z"/></svg>
+        <div class="v num" data-count="41">41</div>
+        <div class="k">robot-related workplace fatalities identified by NIOSH</div>
+        <div class="s">United States · 1992–2017</div>
+      </div>
+      <div class="stake rv">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30l4-11a4 4 0 0 1 4-3h16a4 4 0 0 1 4 3l4 11v8H8z"/><path d="M8 30h32"/><circle cx="15" cy="38" r="3"/><circle cx="33" cy="38" r="3"/></svg>
+        <div class="v num" data-count="500" data-suffix="+">500+</div>
+        <div class="k">reported crashes involving automated-driving or driver-assistance systems (NHTSA)</div>
+        <div class="s">United States · Jul 2021 – May 2022</div>
+      </div>
+    </div>
+    <div class="whyq rv">
+      <div class="w1"><small>What today's models are tested on</small><b>Where is the cup? How far is it from the person?</b></div>
+      <div class="arr"><svg viewBox="0 0 56 36" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18h40M34 6l12 12-12 12"/></svg></div>
+      <div class="w2"><small>What acting safely near people requires</small><b>The person is reaching for the cup. Where will their hand, and the cup, be next?</b></div>
+    </div>
+    <p class="note">These reports do not isolate a single computational cause. The paper cites them to motivate systems that pair reliable perception with reasoning about spatial change and human behaviour.</p>
+  </div>
+</section>
+
+<section id="tsi" class="ch">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">The idea</div>
+      <h2 class="sec-h">Teleo-Spatial Intelligence</h2>
+      <p class="lede">Spatial intelligence is usually defined as reasoning about location, geometry and motion. That leaves out <b>why</b> things move. TSI integrates physical dynamics with action goals to reason about actions and their spatial consequences: from <b>what happened</b> to <b>why it happened</b>.</p>
+    </header>
+    <div class="etym rv"><b>τέλος</b><span><i style="font-style:normal;font-weight:700;color:var(--fg)">telos</i> · Greek for goal or end</span></div>
+
+    <div class="comp rv">
+      <div class="comp-stage">
+        <canvas id="tsiCv" aria-label="Animated scene with a person, a ball and a basket. Its behaviour depends on the two switches beside it."></canvas>
+        <div class="comp-q"><span class="k" id="cmpK">Static perception</span><span class="q" id="cmpQ">Where is the ball?</span></div>
+      </div>
+      <div class="comp-side">
+        <button type="button" class="tog phys" id="tPhys" aria-pressed="false"><i class="sw"></i><b>Physical dynamics</b><span>Objects move, fall, bounce, bend and disappear under physical constraints.</span></button>
+        <button type="button" class="tog goal" id="tGoal" aria-pressed="false"><i class="sw"></i><b>Action goal</b><span>People act for reasons. A goal decides where they go and what they touch.</span></button>
+        <div class="sum" id="cmpSum"><small id="cmpSk">Turn on a component</small><b id="cmpSb">Without either, a model can only list what is there.</b><p id="cmpSp">Switch on physics, a goal, or both, and watch what the question becomes.</p></div>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pil p1 rv"><small>Component 1 · object-centric</small><b>Physical-dynamic reasoning</b><p>Understand object dynamics and interactions within physical constraints. Asked of scenes driven mainly by physical forces.</p><ul><li>Object permanence</li><li>Deformation &amp; state</li><li>Dynamic relations</li></ul></div>
+      <div class="pil p2 rv"><small>Component 2 · human-centric</small><b>Intent-driven reasoning</b><p>Infer the observable goals behind human actions and the spatial change they cause. Asked of scenes driven mainly by people.</p><ul><li>Action &amp; intent</li><li>Reference frames</li><li>Prediction &amp; counterfactuals</li></ul></div>
+      <div class="pil p3 rv"><small>Together</small><b>Goals, constrained by physics</b><p>The two components are related but separately measurable. The hardest questions need both: an observable goal, the physical constraints on it, and the spatial state that results.</p></div>
+    </div>
+
+    <div class="roots rv">
+      <small>Rooted in cognitive science</small>
+      <span class="root">Teleological reasoning<i>Baker et al., 2009</i></span>
+      <span class="root">Theory of Mind</span>
+      <span class="root">Core knowledge<i>Spelke &amp; Kinzler, 2007</i></span>
+      <span class="root">Ecological affordances<i>Gibson</i></span>
+    </div>
+  </div>
+</section>
+
+<section id="concept" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">The concept</div>
+    <h2 class="sec-h">Same room, two questions</h2>
+    <p class="lede">Most spatial benchmarks ask <b>where</b> things are: boxes, categories, distances. People read a scene by <b>why</b> it will change. Slide between the two readings of one living room, and drag the room to turn it.</p>
+    </header>
+
+    <div class="stage">
+      <div class="stage-3d" id="stage3d">
+        <canvas id="room" aria-label="Interactive 3D living room with a person, a sofa, a coffee table and a cup"></canvas>
+        <div class="tags" id="tags"></div>
+        <div class="stage-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to rotate</div>
+      </div>
+      <div class="stage-side">
+        <div class="mode" id="mode">
+          <div class="knob" id="knob"></div>
+          <button type="button" id="mGeo" class="on">Static geometry<small>where &amp; what</small></button>
+          <button type="button" id="mInt">Teleo-spatial<small>how &amp; why</small></button>
+        </div>
+        <div class="slider-row">
+          <label for="tSlider"><span>Geometry</span><span>Intent</span></label>
+          <input type="range" id="tSlider" min="0" max="1000" value="0" aria-label="Blend between geometric and intent-driven reading">
+        </div>
+        <div class="qcard" id="qcard">
+          <div class="qk" id="qk">Current paradigm</div>
+          <div class="qq" id="qq">What is the distance between the cup and the person?</div>
+          <div class="qa" id="qa">A passive geometric description: categories, boxes and metric distance. The answer is <b>2.0 m</b>, and it says nothing about what happens next.</div>
+        </div>
+        <button class="play" type="button" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg><span>Play the transition</span></button>
+        <p class="side-note">TSI couples physical dynamics with the goal behind an action: who is about to move, where they are heading, and what the objects they reach for will do.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="levels" class="ch">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">Reasoning demand</div>
+      <h2 class="sec-h">Three levels of what a question asks</h2>
+      <p class="lede">The six categories describe question content. Alongside them, the paper defines what each item asks a model to do, climbing from tracking the present to linking a goal with physical space. Click a step.</p>
+    </header>
+    <div class="lv rv">
+      <svg id="stairs" viewBox="0 0 500 520" role="img" aria-label="Isometric staircase with three steps, Level 1 at the bottom and Level 3 at the top, where a goal flag stands"></svg>
+      <div class="lv-panel">
+        <div class="lv-tabs" id="lvTabs"></div>
+        <h3 id="lvH"></h3>
+        <p class="def" id="lvD"></p>
+        <div class="need" id="lvN"></div>
+        <div class="lv-ex"><small id="lvXk">Benchmark example</small><div class="film"><img id="lvImg" alt=""></div><p id="lvX"></p></div>
+      </div>
+    </div>
+    <div class="pairs rv">
+      <div>
+        <h3>Do goal questions just look harder?</h3>
+        <p>To check, 50 videos were each given a pair of questions on the same footage: dynamics against intent, camera-centred against actor-goal, and tracking against prediction. Three models evaluated after the panel was fixed differed by only 4–8 points between the two sides, and every video-clustered interval includes zero. The levels describe kinds of demand, not a fixed difficulty order.</p>
+      </div>
+      <svg id="pairSvg" viewBox="0 0 560 262" role="img" aria-label="Paired accuracy for three models. Qwen3-VL-8B-Thinking 46 versus 52 percent, Qwen3-VL-4B-Thinking 42 versus 50, Qwen2.5-VL-32B 52 versus 56; all intervals include zero"></svg>
+    </div>
+  </div>
+</section>
+
+<section id="dimensions" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">Six dimensions</div>
+    <h2 class="sec-h">From where &amp; what to how &amp; why</h2>
+    <p class="lede">EscherVerse organises teleo-spatial reasoning into six dimensions. Each example below is a real benchmark clip where a vision-language model and a human disagree.</p>
+    </header>
+    <div class="dims">
+      <div class="dim-list" id="dimList" role="tablist" aria-label="Reasoning dimensions"></div>
+      <div class="dim-panel" id="dimPanel" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+
+<section id="landscape" class="ch">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">Where it sits</div>
+      <h2 class="sec-h">Between Theory of Mind and spatial reasoning</h2>
+      <p class="lede">Theory-of-Mind benchmarks test beliefs and goals; spatial benchmarks test metric relations, 3D structure and motion. EscherVerse joins the two: open-world video in which tracking, state change, viewpoint and prediction can depend on an observable goal. Hover a column.</p>
+    </header>
+    <div class="mx-box rv"><table class="mx" id="mx"></table></div>
+    <div class="mx-leg" id="mxLeg"></div>
+  </div>
+</section>
+
+<section id="build" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">Building EscherVerse</div>
+    <h2 class="sec-h">3.77 million videos in, 11,328 kept</h2>
+    <p class="lede">A rule-based filter and an LLM semantic filter keep <b>0.32%</b> of raw online video. A red-teaming question generator writes hard questions, a verification pipeline cross-checks them with independent models and human answers, and manual screening produces the final benchmark and training set. Bar widths are on a log scale.</p>
+    </header>
+    <div class="pipe" id="pipe">
+      <div class="step"><div class="lab">Raw online video<small>open-world human activity</small></div><div class="track"><div class="blk b0 num" data-w="100">3,766,053<small>clips</small></div></div></div>
+      <div class="chev"><svg viewBox="0 0 34 22"><path d="M4 4l13 13L30 4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="step"><div class="lab">Rule + LLM semantic filter<small>GPT-OSS-120B · keeps 0.32%</small></div><div class="track"><div class="blk b1 num" data-w="61.6">11,328<small>videos</small></div></div></div>
+      <div class="chev"><svg viewBox="0 0 34 22"><path d="M4 4l13 13L30 4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="step"><div class="lab">Red-teaming QA generation<small>seed instruction library · Gemini-2.5-pro</small></div><div class="track"><div class="blk b2" data-w="70">questions with think-then-answer traces</div></div></div>
+      <div class="chev"><svg viewBox="0 0 34 22"><path d="M4 4l13 13L30 4" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="step"><div class="lab">Verification &amp; manual screening<small>majority vote · Qwen3-VL-235B · human answers</small></div><div class="track"><div class="split"><div class="blk b3 num" data-w="59.6">8,000<small>benchmark</small></div><div class="blk b4 num" data-w="69.5">35,963<small>instruction tuning</small></div></div></div></div>
+    </div>
+    <div class="qtypes">
+      <div class="qt"><b>Single-choice</b><p>Pick one of four options, e.g. which side, which jump, which direction.</p></div>
+      <div class="qt"><b>True / False</b><p>Judge a claim about motion, deformation or a counterfactual.</p></div>
+      <div class="qt"><b>Fill-in-the-blank</b><p>Name the spatial answer directly, with no options to lean on.</p></div>
+      <div class="qt"><b>Multiple-select</b><p>Select every correct statement. The hardest format for models.</p></div>
+    </div>
+    <div class="vf rv">
+      <div><b class="num">3,766,053</b><span>online videos scanned by rule-based and LLM filters</span></div>
+      <div><b class="num">4 stages</b><span>Qwen2.5-VL-72B screen → Gemini-2.5-pro multi-round check → Qwen3-VL-235B on disagreements → human adjudication</span></div>
+      <div><b class="num">κ = 0.82</b><span>Fleiss' kappa on 1,000 QA pairs judged by three annotators each</span></div>
+      <div><b class="num">Hard distractors</b><span>wrong options model typical spatial errors, such as left–right confusion</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">Results</div>
+    <h2 class="sec-h">27 models, one human band far above them</h2>
+    <p class="lede">Every evaluated model sits far below first-pass human accuracy. Switch the view to compare dimensions; the Escher models (fine-tuned on EscherVerse-35k) are marked in rose.</p>
+    </header>
+    <div class="lb">
+      <div class="lb-ctl" id="lbCtl"></div>
+      <div class="legend">
+        <span><i style="background:var(--closed)"></i>Closed-source</span>
+        <span><i style="background:var(--slate)"></i>Open-weight</span>
+        <span><i style="background:var(--teal)"></i>Simulation SFT (ISI)</span>
+        <span><i style="background:var(--rose-ink)"></i>Escher (ours)</span>
+        <span id="humLeg"><i style="background:var(--teal-soft);border:2px solid var(--teal-ink)"></i>Humans, first pass (n = 11)</span>
+      </div>
+      <div class="lb-scroll"><div class="lb-inner">
+        <div class="lb-rows" id="lbRows"></div>
+        <div class="axis"><div></div><div></div><div id="lbAxis"></div><div></div></div>
+      </div></div>
+    </div>
+
+    <div class="duo">
+      <div class="card">
+        <h3>Data quality matters</h3>
+        <p class="sub">Overall accuracy of 8B-class models by training data.</p>
+        <div class="dq" id="dq">
+          <div class="c"><div class="v num">16.4%</div><div class="col" style="background:var(--slate);opacity:.6" data-h="16.45"></div></div>
+          <div class="c"><div class="v num">46.3%</div><div class="col" style="background:var(--slate)" data-h="46.34"></div></div>
+          <div class="c"><div class="v num">45.1%</div><div class="col" style="background:var(--teal)" data-h="45.06"></div></div>
+          <div class="c"><div class="v num" style="color:var(--rose-ink)">49.9%</div><div class="col" style="background:var(--rose-ink)" data-h="49.85"></div></div>
+        </div>
+        <div class="dq-l"><div><b>ViCA2-7B</b>previous spatial SOTA</div><div><b>Qwen3-VL-8B</b>general base</div><div><b>ISI-8B</b>simulation SFT</div><div><b>Escher-8B</b>real-world SFT</div></div>
+      </div>
+      <div class="card">
+        <h3>Parameter efficiency</h3>
+        <p class="sub">Escher-8B outperforms the larger Qwen3-VL-32B-Thinking. Hover a point.</p>
+        <svg id="scatter" viewBox="0 0 460 290" role="img" aria-label="Overall accuracy versus parameter count for open-weight models"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inside" class="ch band">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">Inside the gap</div>
+      <h2 class="sec-h">Seeing the pieces is not reasoning about them</h2>
+      <p class="lede">Is the gap just poor perception? Three analyses say mostly not. Models usually see what a question needs, then fail to ground it in time, in the right reference frame, or in physics.</p>
+    </header>
+    <div class="ig">
+      <div class="card rv">
+        <h3>They pass the perception check, then miss the question</h3>
+        <p class="sub">200 benchmark questions, each paired with a control testing a visual prerequisite (presence, action, a simple relation) in the same 16 frames.</p>
+        <svg id="percSvg" viewBox="0 0 560 380" role="img" aria-label="Perception control accuracy against original question accuracy for seven models"></svg>
+        <p class="sub" style="margin-top:10px">Six of seven models score 70.5–86.0% on the controls but 32.5–50.5 points lower on the original questions (McNemar P &lt; 10⁻¹⁰). Only the smallest, Qwen3-VL-2B, is limited by perception itself.</p>
+      </div>
+      <div class="card rv">
+        <h3>What actually goes wrong</h3>
+        <p class="sub">300 errors from three models, labelled by two blinded raters and adjudicated by a third (κ = 0.745). Weighted share of primary labels. Click a segment.</p>
+        <div class="errbar" id="errBar"></div>
+        <div class="errdesc" id="errDesc"></div>
+        <div class="errlist" id="errList"></div>
+      </div>
+      <div class="card wide rv">
+        <h3>One common gradient across all six dimensions</h3>
+        <p class="sub">Spearman correlations between category scores across the 27 models. Models that are better at one dimension tend to be better at all of them, yet the six categories are still reported separately because their content differs.</p>
+        <div class="corr">
+          <div id="corrGrid" role="img" aria-label="Lower-triangle heatmap of 15 Spearman correlations, all between 0.753 and 0.961"></div>
+          <div class="pc"><b class="num">96.56%</b><span>of variance on the first principal component, the only one retained</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="training" class="ch">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">What training teaches</div>
+      <h2 class="sec-h">The content of the data decides where a model improves</h2>
+      <p class="lede">In an equal-budget ablation, Qwen3-VL-4B-Instruct was fine-tuned on three subsets of 1,409 examples each, matched on question format and answer distribution, with two seeds. Intent data moved intent scores; dynamics data moved dynamics scores.</p>
+    </header>
+    <div class="tr2">
+      <div class="card rv">
+        <h3>Gain over the base model</h3>
+        <p class="sub">Each arrow starts at the base model. Disjoint 486-item Intent and Dynamic test panels. Pick a training subset.</p>
+        <div class="abl-btns" id="ablBtns"></div>
+        <svg id="ablSvg" viewBox="0 0 460 330" role="img" aria-label="Gain on the Intent test against gain on the Dynamic test for three training subsets"></svg>
+        <div class="did"><b class="num">7.51 pts</b><span>difference-in-differences between Intent-focused and Dynamic-only training (95% interval 3.10–12.17, P = 0.0018). Limited to the 4B / LoRA setting and two seeds.</span></div>
+      </div>
+      <div class="card rv">
+        <h3>Real-world beats simulated supervision</h3>
+        <p class="sub">Same 8B scale: simulation-trained ISI-8B against Escher-8B, trained on EscherVerse-35k. Largest gains land on the teleo-spatial core.</p>
+        <svg id="isiSvg" viewBox="0 0 460 330" role="img" aria-label="Category accuracy for ISI-8B and Escher-8B"></svg>
+        <p class="sub" style="margin-top:6px">On multiple-select questions, the hardest format, Escher-8B scores 48.11% against 26.50% for ISI-8B.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">Where models fail</div>
+    <h2 class="sec-h">Try them yourself</h2>
+    <p class="lede">Three clips from the analysis, each a different failure: tracking simultaneous motion, anchoring to another person's viewpoint, and choosing the right reference frame. Pick your answer, then compare.</p>
+    </header>
+    <div class="cases" id="caseGrid"></div>
+
+    <div class="finds">
+      <div class="find"><h3>Perspective locking</h3><p>Models default to the camera's viewpoint when the question names another observer, as in the golf and city-view clips.</p></div>
+      <div class="find"><h3>Lost spatiotemporal continuity</h3><p>When an object disappears behind an occluder or several people move at once, models lose track of which way things went.</p></div>
+      <div class="find"><h3>Action–goal binding errors</h3><p>Models attach an action to the wrong goal. Escher-8B gains most on Action &amp; Intent and Dynamic Spatial Relationships, yet the human gap remains.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="scope" class="ch">
+  <div class="wrap">
+    <header class="sh rv">
+      <div class="eyebrow">Scope</div>
+      <h2 class="sec-h">What EscherVerse measures, and what it does not</h2>
+      <p class="lede">A diagnostic resource for the tasks it represents. The paper audits its own coverage and is explicit about the limits.</p>
+    </header>
+    <div class="scope">
+      <div class="sc s1 rv"><small>Measures</small><b>Visible teleo-spatial reasoning from video evidence</b><ul><li>Dynamic relations and object tracking through occlusion</li><li>Reference-frame transformation</li><li>Physical prediction and counterfactuals</li><li>Goal-conditioned spatial change</li></ul></div>
+      <div class="sc s2 rv"><small>Does not measure</small><b>Private minds or identities</b><ul><li>No inference of private mental states or protected attributes; annotators rejected speculative items</li><li>Not for identity recognition or profiling</li><li>Mental rotation, large-scale navigation and static figure visualisation are only partly represented</li></ul></div>
+      <div class="sc rv"><small>Coverage audit</small><span class="big num">39 / 45</span><b>fine-grained reference task types present in the 8,000-question bank</b><ul><li>77.5% of independently proposed questions fall within the six dimensions</li><li>Fleiss' κ = 0.82 on 1,000 triple-annotated QA pairs</li><li>A finite audit cannot certify zero omissions</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="cite" class="ch">
+  <div class="wrap">
+    <header class="sh rv"><div class="eyebrow">Resources</div>
+    <h2 class="sec-h">Paper, code and data</h2>
+    </header>
+    <div class="res">
+      <a href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><b>Paper</b><span>arXiv 2601.01547, matching the Nature Communications version</span></a>
+      <a href="https://github.com/Grady10086/EscherVerse" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><b>Code</b><span>Evaluator, common scorer, clip reconstruction and SFT path</span></a>
+      <a href="https://huggingface.co/datasets/Gradygu3u/EscherVerse-Data" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg><b>Data</b><span>Escher-Bench, Escher-sft and clip metadata on Hugging Face</span></a>
+      <a href="https://doi.org/10.5281/zenodo.23877838" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg><b>Archive</b><span>Zenodo v1.0.0, DOI 10.5281/zenodo.23877838</span></a>
+    </div>
+    <div class="bib">
+      <button class="btn alt" type="button" id="copyBib" style="height:36px;padding:0 14px;font-size:13.5px">Copy</button>
+<pre id="bibText">@article{gu2026escherverse,
+  title   = {Vision-language models lag human performance on
+             physical dynamics and intent reasoning},
+  author  = {Gu, Tianjun and Gong, Jingyu and Zhang, Zhizhong and Xie, Yuan
+             and Ma, Lizhuang and Tan, Xin and Vasilakos, Athanasios V.},
+  journal = {Nature Communications},
+  year    = {2026},
+  note    = {arXiv:2601.01547}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>EscherVerse · Nature Communications 2026</span><span><a href="https://grady10086.github.io/tianjungu.github.io/">Tianjun Gu</a> · East China Normal University</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = s => document.querySelector(s);
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+/* nav */
+const nav=$('#nav'); addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>10),{passive:true});
+const secIds=['why','tsi','concept','levels','dimensions','landscape','build','results','inside','training','cases','scope','cite'];
+const navLinks=[...document.querySelectorAll('.nav ul a')];
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'}).observe&&secIds.forEach(id=>{const el=document.getElementById(id); if(el) new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}),{rootMargin:'-45% 0px -50% 0px'}).observe(el)});
+
+/* ---------- Escher cube tessellation ---------- */
+(()=>{
+  const cv=$('#tess'), ctx=cv.getContext('2d'); let W,H,DPR,cubes=[],mx=-1e4,my=-1e4,vis=true;
+  const S=34; // cube edge
+  function build(){
+    DPR=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+    cubes=[]; const dx=S*Math.sqrt(3), dy=S*1.5;
+    for(let r=-1, y=0; y<H+S*2; r++, y=r*dy){ for(let c=-1; c*dx<W+dx; c++){ const x=c*dx+(r%2?dx/2:0);
+      const seed=Math.sin(c*12.9898+r*78.233)*43758.5453; const f=seed-Math.floor(seed);
+      cubes.push({x,y,ph:f*Math.PI*2,flip:0,tf:f<.18?1:0,k:Math.floor(f*6)}); } }
+  }
+  const pal=()=>[css('--rose'),css('--teal'),css('--cube-ink'),css('--slate')];
+  const combos=[[0,1,2],[1,0,2],[0,3,1],[3,1,0],[0,2,1],[1,3,0]];
+  function face(p,c,a){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.fill();}
+  function draw(t){
+    ctx.clearRect(0,0,W,H); const P=pal(); const h=S*Math.sqrt(3)/2;
+    for(const q of cubes){
+      const d=Math.hypot(q.x-mx,q.y-my); const near=clamp(1-d/220);
+      q.flip+= ((near>.25||q.tf?1:0)-q.flip)*0.06;
+      const f=ease(clamp(q.flip)); const {x,y}=q;
+      const top=[x,y-S], tl=[x-h*2/ Math.sqrt(3)*Math.sqrt(3)/2*2/ (2/ Math.sqrt(3)) ,0];
+      // hexagon vertices
+      const v=[];for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;v.push([x+S*Math.cos(a),y+S*Math.sin(a)])}
+      const cpt=[x,y]; const cb=[x,y]; // centre point; flips between up-cube and down-cube by moving centre
+      const off=(f*2-1)*0; // keep centre
+      const combo=combos[q.k]; const al=.38+near*.5;
+      // up-facing cube: faces (top: v5,v0,v1,c) (left: v3,v4,v5,c)?? use orientation by flip
+      const A=[[v[5],v[0],v[1],cpt],[v[1],v[2],v[3],cpt],[v[3],v[4],v[5],cpt]];
+      const B=[[v[0],v[1],v[2],cpt],[v[2],v[3],v[4],cpt],[v[4],v[5],v[0],cpt]];
+      const F = f<.5?A:B; const sh=f<.5?0:1;
+      const sq=Math.abs(1-2*f); // squash during flip
+      ctx.save(); ctx.translate(x,y); ctx.scale(1, .25+.75*sq); ctx.translate(-x,-y);
+      for(let i=0;i<3;i++) face(F[i],P[combo[(i+sh)%3]],al*(i===0?1:i===1?.85:.7));
+      ctx.restore();
+    }
+    ctx.globalAlpha=1;
+  }
+  let raf; function loop(t){ if(vis) draw(t); raf=requestAnimationFrame(loop); }
+  build(); draw(0); if(!RM) raf=requestAnimationFrame(loop);
+  addEventListener('resize',()=>{build();draw(0)});
+  const hero=$('.hero');
+  hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+  hero.addEventListener('pointerleave',()=>{mx=my=-1e4});
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(hero);
+  // slow ambient flips
+  if(!RM) setInterval(()=>{ for(let i=0;i<4;i++){const q=cubes[Math.floor(Math.random()*cubes.length)]; if(q) q.tf=1-q.tf;} },700);
+  // logo parallax
+  const ls=$('#logoStage'), li=ls.querySelector('img');
+  hero.addEventListener('pointermove',e=>{const r=ls.getBoundingClientRect();const rx=(e.clientY-(r.top+r.height/2))/r.height, ry=(e.clientX-(r.left+r.width/2))/r.width; li.style.transform=`rotateX(${-rx*14}deg) rotateY(${ry*18}deg)`});
+  hero.addEventListener('pointerleave',()=>li.style.transform='');
+})();
+
+/* teaser tilt */
+(()=>{const f=$('#teaser'); if(RM||!f) return; f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;f.style.transform=`perspective(1400px) rotateX(${-y*3}deg) rotateY(${x*4}deg)`});f.addEventListener('pointerleave',()=>f.style.transform='')})();
+
+/* count-up (starts from the true value already in DOM) */
+const once=(el,fn,th=.3)=>{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();fn()}},{threshold:th});io.observe(el)};
+document.querySelectorAll('[data-count]').forEach(el=>{ if(RM) return; const n=+el.dataset.count; once(el,()=>{const t0=performance.now();const st=t=>{const k=clamp((t-t0)/1300);el.textContent=Math.round(n*ease(k)).toLocaleString('en-US');if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)})});
+
+/* ---------- gap meter ---------- */
+(()=>{
+  const svg=$('#gapSvg'), NS='http://www.w3.org/2000/svg'; const X=v=>40+v*9.2; const BY=150;
+  const el=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  const g=el('g',{});
+  el('rect',{x:X(0),y:BY-7,width:X(100)-X(0),height:14,rx:7,fill:'var(--sunk)'},g);
+  for(let v=0;v<=100;v+=10){el('text',{x:X(v),y:BY+36,'text-anchor':'middle','font-family':'JetBrains Mono, monospace','font-size':12,fill:'var(--muted)'},g).textContent=v+'%'}
+  el('rect',{x:X(84.81),y:BY-21,width:X(95.14)-X(84.81),height:42,rx:8,fill:'var(--teal-soft)',stroke:'var(--teal-ink)','stroke-width':3},g);
+  el('rect',{x:X(90.62)-2.5,y:BY-27,width:5,height:54,rx:2.5,fill:'var(--teal-ink)'},g);
+  el('text',{x:X(90.62),y:BY-40,'text-anchor':'middle','font-family':'Bricolage Grotesque, sans-serif','font-weight':700,'font-size':18,fill:'var(--teal-ink)'},g).textContent='Humans 90.62%';
+  el('text',{x:X(90.62),y:BY-62,'text-anchor':'middle','font-family':'Inter, sans-serif','font-weight':500,'font-size':12.5,fill:'var(--muted)'},g).textContent='range 84.81–95.14%';
+  const mx=(X(57.26)+X(90.62))/2;
+  el('path',{d:`M${X(57.26)} ${BY+48} V${BY+58} H${X(90.62)} V${BY+48}`,fill:'none',stroke:'var(--rose-ink)','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  el('rect',{x:mx-62,y:BY+46,width:124,height:26,rx:8,fill:'var(--rose-ink)'},g);
+  el('text',{x:mx,y:BY+64,'text-anchor':'middle','font-family':'Inter, sans-serif','font-weight':700,'font-size':13.5,fill:'#fff'},g).textContent='gap 33.36 pts';
+  const pts=[['Gemini-2.5-pro',57.26,'var(--fg)',22],['GPT-5',53.24,'var(--fg)',46],['Escher-8B (ours)',49.85,'var(--rose-ink)',70],['Qwen3-VL-8B',46.34,'var(--muted)',94],['ViCA2-7B',16.45,'var(--muted)',94]];
+  pts.forEach(([n,v,c,yy])=>{
+    const gg=el('g',{class:'gp'},g);
+    el('line',{x1:X(v),x2:X(v),y1:yy-6,y2:BY,stroke:c,'stroke-width':3,'stroke-linecap':'round'},gg);
+    el('circle',{cx:X(v),cy:BY,r:10,fill:c,stroke:'var(--surface)','stroke-width':3},gg);
+    const t=el('text',{x:X(v)-10,y:yy,'text-anchor':'end','font-family':'Inter, sans-serif','font-weight':600,'font-size':13.5,fill:c},gg); t.innerHTML=`${n} <tspan font-family="JetBrains Mono, monospace" font-weight="600">${v.toFixed(2)}%</tspan>`;
+  });
+  if(!RM){ const dots=[...svg.querySelectorAll('.gp')]; once(svg,()=>dots.forEach((d,i)=>{d.style.transition='none';d.style.transform='translateX(-90px)';d.style.opacity=.3;d.getBoundingClientRect();d.style.transition='transform 1.1s cubic-bezier(.3,.7,.2,1) '+(i*.1)+'s, opacity .6s '+(i*.1)+'s';d.style.transform='none';d.style.opacity=1}),.2); }
+})();
+
+/* ---------- 3D room ---------- */
+(()=>{
+  if(!window.THREE) return;
+  const T=THREE, host=$('#stage3d'), cv=$('#room'), tags=$('#tags');
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene();
+  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
+  scene.add(new T.HemisphereLight(0xffffff,0xC9C2C0,.62));
+  const sun=new T.DirectionalLight(0xffffff,.62); sun.position.set(5,9,4); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30}); sun.shadow.radius=4; sun.shadow.bias=-.0008; scene.add(sun);
+  scene.add(new T.AmbientLight(0xffffff,.18));
+  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.82,metalness:0},o));
+  const C={paper:0xF4F1EF,wall:0xEDE8E6,floor:0xE4DDDA,rose:0xF2C4CC,roseD:0xC9647A,teal:0x84ADA9,tealD:0x2F6B68,ink:0x23262C,slate:0x96979C,wood:0xD9C7BC};
+  const add=(geo,mat,x,y,z,p=scene)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+  const rbox=(w,h,d,r=.06,seg=3)=>{ // rounded box via extruded rounded rect
+    const s=new T.Shape(),x=-w/2,y=-h/2; r=Math.min(r,w/2,h/2);
+    s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+    const g=new T.ExtrudeGeometry(s,{depth:d-2*Math.min(r,d/2)*.8,bevelEnabled:true,bevelSize:Math.min(r,d/2)*.8,bevelThickness:Math.min(r,d/2)*.8,bevelSegments:seg,curveSegments:6});
+    g.center(); return g; };
+  const room=new T.Group(); scene.add(room);
+  // base slab + floor
+  add(rbox(6.6,.36,6.6,.1),M(0xD7D0CD),0,-.18,0,room);
+  add(new T.BoxGeometry(6.3,.04,6.3),M(C.floor),0,.02,0,room);
+  // rug (rhombille-inspired: three rhombi)
+  const rug=new T.Group(); room.add(rug); rug.position.set(.25,.045,-.35);
+  [[C.rose,0],[C.teal,2*Math.PI/3],[0xD8D4D3,4*Math.PI/3]].forEach(([c,a])=>{const s=new T.Shape();const L=1.25;s.moveTo(0,0);s.lineTo(L*Math.cos(Math.PI/6),L*Math.sin(Math.PI/6));s.lineTo(0,L);s.lineTo(-L*Math.cos(Math.PI/6),L*Math.sin(Math.PI/6));s.closePath();const m=new T.Mesh(new T.ShapeGeometry(s),M(c));m.rotation.x=-Math.PI/2;m.rotation.z=a;m.receiveShadow=true;rug.add(m)});
+  // walls
+  add(new T.BoxGeometry(6.3,3,.16),M(C.wall),0,1.52,-3.07,room);
+  add(new T.BoxGeometry(.16,3,6.3),M(C.wall),-3.07,1.52,0,room);
+  // skirting
+  add(new T.BoxGeometry(6.3,.12,.06),M(0xD9D2CF),0,.1,-2.97,room); add(new T.BoxGeometry(.06,.12,6.3),M(0xD9D2CF),-2.97,.1,0,room);
+  // window on back wall
+  const win=new T.Group(); room.add(win); win.position.set(1.55,1.75,-2.98);
+  add(new T.BoxGeometry(1.7,1.6,.04),M(0xCFE3E1,{roughness:.3}),0,0,0,win);
+  [[0,.82,1.8,.08],[0,-.82,1.8,.08],[-.87,0,.08,1.72],[.87,0,.08,1.72],[0,0,.06,1.6],[0,0,1.7,.06]].forEach(([x,y,w,h])=>add(new T.BoxGeometry(w,h,.08),M(0xFAF8F7),x,y,.03,win));
+  // framed art on left wall (escher tiles)
+  const art=new T.Group(); room.add(art); art.position.set(-2.98,1.9,-.9); art.rotation.y=Math.PI/2;
+  add(new T.BoxGeometry(1.1,.8,.05),M(0xFAF8F7),0,0,0,art);
+  [[C.rose,-.25],[C.teal,0],[C.ink,.25]].forEach(([c,x])=>add(new T.BoxGeometry(.22,.56,.02),M(c),x,0,.035,art));
+  // TV console + TV on left wall
+  add(rbox(.5,.42,1.9,.05),M(0xE9E4E2),-2.7,.23,.95,room);
+  add(rbox(.1,.86,1.5,.03),M(C.ink,{roughness:.4}),-2.86,1.2,.95,room);
+  // sofa against back wall
+  const sofa=new T.Group(); room.add(sofa); sofa.position.set(-.55,0,-2.35);
+  const sm=M(C.tealD);
+  add(rbox(2.6,.32,.95,.08),sm,0,.3,0,sofa);
+  add(rbox(2.6,.62,.26,.1),sm,0,.62,-.36,sofa);
+  add(rbox(.24,.5,.95,.1),sm,-1.3,.45,0,sofa); add(rbox(.24,.5,.95,.1),sm,1.3,.45,0,sofa);
+  add(rbox(1.18,.14,.72,.07),M(0x3D7C79),-.6,.52,.08,sofa); add(rbox(1.18,.14,.72,.07),M(0x3D7C79),.6,.52,.08,sofa);
+  add(rbox(.42,.36,.14,.07),M(C.rose),-.85,.78,-.18,sofa).rotation.z=.12;
+  [[-1.2,.33],[1.2,.33],[-1.2,-.33],[1.2,-.33]].forEach(([x,z])=>add(new T.CylinderGeometry(.04,.03,.14,10),M(C.ink),x,.07,z,sofa));
+  // coffee table
+  const table=new T.Group(); room.add(table); table.position.set(.25,0,-.35);
+  add(new T.CylinderGeometry(.62,.62,.06,48),M(0xF7F4F2,{roughness:.5}),0,.44,0,table);
+  add(new T.CylinderGeometry(.06,.12,.4,20),M(C.ink),0,.21,0,table);
+  add(new T.CylinderGeometry(.32,.32,.03,32),M(C.ink),0,.02,0,table);
+  // book
+  add(new T.BoxGeometry(.34,.06,.26),M(C.roseD),-.22,.5,.08,table).rotation.y=.4;
+  add(new T.BoxGeometry(.32,.04,.24),M(0xEDE8E6),-.22,.55,.08,table).rotation.y=.25;
+  // cup (world positions)
+  const cup=new T.Group(); scene.add(cup);
+  const cupMat=M(C.roseD,{roughness:.45});
+  add(new T.CylinderGeometry(.085,.07,.17,28),cupMat,0,.085,0,cup);
+  const hdl=add(new T.TorusGeometry(.055,.018,10,24),cupMat,.1,.09,0,cup);
+  add(new T.CylinderGeometry(.075,.075,.01,24),M(0x6B4A3A),0,.165,0,cup);
+  const cupHome=new T.Vector3(.62,.47,-.62); cup.position.copy(cupHome);
+  // plant
+  const plant=new T.Group(); room.add(plant); plant.position.set(2.45,0,-2.4);
+  add(new T.CylinderGeometry(.26,.2,.5,28),M(0xF1EDEA),0,.25,0,plant);
+  const leafM=M(0x5E9A8F); [[0,1.05,0,.34],[.18,.8,.1,.26],[-.16,.86,-.05,.28],[.05,1.35,-.08,.24],[-.12,1.22,.12,.22]].forEach(([x,y,z,r])=>add(new T.IcosahedronGeometry(r,1),leafM,x,y,z,plant));
+  add(new T.CylinderGeometry(.025,.03,.6,8),M(0x6B5A4E),0,.7,0,plant);
+  // floor lamp
+  const lamp=new T.Group(); room.add(lamp); lamp.position.set(-2.45,0,-2.45);
+  add(new T.CylinderGeometry(.2,.2,.03,24),M(C.ink),0,.02,0,lamp); add(new T.CylinderGeometry(.02,.02,1.6,8),M(C.ink),0,.8,0,lamp);
+  add(new T.CylinderGeometry(.16,.26,.32,24,1,true),M(C.rose,{side:T.DoubleSide}),0,1.6,0,lamp);
+
+  // person builder
+  function person(mat,skin,pants){
+    const g=new T.Group();
+    const legL=new T.Group(),legR=new T.Group(); g.add(legL,legR); legL.position.set(-.1,.86,0); legR.position.set(.1,.86,0);
+    [legL,legR].forEach(l=>{add(new T.CylinderGeometry(.075,.065,.82,14),pants,0,-.41,0,l); add(rbox(.13,.09,.26,.04),M(C.ink),0,-.82,.05,l)});
+    add(new T.CylinderGeometry(.2,.17,.62,20),mat,0,1.18,0,g);
+    add(new T.SphereGeometry(.2,20,14),mat,0,1.48,0,g).scale.set(1,.45,.8);
+    add(new T.CylinderGeometry(.05,.06,.1,12),skin,0,1.58,0,g);
+    const head=add(new T.SphereGeometry(.14,24,18),skin,0,1.74,0,g);
+    add(new T.SphereGeometry(.145,24,12,0,Math.PI*2,0,Math.PI*.55),M(C.ink),0,1.76,-.01,g);
+    const armL=new T.Group(),armR=new T.Group(); g.add(armL,armR); armL.position.set(-.25,1.44,0); armR.position.set(.25,1.44,0);
+    [armL,armR].forEach(a=>{add(new T.CylinderGeometry(.055,.05,.36,12),mat,0,-.18,0,a); const fa=new T.Group(); fa.position.y=-.36; a.add(fa); add(new T.CylinderGeometry(.048,.042,.32,12),skin,0,-.16,0,fa); add(new T.SphereGeometry(.05,12,10),skin,0,-.34,0,fa); a.userData.fa=fa;});
+    g.userData={armL,armR,legL,legR,head}; return g;
+  }
+  const skin=M(0xE7C3A8), shirt=M(C.slate), pants=M(0x3A3E46);
+  const P=person(shirt,skin,pants); P.scale.setScalar(1.18); scene.add(P);
+  const ghostMat=new T.MeshStandardMaterial({color:0xE0909F,transparent:true,opacity:.0,roughness:.6,depthWrite:false});
+  const G=person(ghostMat,ghostMat,ghostMat); G.traverse(o=>{if(o.isMesh){o.material=ghostMat;o.castShadow=false}}); G.scale.setScalar(1.18); scene.add(G);
+  const pStart=new T.Vector3(2.45,0,-1.2), pEnd=new T.Vector3(1.28,0,-.98);
+  P.position.copy(pStart); G.position.copy(pEnd);
+  const faceTo=(o,tx,tz)=>{o.rotation.y=Math.atan2(tx-o.position.x,tz-o.position.z)};
+  faceTo(P,cupHome.x,cupHome.z); faceTo(G,cupHome.x,cupHome.z);
+
+  // geometry overlays: translucent volumes
+  const volMat=()=>new T.MeshBasicMaterial({color:C.roseD,transparent:true,opacity:.16,depthWrite:false});
+  const edgeMat=()=>new T.MeshBasicMaterial({color:C.roseD,transparent:true,opacity:.9});
+  const vols=[];
+  function volume(cx,cy,cz,w,h,d){ const g=new T.Group(); g.position.set(cx,cy,cz); scene.add(g);
+    const vm=volMat(); g.add(new T.Mesh(new T.BoxGeometry(w,h,d),vm));
+    const em=edgeMat(); const r=.022; // thick edges as thin boxes
+    const E=(x,y,z,sx,sy,sz)=>{const m=new T.Mesh(new T.BoxGeometry(sx,sy,sz),em);m.position.set(x,y,z);g.add(m)};
+    [-1,1].forEach(a=>[-1,1].forEach(b=>{E(0,a*h/2,b*d/2,w+r,r,r);E(a*w/2,0,b*d/2,r,h+r,r);E(a*w/2,b*h/2,0,r,r,d+r)}));
+    vols.push({g,vm,em}); return g; }
+  volume(-.55,.5,-2.33,2.9,1,1.1);       // sofa
+  volume(.25,.27,-.35,1.32,.56,1.32);     // table
+  volume(.62,.56,-.62,.3,.24,.3);           // cup
+  const pVol=volume(pStart.x,1.12,pStart.z,.72,2.3,.6); // person
+  volume(-2.78,.8,.95,.6,1.6,1.95);       // tv
+  volume(2.45,.8,-2.4,.8,1.65,.8);        // plant
+  // metric distance bar (thick)
+  const distMat=new T.MeshBasicMaterial({color:C.roseD,transparent:true,opacity:1});
+  const distBar=new T.Mesh(new T.CylinderGeometry(.03,.03,1,12),distMat); scene.add(distBar);
+  const capA=new T.Mesh(new T.SphereGeometry(.07,16,12),distMat), capB=capA.clone(); scene.add(capA,capB);
+
+  // intent overlays: trajectory tube + thick arrow head, footsteps, reach
+  const tubeMat=new T.MeshStandardMaterial({color:C.roseD,transparent:true,opacity:0,roughness:.5,emissive:C.roseD,emissiveIntensity:.2});
+  let tube=null, head=new T.Mesh(new T.ConeGeometry(.15,.3,24),tubeMat); scene.add(head);
+  const gcup=new T.Mesh(new T.CylinderGeometry(.085,.07,.17,28),new T.MeshStandardMaterial({color:C.roseD,transparent:true,opacity:0,roughness:.5})); scene.add(gcup);
+  const steps=[]; const stepMat=new T.MeshStandardMaterial({color:C.roseD,transparent:true,opacity:0});
+  for(let i=0;i<4;i++){const s=new T.Mesh(rbox(.12,.04,.24,.04),stepMat);s.position.y=.05;scene.add(s);steps.push(s)}
+  // ring on floor under future state
+  const ring=new T.Mesh(new T.RingGeometry(.34,.44,48),new T.MeshBasicMaterial({color:C.roseD,transparent:true,opacity:0,side:T.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.set(pEnd.x,.06,pEnd.z); scene.add(ring);
+
+  // labels
+  const mk=(cls,html)=>{const d=document.createElement('div');d.className='tag '+cls;d.innerHTML=html;tags.appendChild(d);return d};
+  const L=[
+    {el:mk('geo','sofa<i>2.6 m</i>'),p:new T.Vector3(-1.4,1.15,-2.3),k:'g'},
+    {el:mk('geo','table<i>Ø 1.2 m</i>'),p:new T.Vector3(-.15,.62,.25),k:'g'},
+    {el:mk('geo','cup'),p:new T.Vector3(.62,.78,-.62),k:'g'},
+    {el:mk('geo','person'),p:null,k:'gp'},
+    {el:mk('geo','TV'),p:new T.Vector3(-2.78,1.75,.95),k:'g'},
+    {el:mk('geo','plant'),p:new T.Vector3(2.45,1.7,-2.4),k:'g'},
+    {el:mk('dist','2.0 m'),p:null,k:'d'},
+    {el:mk('int','Current state'),p:null,k:'ip'},
+    {el:mk('fut','Future state'),p:new T.Vector3(pEnd.x+.1,2.35,pEnd.z-.1),k:'i'},
+    {el:mk('int','Intent: drink'),p:new T.Vector3(.25,1.35,-.5),k:'i2'},
+  ];
+
+  let curve=null;
+  function setTube(k){ // build tube up to fraction k
+    const from=cupHome.clone().add(new T.Vector3(0,.12,0));
+    const to=new T.Vector3(pEnd.x-.02,1.86,pEnd.z+.02);
+    curve=new T.CatmullRomCurve3([from,new T.Vector3(.7,1.2,-.72),new T.Vector3(1.0,1.75,-.88),to]);
+    if(tube){scene.remove(tube);tube.geometry.dispose()}
+    const kk=Math.max(.02,k); const pts=[];for(let i=0;i<=40;i++)pts.push(curve.getPoint(i/40*kk));
+    tube=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),48,.055,12,false),tubeMat); tube.castShadow=true; scene.add(tube);
+    const p=curve.getPoint(kk), tg=curve.getTangent(kk); head.position.copy(p); head.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),tg.normalize());
+  }
+  let lastK=-1;
+
+  // camera orbit
+  let yaw=Math.PI/4, pitch=.62, targetYaw=yaw; const tgt=new T.Vector3(.2,.75,-.3);
+  function placeCam(){ const r=20; cam.position.set(tgt.x+r*Math.sin(yaw)*Math.cos(pitch),tgt.y+r*Math.sin(pitch),tgt.z+r*Math.cos(yaw)*Math.cos(pitch)); cam.lookAt(tgt); }
+  function resize(){ const w=host.clientWidth,h=host.clientHeight; R.setSize(w,h,false); const asp=w/h; const span=asp<1?Math.max(4.5,4.1/asp):3.95; cam.left=-span*asp;cam.right=span*asp;cam.top=span;cam.bottom=-span;cam.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(host); resize();
+  let drag=null;
+  host.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:targetYaw};host.setPointerCapture(e.pointerId)});
+  host.addEventListener('pointermove',e=>{ if(drag){targetYaw=clamp(drag.y0-(e.clientX-drag.x)*.006,.12,1.45)} });
+  host.addEventListener('pointerup',()=>drag=null); host.addEventListener('pointercancel',()=>drag=null);
+
+  // state
+  let t=0, tTarget=0, playing=false, playT0=0;
+  const slider=$('#tSlider'), mGeo=$('#mGeo'), mInt=$('#mInt'), knob=$('#knob'), qc=$('#qcard');
+  const Q={g:['Current paradigm','What is the distance between the cup and the person?','A passive geometric description: categories, boxes and metric distance. The answer is <b>2.0 m</b>, and it says nothing about what happens next.'],
+           i:['Teleo-spatial intelligence','Where will the cup move if the person is about to drink?','The person walks to the table, picks the cup up and lifts it <b>to their mouth</b>. Answering needs the goal behind the action and the physics that follows.']};
+  let qState='g';
+  function setQ(s){ if(s===qState) return; qState=s; const q=Q[s]; $('#qk').textContent=q[0]; $('#qq').textContent=q[1]; $('#qa').innerHTML=q[2]; qc.classList.toggle('int',s==='i'); mGeo.classList.toggle('on',s==='g'); mInt.classList.toggle('on',s==='i'); knob.style.transform=s==='i'?'translateX(100%)':'none'; }
+  slider.addEventListener('input',()=>{playing=false;tTarget=slider.value/1000});
+  mGeo.addEventListener('click',()=>{playing=false;tTarget=0});
+  mInt.addEventListener('click',()=>{playing=false;tTarget=1});
+  $('#play').addEventListener('click',()=>{playing=true;playT0=performance.now();});
+
+  const v3=new T.Vector3();
+  function project(p){ v3.copy(p).project(cam); return [(v3.x*.5+.5)*host.clientWidth,(-v3.y*.5+.5)*host.clientHeight]; }
+  function frame(now){
+    if(playing){ const k=((now-playT0)/7000)%1; tTarget = k<.15?0: k<.5? ease((k-.15)/.35) : k<.8?1 : 1-ease((k-.8)/.2); if(now-playT0>14000) playing=false; }
+    t += (tTarget-t)*(RM?1:.08); if(Math.abs(tTarget-t)<.0005) t=tTarget;
+    if(!playing && document.activeElement!==slider) slider.value=Math.round(t*1000); else if(playing) slider.value=Math.round(t*1000);
+    yaw += (targetYaw-yaw)*.12; if(!drag && !RM) targetYaw += Math.sin(now/4000)*0.0004;
+    placeCam();
+    const g=1-clamp(t/.45), it=clamp((t-.35)/.65), e=ease(it);
+    setQ(t>.5?'i':'g');
+    // geometry overlays
+    vols.forEach(v=>{v.vm.opacity=.16*g; v.em.opacity=.9*g; v.g.visible=g>.01});
+    // person walk & reach
+    const walk=ease(clamp(it/.55)), reach=ease(clamp((it-.5)/.5));
+    P.position.lerpVectors(pStart,pEnd,walk*.0); // the real person stays: current state
+    const sw=Math.sin(now/180)*.0;
+    const U=P.userData; U.armR.rotation.x=-reach*0;
+    // ghost future person shows the reach
+    ghostMat.opacity=.62*e; G.visible=e>.01;
+    const GU=G.userData; GU.armR.rotation.x=-1.05*e; GU.armR.userData.fa.rotation.x=-1.25*e; GU.armR.rotation.z=.15*e;
+    // the real person leans slightly toward goal
+    U.head.rotation.x=.0; P.rotation.x=0;
+    pVol.position.set(P.position.x,1.12,P.position.z);
+    // distance bar between cup & person
+    const a=cupHome.clone().add(new T.Vector3(0,.1,0)), b=new T.Vector3(P.position.x,1.0,P.position.z);
+    const mid=a.clone().add(b).multiplyScalar(.5), len=a.distanceTo(b);
+    distBar.position.copy(mid); distBar.scale.set(1,len,1); distBar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());
+    capA.position.copy(a); capB.position.copy(b); distMat.opacity=g; distBar.visible=capA.visible=capB.visible=g>.01;
+    // tube grows with intent
+    const tk=Math.round(e*40)/40; if(tk!==lastK){ lastK=tk; setTube(Math.max(.02,tk)); }
+    tubeMat.opacity=e>.01?.95:0; head.visible=tube.visible=e>.03;
+    // footsteps
+    steps.forEach((s,i)=>{const f=(i+1)/5; s.position.x=pStart.x+(pEnd.x-pStart.x)*f+(i%2?.09:-.09)*Math.cos(P.rotation.y); s.position.z=pStart.z+(pEnd.z-pStart.z)*f-(i%2?.09:-.09)*Math.sin(P.rotation.y); s.rotation.y=P.rotation.y; s.material.opacity=clamp(e*5-i)*.9;});
+    ring.material.opacity=.9*e;
+    gcup.position.set(pEnd.x-.1,1.78,pEnd.z+.12); gcup.rotation.z=.5*e; gcup.material.opacity=.75*clamp(e*2-1); gcup.visible=e>.5;
+    // cup lifts in the ghost's hand at full intent? keep cup home; show a ghost cup at tube end
+    R.render(scene,cam);
+    // labels
+    for(const l of L){ let p=l.p, op=0;
+      if(l.k==='g'){op=g} else if(l.k==='gp'){p=new T.Vector3(P.position.x,2.4,P.position.z);op=g}
+      else if(l.k==='d'){p=mid.clone().add(new T.Vector3(0,.15,0));op=g}
+      else if(l.k==='ip'){p=new T.Vector3(P.position.x,2.4,P.position.z);op=e}
+      else if(l.k==='i'){op=e} else if(l.k==='i2'){op=clamp(e*1.4-.4)}
+      const [x,y]=project(p); l.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; l.el.style.opacity=op; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- six dimensions ---------- */
+const DIMS=[
+ {id:'perm',grp:'o',name:'Object Permanence & Occlusion Tracking',short:'Things keep existing behind occluders',what:'Track objects through occlusion and predict where they reappear.',type:'Fill-in-the-blank',img:'c-perm.jpg',q:'At 0:19, a small black puppy goes under the picnic table. It reappears on the boy\'s ____ side.',vlm:'left',hum:'right',col:0},
+ {id:'deform',grp:'o',name:'Object Deformation & State Transition',short:'Shapes bend, break and change state',what:'Reason about how objects bend, deform or change state under force.',type:'True / False',img:'c-deform.jpg',q:'The fishing rod\'s bend is most pronounced when the man is actively turning the reel handle.',vlm:'True',hum:'False',col:4},
+ {id:'dyn',grp:'o',name:'Dynamic Spatial Relationships',short:'Relations that change over time',what:'Follow spatial relations between moving bodies over time.',type:'Single-choice',img:'c-dynamic.jpg',q:'During which jump does the person land with both feet fully on the opposite side of the white line for the first time?  A) second  B) third  C) fourth  D) fifth',vlm:'C) The fourth jump',hum:'B) The third jump',col:1},
+ {id:'pred',grp:'h',name:'Predictive & Counterfactual Reasoning',short:'What would happen if things were different',what:'Predict outcomes and reason about hypothetical changes to the scene.',type:'True / False',img:'c-predict.jpg',q:'If the bamboo pole were 3 feet shorter, it would still be long enough to lean securely against the corrugated metal roof as shown.',vlm:'False',hum:'True',col:3},
+ {id:'act',grp:'h',name:'Action & Intent-Driven Reasoning',short:'Why people move the way they do',what:'Link human actions to their goals and spatial consequences.',type:'True / False',img:'c-action.jpg',q:'After catching the ball, the boy\'s first step is taken in the opposite direction of the man in the red cap walking in the background.',vlm:'True',hum:'False',col:2},
+ {id:'ego',grp:'h',name:'Egocentric vs. Allocentric Frames',short:'Seeing the scene from someone else\'s place',what:'Switch between the camera\'s viewpoint and another observer\'s.',type:'Single-choice',img:'c-ego.jpg',q:'The video pans from a wide city view to a viewing platform. From the perspective of the people sitting on the curved stone benches at the end, in which direction is the prominent golden-domed building?',vlm:'C) To their far left',hum:'D) Completely behind them, out of sight',col:5},
+];
+// per-dimension accuracy columns: perm, dyn, act, pred, deform, ego
+const DSC={'Gemini-2.5-pro':[56.17,57.29,69.53,54.20,73.11,54.39],'Escher-8B':[46.96,49.80,63.60,48.31,56.87,47.50],'Qwen3-VL-8B':[49.82,44.51,57.40,44.81,60.66,43.08],'ISI-8B (sim)':[46.59,43.01,56.50,43.46,50.24,43.64]};
+const DCOL={'Gemini-2.5-pro':'var(--fg)','Escher-8B':'var(--rose-ink)','Qwen3-VL-8B':'var(--slate)','ISI-8B (sim)':'var(--teal)'};
+
+(()=>{
+  const list=$('#dimList'), panel=$('#dimPanel'); const icons=[];
+  const grpHead=(g)=>{const d=document.createElement('div');d.className='grp';d.innerHTML=g==='o'?'<b>Object-centric</b><span>where &amp; what</span>':'<b>Human-centric</b><span>how &amp; why</span>';list.appendChild(d)};
+  let cur=0;
+  DIMS.forEach((d,i)=>{ if(i===0)grpHead('o'); if(i===3)grpHead('h');
+    const b=document.createElement('button'); b.type='button'; b.className='dim'+(i===0?' on':''); b.setAttribute('role','tab'); b.id='tab-'+d.id;
+    b.innerHTML=`<canvas width="104" height="104" aria-hidden="true"></canvas><span><div class="dn">${d.name}</div><div class="ds">${d.short}</div></span>`;
+    b.addEventListener('click',()=>show(i)); b.addEventListener('mouseenter',()=>icons[i].hot=1); b.addEventListener('mouseleave',()=>icons[i].hot=0);
+    list.appendChild(b); icons.push({c:b.querySelector('canvas'),id:d.id,hot:0});
+  });
+  function show(i){ cur=i; const d=DIMS[i];
+    list.querySelectorAll('.dim').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+    const rows=Object.entries(DSC).map(([n,a])=>`<div class="bar"><span>${n}</span><div class="t"><div class="f" style="width:0;background:${DCOL[n]}" data-w="${a[d.col]}"></div></div><span class="n num">${a[d.col].toFixed(1)}</span></div>`).join('');
+    panel.innerHTML=`<div class="dp-head"><div><h3>${d.name}</h3><p class="what">${d.what}</p></div><span class="qtype">${d.type}</span></div>
+      <div class="film"><img src="assets/${d.img}" alt="Four frames from the benchmark clip for ${d.name}"></div>
+      <p class="dp-q">${d.q}</p>
+      <div class="ans"><div class="vlm"><span>Vision-language model</span><b>${d.vlm}</b></div><div class="hum"><span>Human annotators</span><b>${d.hum}</b></div></div>
+      <div class="bars"><h4>Accuracy on this dimension, %</h4>${rows}</div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>panel.querySelectorAll('.f').forEach(f=>f.style.width=f.dataset.w+'%')));
+  }
+  show(0);
+  // micro-animations
+  function drawIcon(o,t){ const c=o.c, x=c.getContext('2d'), S=104; x.clearRect(0,0,S,S); x.lineCap='round'; x.lineJoin='round';
+    const R=css('--rose-ink'),Tl=css('--teal-ink'),I=css('--fg'),Sl=css('--slate'),Rs=css('--rose'),Ts=css('--teal');
+    const k=(t/1800)%1, s=Math.sin(k*Math.PI*2);
+    if(o.id==='perm'){ const bx=14+k*76; x.fillStyle=Rs; x.beginPath(); x.arc(bx,52,11,0,7); x.fill(); x.fillStyle=Sl; x.fillRect(40,24,24,56); x.fillStyle=I; x.globalAlpha=.15; x.fillRect(40,24,24,56); x.globalAlpha=1; }
+    else if(o.id==='deform'){ const q=(s+1)/2; const w=36+q*24, h=44-q*22; x.fillStyle=R; x.beginPath(); x.roundRect?x.roundRect(52-w/2,78-h,w,h,6):x.rect(52-w/2,78-h,w,h); x.fill(); x.fillStyle=Rs; x.fillRect(22,80,60,6); }
+    else if(o.id==='dyn'){ const a=k*Math.PI*2; x.fillStyle=Tl; x.beginPath(); x.arc(52+Math.cos(a)*24,52+Math.sin(a)*14,10,0,7); x.fill(); x.fillStyle=Rs; x.beginPath(); x.arc(52-Math.cos(a)*14,56-Math.sin(a)*8,13,0,7); x.fill(); }
+    else if(o.id==='pred'){ x.strokeStyle=Sl; x.lineWidth=6; x.beginPath(); x.moveTo(12,74); x.lineTo(50,62); x.lineTo(90,34); x.stroke(); x.globalAlpha=.45; x.setLineDash([7,8]); x.beginPath(); x.moveTo(50,62); x.lineTo(92,78); x.stroke(); x.setLineDash([]); x.globalAlpha=1;
+      const p=k<.5?[12+k*2*38,74-k*2*12]:[50+(k-.5)*2*40,62-(k-.5)*2*28]; x.fillStyle=Tl; x.beginPath(); x.arc(p[0],p[1]-9,9,0,7); x.fill(); }
+    else if(o.id==='act'){ const r=(s+1)/2; x.fillStyle=I; x.beginPath(); x.arc(26,32,9,0,7); x.fill(); x.strokeStyle=I; x.lineWidth=7; x.beginPath(); x.moveTo(26,44); x.lineTo(26,74); x.stroke(); x.strokeStyle=Tl; x.beginPath(); x.moveTo(26,50); x.lineTo(26+r*34,58-r*4); x.stroke(); x.fillStyle=R; x.fillRect(66,58,16,18); x.fillStyle=Rs; x.fillRect(58,76,32,6); }
+    else if(o.id==='ego'){ const a=k*Math.PI*2; x.lineWidth=6; x.strokeStyle=R; x.beginPath(); x.moveTo(52,58); x.lineTo(52+Math.cos(a)*30,58+Math.sin(a)*14); x.stroke(); x.strokeStyle=Tl; x.beginPath(); x.moveTo(52,58); x.lineTo(52+Math.cos(a+1.57)*30,58+Math.sin(a+1.57)*14); x.stroke(); x.strokeStyle=I; x.beginPath(); x.moveTo(52,58); x.lineTo(52,24); x.stroke(); x.fillStyle=I; x.beginPath(); x.arc(52,58,6,0,7); x.fill(); }
+  }
+  let vis=true; new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(list);
+  icons.forEach(o=>drawIcon(o,600));
+  if(!RM){ const loop=t=>{ if(vis) icons.forEach((o,i)=>drawIcon(o, (o.hot||i===cur)? t : 600)); requestAnimationFrame(loop)}; requestAnimationFrame(loop); }
+})();
+
+/* ---------- pipeline widths ---------- */
+(()=>{ const blks=[...document.querySelectorAll('#pipe .blk')];
+  const set=()=>blks.forEach(b=>{ if(b.parentElement.classList.contains('split')) b.style.flex=b.dataset.w+' 1 0'; else b.style.width=b.dataset.w+'%'});
+  if(RM) return set(); blks.forEach(b=>{ if(!b.parentElement.classList.contains('split')) b.style.width=b.dataset.w+'%'}); // visible at rest
+  once($('#pipe'),()=>{blks.forEach(b=>{if(!b.parentElement.classList.contains('split')){b.style.transition='none';b.style.width='8%';b.offsetWidth;b.style.transition='';}}); requestAnimationFrame(()=>requestAnimationFrame(set));});
+  set();
+})();
+
+/* ---------- leaderboard ---------- */
+const MODELS=[
+['Qwen3-VL-2B-Instruct','open',39.87,38.24,43.96,38.55,39.34,37.90,38.90,39.88,35.74],
+['Qwen2.5-VL-3B-Instruct','open',39.13,38.98,47.13,41.89,44.55,40.15,40.61,41.12,38.96],
+['Qwen2.5-VL-7B-Instruct','open',43.37,37.31,46.83,40.03,39.34,34.90,38.66,38.49,39.22],
+['Qwen3-VL-4B-Instruct','open',49.17,44.47,51.66,44.98,54.03,42.96,45.60,46.06,44.12],
+['Qwen3-VL-4B-Thinking','open',47.42,44.39,51.51,44.73,56.87,47.02,46.58,48.07,41.75],
+['Qwen3-VL-8B-Instruct','open',49.82,44.51,57.40,44.81,60.66,43.08,46.34,46.91,44.49],
+['Qwen3-VL-8B-Thinking','open',44.48,45.64,52.42,42.26,60.19,47.49,46.45,47.91,41.75],
+['Qwen3-VL-30B-A3B-Instruct','open',50.55,44.99,56.50,44.32,59.72,45.22,47.06,47.52,45.60],
+['Qwen3-VL-32B-Thinking','open',49.26,49.80,58.76,49.34,60.19,46.04,49.58,49.70,49.18],
+['LLaVA-OneVision-1.5-4B','open',42.17,42.78,51.21,41.60,52.13,43.73,43.75,44.37,41.75],
+['LLaVA-OneVision-1.5-8B','open',39.59,44.15,50.60,42.42,51.18,45.18,44.30,45.17,41.49],
+['MiniCPM-V-4','open',43.92,40.13,47.73,38.55,35.55,40.39,40.99,41.18,40.38],
+['InternVL3-8B','open',43.00,42.94,52.27,41.43,42.18,43.25,43.56,44.55,40.38],
+['ERNIE-4.5-VL-28B-A3B-Thinking','open',41.34,40.17,51.66,40.28,57.35,41.22,42.06,43.11,41.08],
+['LLaVA-NeXT-Video-7B','open',6.26,10.28,8.91,16.05,2.84,13.66,11.30,10.63,13.44],
+['Spatial-MLLM','open',10.04,14.44,26.74,22.80,9.48,13.83,15.81,15.86,15.66],
+['ViCA2-7B','open',9.67,15.24,27.79,23.97,14.69,13.92,16.45,15.96,18.03],
+['ISI-8B-Instruct','sim',46.59,43.01,56.50,43.46,50.24,43.64,45.06,46.06,41.86],
+['Escher-7B-Instruct','escher',47.61,48.88,62.08,48.89,53.55,45.31,48.89,49.17,47.97],
+['Escher-4B-Instruct','escher',49.72,48.59,61.63,47.33,52.61,47.71,49.49,49.73,48.71],
+['Escher-4B-Thinking','escher',48.07,47.55,61.33,47.32,53.08,46.38,48.54,48.86,47.49],
+['Escher-8B-Instruct','escher',46.96,49.80,63.60,48.31,56.87,47.50,49.85,50.88,46.55],
+['Escher-8B-Thinking','escher',46.04,48.67,62.84,48.64,60.19,45.22,48.79,49.12,47.71],
+['Qwen3-VL-Plus','closed',44.38,43.21,55.52,44.61,57.82,42.38,44.75,45.83,41.28],
+['GPT-5','closed',52.24,53.28,64.66,50.41,67.99,50.58,53.24,54.28,49.88],
+['Gemini-2.5-flash','closed',53.13,51.71,65.01,49.22,65.88,48.91,52.19,52.93,49.66],
+['Gemini-2.5-pro','closed',56.17,57.29,69.53,54.20,73.11,54.39,57.26,58.37,53.64],
+];
+(()=>{
+  const views=[['Overall',8],['Obj. permanence',2],['Dynamic',3],['Action & intent',4],['Predictive',5],['Deformation',6],['Ego / allo',7],['Human-centric',9],['Object-centric',10]];
+  const ctl=$('#lbCtl'), rowsEl=$('#lbRows'), ax=$('#lbAxis'); const ROWH=30, MAX=100;
+  views.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.className='seg'+(i===0?' on':'');b.textContent=n;b.addEventListener('click',()=>{ctl.querySelectorAll('.seg').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(c)});ctl.appendChild(b)});
+  rowsEl.style.height=(MODELS.length*ROWH)+'px';
+  const rows=MODELS.map(m=>{const r=document.createElement('div');r.className='row g-'+m[1]+(m[1]==='escher'?' escher':'');r.style.position='absolute';r.style.left=0;r.style.right=0;r.innerHTML=`<span class="rk num"></span><span class="nm" title="${m[0]}">${m[0]}</span><div class="tr"><div class="fl"></div></div><span class="vv num"></span>`;rowsEl.appendChild(r);return {m,r}});
+  // human band lives inside the track column; positioned against the first row's track
+  const hb=document.createElement('div'); hb.className='humanband'; hb.innerHTML='<span>Humans 84.8–95.1%</span>'; rowsEl.appendChild(hb);
+  for(let v=0;v<=100;v+=20){const s=document.createElement('span');s.style.left=v+'%';s.textContent=v;ax.appendChild(s)}
+  function render(col){
+    const sorted=[...rows].sort((a,b)=>b.m[col]-a.m[col]);
+    sorted.forEach((o,i)=>{o.r.style.transform=`translateY(${i*ROWH}px)`;o.r.querySelector('.rk').textContent=i+1;o.r.querySelector('.fl').style.width=(o.m[col]/MAX*100)+'%';o.r.querySelector('.vv').textContent=o.m[col].toFixed(2)});
+    const tr=rows[0].r.querySelector('.tr'); const rr=rowsEl.getBoundingClientRect(), tt=tr.getBoundingClientRect();
+    const L=tt.left-rr.left, Wd=tt.width; hb.style.left=(L+Wd*.8481)+'px'; hb.style.width=(Wd*(.9514-.8481))+'px'; hb.style.top='-4px'; hb.style.bottom='-4px';
+    hb.style.opacity=col===8?1:0; $('#humLeg').style.opacity=col===8?1:.35;
+  }
+  render(8); new ResizeObserver(()=>render(+[...ctl.children].findIndex(b=>b.classList.contains('on'))>=0?views[[...ctl.children].findIndex(b=>b.classList.contains('on'))][1]:8)).observe(rowsEl);
+})();
+
+/* data quality bars */
+(()=>{ const cols=[...document.querySelectorAll('#dq .col')]; const set=()=>cols.forEach(c=>c.style.height=(c.dataset.h/60*100)+'%'); set();
+  if(!RM){ once($('#dq'),()=>{cols.forEach(c=>{c.style.transition='none';c.style.height='2%';c.offsetHeight;c.style.transition=''});requestAnimationFrame(()=>requestAnimationFrame(set))}) } })();
+
+/* scatter */
+(()=>{
+  const svg=$('#scatter'), NS='http://www.w3.org/2000/svg'; const el=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  const X=p=>60+(Math.log2(p)-1)/(5-1)*360, Y=v=>250-(v-36)/(52-36)*220;
+  [36,40,44,48,52].forEach(v=>{el('line',{x1:60,x2:430,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1.5});el('text',{x:50,y:Y(v)+4,'text-anchor':'end','font-size':12,'font-family':'JetBrains Mono, monospace',fill:'var(--muted)'}).textContent=v+'%'});
+  [2,4,8,16,32].forEach(p=>el('text',{x:X(p),y:272,'text-anchor':'middle','font-size':12,'font-family':'JetBrains Mono, monospace',fill:'var(--muted)'}).textContent=p+'B');
+  el('text',{x:430,y:288,'text-anchor':'end','font-size':11.5,'font-family':'Inter, sans-serif',fill:'var(--muted)'}).textContent='parameters (log scale)';
+  const pts=[['Qwen3-VL-2B',2,38.90,'var(--slate)'],['Qwen3-VL-4B',4,45.60,'var(--slate)'],['Qwen3-VL-8B',8,46.34,'var(--slate)'],['Qwen3-VL-30B-A3B',30,47.06,'var(--slate)'],['Qwen3-VL-32B-Think',32,49.58,'var(--slate)'],['ISI-8B',8,45.06,'var(--teal)'],['Escher-4B',4,49.49,'var(--rose-ink)'],['Escher-8B',8,49.85,'var(--rose-ink)']];
+  // thick upgrade arrows (base -> escher)
+  [[4,45.6,49.49],[8,46.34,49.85]].forEach(([p,a,b])=>{el('path',{d:`M${X(p)} ${Y(a)-10} L${X(p)} ${Y(b)+14}`,stroke:'var(--rose)','stroke-width':6,'stroke-linecap':'round'});el('path',{d:`M${X(p)-8} ${Y(b)+18} L${X(p)} ${Y(b)+8} L${X(p)+8} ${Y(b)+18}Z`,fill:'var(--rose)',stroke:'var(--rose)','stroke-width':3,'stroke-linejoin':'round'})});
+  const tip=el('g',{opacity:0}); const tr=el('rect',{rx:7,fill:'var(--fg)',height:26},tip); const tt=el('text',{fill:'var(--bg)','font-size':12.5,'font-family':'Inter, sans-serif','font-weight':600},tip);
+  pts.forEach(([n,p,v,c])=>{const big=c==='var(--rose-ink)'; const cx=X(p)+(n==='ISI-8B'?-0:0); const ci=el('circle',{class:'pt',cx,cy:Y(v),r:big?9:7,fill:c,stroke:'var(--surface)','stroke-width':2.5});
+    const lbl=big||n.includes('32B')||n.includes('2B'); const below=n.includes('32B'), left=n==='Escher-4B'; if(lbl) el('text',{x:cx+(below?0:left?-14:12),y:below?Y(v)+24:Y(v)-12,'text-anchor':below?'end':left?'end':'start','font-size':12.5,'font-weight':600,'font-family':'Inter, sans-serif',fill:big?'var(--rose-ink)':'var(--muted)'}).textContent=n;
+    ci.addEventListener('pointerenter',()=>{tt.textContent=`${n} · ${v.toFixed(2)}%`;const w=tt.getComputedTextLength()+18;let x=cx+12;if(x+w>455)x=cx-12-w;tr.setAttribute('x',x);tr.setAttribute('y',Y(v)+12);tr.setAttribute('width',w);tt.setAttribute('x',x+9);tt.setAttribute('y',Y(v)+29);tip.setAttribute('opacity',1);ci.setAttribute('r',big?12:10)});
+    ci.addEventListener('pointerleave',()=>{tip.setAttribute('opacity',0);ci.setAttribute('r',big?9:7)}); });
+  svg.appendChild(tip);
+})();
+
+/* ---------- failure cases ---------- */
+(()=>{
+  const CASES=[
+   {title:'Bridge and castle gate',fail:'Tracking failure',type:'Multiple-select',q:'Which statements accurately describe the paths of movement on the bridge after people exit the gate? Select all that apply.',
+    opts:['A) The man in the green jacket walks towards the camera and then stops.','B) The woman in the red jacket walks from the gate past the red building\'s entrance without stopping.','C) The person with a blue backpack walks away from the camera and back towards the castle gate.','D) All individuals who exit the gate turn towards the camera\'s right.'],correct:[0,1,2],multi:true,
+    who:[['Gemini-2.5-pro','A',0,'Only identifies the path described relative to the camera.'],['Qwen3-VL-8B','A, D',0,'Over-generalises an egocentric observation.'],['Escher-8B','A, B, C',1,'Tracks all three simultaneous paths.']]},
+   {title:'Golf green and flagstick',fail:'Perspective failure',type:'Single-choice',q:'From the perspective of the man standing still near the flagstick, the golf ball comes to a stop on his ____.',
+    opts:['A) left side','B) right side','C) directly in front','D) directly behind'],correct:[0],
+    who:[['Gemini-2.5-pro','B',0,'Describes the ball relative to the camera, not the man.'],['Qwen3-VL-8B','C',0,'Finds the right reference person but the wrong direction.'],['Escher-8B','A',1,'Adopts the man\'s egocentric viewpoint.']]},
+   {title:'Surfing manoeuvre',fail:'Reference-frame failure',type:'Fill-in-the-blank',q:'After the final manoeuvre where the board leaves the water, the surfer\'s body is oriented facing away from the ____.',
+    opts:['wave','water','shore'],correct:[2],blank:true,
+    who:[['Gemini-2.5-pro','wave',0,'Picks the most immediate moving object.'],['Qwen3-VL-8B','water',0,'Reads only the basic physical state change.'],['Escher-8B','shore',1,'Anchors orientation to the stable scene frame.']]},
+  ];
+  const grid=$('#caseGrid');
+  CASES.forEach((c,ci)=>{
+    const el=document.createElement('article'); el.className='case';
+    el.innerHTML=`<div class="ct"><h3>${c.title}</h3><span class="qtype">${c.type}</span></div><span class="fail">${c.fail}</span><p class="q">${c.q}</p>
+      <div class="${c.blank?'blank':'opts'}">${c.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div class="yourpick" aria-live="polite">${c.multi?'Select every statement you think is true.':'Pick your answer.'}</div>
+      <div class="who">${c.who.map(w=>`<div class="${w[2]?'ok':'no'}"><span>${w[0]}</span><b>${w[1]} ${w[2]?'✓':'✗'}</b><em>${w[3]}</em></div>`).join('')}</div>`;
+    grid.appendChild(el);
+    const sel=new Set(); const btns=[...el.querySelectorAll('.opt')]; const yp=el.querySelector('.yourpick');
+    const grade=()=>{ btns.forEach((b,i)=>{b.classList.remove('right','wrong'); if(sel.has(i)) b.classList.add(c.correct.includes(i)?'right':'wrong')});
+      const ok=sel.size===c.correct.length&&c.correct.every(i=>sel.has(i));
+      yp.textContent= sel.size===0?(c.multi?'Select every statement you think is true.':'Pick your answer.') : ok?'Correct, matching the human consensus.' : c.multi&&[...sel].every(i=>c.correct.includes(i))?'Right so far, but something is missing.':'Not quite. The correct answer is '+c.correct.map(i=>c.blank?c.opts[i]:c.opts[i].slice(0,1)).join(', ')+'.'; };
+    btns.forEach((b,i)=>b.addEventListener('click',()=>{ if(c.multi){sel.has(i)?sel.delete(i):sel.add(i)} else {sel.clear();sel.add(i)} grade(); }));
+  });
+})();
+
+/* copy bibtex */
+$('#copyBib').addEventListener('click',async e=>{const t=$('#bibText').textContent;try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents($('#bibText'));const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent='Selected'}setTimeout(()=>e.target.textContent='Copy',1600)});
+
+/* video (enabled once the file is present) */
+(()=>{const v=$('#vidEl'); const list=matchMedia('(max-width:800px)').matches?['assets/escherverse-video-720.mp4']:['assets/escherverse-video.mp4','assets/escherverse-video-720.mp4'];
+  const tryNext=i=>{ if(i>=list.length) return; fetch(list[i],{method:'HEAD'}).then(r=>{ if(r.ok){ v.src=list[i]; $('#video').hidden=false; $('#videoBtn').hidden=false; } else tryNext(i+1) }).catch(()=>tryNext(i+1)); };
+  tryNext(0);})();
+})();
+</script>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const tok=(n,el)=>getComputedStyle(el||document.documentElement).getPropertyValue(n).trim();
+const NS='http://www.w3.org/2000/svg';
+const S=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const onView=(el,fn,th=.25)=>{if(!el)return;if(!('IntersectionObserver' in window)){fn();return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fn();io.disconnect()}}),{threshold:th});io.observe(el)};
+
+/* reveal + counters */
+document.querySelectorAll('.rv').forEach(el=>onView(el,()=>el.classList.add('in'),.12));
+document.querySelectorAll('.stake .v[data-count]').forEach(el=>{
+  const to=+el.dataset.count, suf=el.dataset.suffix||'';
+  onView(el,()=>{ if(RM){el.textContent=to+suf;return} const t0=performance.now();
+    const step=now=>{const p=Math.min(1,(now-t0)/1400); el.textContent=Math.round(to*ease(p)).toLocaleString('en-US')+(p>=1?suf:''); if(p<1)requestAnimationFrame(step)}; requestAnimationFrame(step)});
+});
+
+/* ================= TSI composer ================= */
+(()=>{
+  const cv=$('#tsiCv'); if(!cv) return; const ctx=cv.getContext('2d');
+  const bP=$('#tPhys'), bG=$('#tGoal');
+  let phys=false, goal=false, auto=true, t0=performance.now(), W=800,H=400,k=1, visible=true;
+  const TXT={
+    0:['Static perception','Where is the ball?','Turn on a component','Without either, a model can only list what is there.','Boxes, categories and distances: the dominant way spatial understanding is tested today.'],
+    1:['Physical-dynamic reasoning','Where will the ball land after it bounces?','Physics only','Trajectories, bounces and occlusion.','Objects follow physical laws. The question is about how the scene will change, not just how it looks now.'],
+    2:['Intent-driven reasoning','Where is the person heading, and why?','Goal only','An observable goal drives movement.','The person walks toward the basket. The question is about the purpose behind the motion.'],
+    3:['Teleo-spatial reasoning','To score, where must the ball travel, and where does the person need to be?','Teleo-Spatial Intelligence','The goal sets the target; physics sets the path.','Both components at once: an observable goal, the physical constraints on reaching it, and the spatial state that results.']
+  };
+  const setText=()=>{const m=(phys?1:0)+(goal?2:0), d=TXT[m];
+    $('#cmpK').textContent=d[0]; $('#cmpQ').textContent=d[1]; $('#cmpSk').textContent=d[2]; $('#cmpSb').textContent=d[3]; $('#cmpSp').textContent=d[4];
+    $('#cmpK').style.color=m===1?'var(--rose-ink)':m===2?'var(--teal-ink)':m===3?'var(--fg)':'var(--muted)';
+    bP.setAttribute('aria-pressed',phys); bG.setAttribute('aria-pressed',goal); t0=performance.now();};
+  bP.onclick=()=>{auto=false;phys=!phys;setText()}; bG.onclick=()=>{auto=false;goal=!goal;setText()};
+  const seq=[[false,false],[true,false],[false,true],[true,true]]; let si=0;
+  setInterval(()=>{ if(!auto||!visible) return; si=(si+1)%4; [phys,goal]=seq[si]; setText(); },5200);
+  const fit=()=>{const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1); cv.width=r.width*dpr; cv.height=r.width/2*dpr; k=cv.width/W;};
+  addEventListener('resize',fit); fit();
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(cv);
+  const G=318, BX=640;
+  const person=(x,ph,arm,col)=>{ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=11;
+    const hip=G-64, sh=G-118, sw=Math.sin(ph)*16;
+    ctx.beginPath();ctx.moveTo(x,hip);ctx.lineTo(x+sw,G-4);ctx.moveTo(x,hip);ctx.lineTo(x-sw,G-4);ctx.moveTo(x,hip);ctx.lineTo(x,sh);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,sh+6);
+    if(arm>0){ctx.lineTo(x+18*arm+4,sh-26*arm-2);} else {ctx.lineTo(x-sw*.8+6,hip+2);} ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,sh+6);ctx.lineTo(x+sw*.8-4,hip+4);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,sh-24,17,0,7);ctx.fill();};
+  const basket=(pulse,col,ring)=>{ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=10;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(BX-40,G-74);ctx.lineTo(BX-28,G);ctx.lineTo(BX+28,G);ctx.lineTo(BX+40,G-74);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(BX,G-74,40,10,0,0,7);ctx.stroke();
+    if(pulse>0){ctx.strokeStyle=ring;ctx.globalAlpha=1-pulse;ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(BX,G-74,40+pulse*60,10+pulse*22,0,0,7);ctx.stroke();ctx.globalAlpha=1}};
+  const ball=(x,y,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,15,-.6,1.1);ctx.stroke();};
+  const arrowHead=(x,y,ang,col,s=22)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*s,y+Math.sin(ang)*s);ctx.lineTo(x+Math.cos(ang+2.4)*s,y+Math.sin(ang+2.4)*s);ctx.lineTo(x+Math.cos(ang-2.4)*s,y+Math.sin(ang-2.4)*s);ctx.closePath();ctx.fill();};
+  const box=(x,y,w,h,lab,col,fg,bg)=>{ctx.strokeStyle=col;ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);
+    ctx.font='700 17px Inter, system-ui, sans-serif';const tw=ctx.measureText(lab).width+18;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y-30,tw,26,6):ctx.rect(x,y-30,tw,26);ctx.fill();ctx.fillStyle=bg;ctx.fillText(lab,x+9,y-11);};
+  const arc=(x0,y0,x1,y1,hgt,u)=>[x0+(x1-x0)*u, y0+(y1-y0)*u-hgt*4*u*(1-u)];
+  const draw=now=>{
+    requestAnimationFrame(draw); if(!visible) return;
+    const fg=tok('--fg'), rose=tok('--rose-ink'), teal=tok('--teal-ink'), muted=tok('--muted'), line=tok('--line'), surf=tok('--surface'), tealS=tok('--teal');
+    ctx.setTransform(k,0,0,k,0,0); ctx.clearRect(0,0,W,H); const SC=1.18; ctx.setTransform(k*SC,0,0,k*SC,k*(420-420*SC),k*(G-G*SC));
+    // floor
+    ctx.strokeStyle=line;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(40,G+2);ctx.lineTo(760,G+2);ctx.stroke();
+    const t=(now-t0)/1000, m=(phys?1:0)+(goal?2:0);
+    if(m===0){
+      const px=210; person(px,0,0,fg); ball(400,G-16,rose); basket(0,teal);
+      box(px-34,G-160,68,160,'person',muted,fg,surf); box(380,G-36,40,36,'ball',muted,fg,surf); box(BX-48,G-90,96,90,'basket',muted,fg,surf);
+      ctx.strokeStyle=muted;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(424,G+28);ctx.lineTo(BX-48,G+28);ctx.stroke();
+      ctx.font='600 16px "JetBrains Mono", monospace';ctx.fillStyle=muted;ctx.fillText('2.4 m',(424+BX-48)/2-22,G+54);
+    } else if(m===1){
+      person(170,0,0,fg); basket(0,teal);
+      const T=3.4, u=(t%T)/T, x0=300,y0=G-150;
+      // trajectory: throw arc then two bounces
+      const segs=[[x0,y0,470,G-15,110],[470,G-15,560,G-15,90],[560,G-15,610,G-15,40]];
+      ctx.strokeStyle=rose;ctx.globalAlpha=.4;ctx.lineWidth=7;ctx.setLineDash([2,16]);ctx.beginPath();
+      segs.forEach(([a,b,c,d,h])=>{for(let i=0;i<=30;i++){const [x,y]=arc(a,b,c,d,h,i/30); i? ctx.lineTo(x,y):ctx.moveTo(x,y)}});ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      // landing ring
+      ctx.strokeStyle=rose;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(470,G+2,30,8,0,0,7);ctx.stroke();
+      const w=[.5,.3,.2]; let acc=0, pos=[610,G-15];
+      for(let i=0;i<3;i++){ if(u<acc+w[i]){const s=segs[i]; pos=arc(s[0],s[1],s[2],s[3],s[4],(u-acc)/w[i]); break} acc+=w[i]}
+      ball(pos[0],pos[1],rose);
+    } else if(m===2){
+      const T=3.6, u=(t%T)/T, e=ease(Math.min(1,u/.8)), px=150+e*300;
+      // goal flag above basket
+      basket(((t*0.9)%1),teal,tealS);
+      ctx.strokeStyle=teal;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(BX,G-98);ctx.lineTo(BX,G-196);ctx.stroke();
+      ctx.fillStyle=teal;ctx.beginPath();ctx.moveTo(BX,G-196);ctx.lineTo(BX+56,G-178);ctx.lineTo(BX,G-160);ctx.closePath();ctx.fill();
+      ctx.font='800 18px "Bricolage Grotesque", sans-serif';ctx.fillStyle=surf;ctx.fillText('goal',BX+4,G-172);
+      // intent arrow from person to basket
+      const ax=px+40, bx=BX-70; if(bx-ax>30){ctx.strokeStyle=teal;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(ax,G-150);ctx.quadraticCurveTo((ax+bx)/2,G-215,bx,G-150);ctx.stroke(); arrowHead(bx+4,G-146,.75,teal,24);}
+      person(px,u<.8?t*9:0,0,fg); ball(250,G-16,rose);
+    } else {
+      const T=3.2, u=(t%T)/T, px=250;
+      basket(u>.78?Math.min(1,(u-.78)/.22):0,teal,tealS);
+      const hx=px+22, hy=G-146;
+      // planned path, teal to rose
+      const gr=ctx.createLinearGradient(hx,0,BX,0); gr.addColorStop(0,teal); gr.addColorStop(1,rose);
+      ctx.strokeStyle=gr;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();
+      for(let i=0;i<=40;i++){const [x,y]=arc(hx,hy,BX,G-86,110,i/40*.94); i?ctx.lineTo(x,y):ctx.moveTo(x,y)} ctx.stroke();
+      const [ex,ey]=arc(hx,hy,BX,G-86,110,.94),[fx,fy]=arc(hx,hy,BX,G-86,110,.9); arrowHead(ex,ey,Math.atan2(ey-fy,ex-fx),rose,24);
+      // goal flag
+      ctx.strokeStyle=teal;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(BX+50,G-80);ctx.lineTo(BX+50,G-170);ctx.stroke();
+      ctx.fillStyle=teal;ctx.beginPath();ctx.moveTo(BX+50,G-170);ctx.lineTo(BX+100,G-154);ctx.lineTo(BX+50,G-138);ctx.closePath();ctx.fill();
+      const wind=u<.22, armUp=wind?ease(u/.22):1; person(px,0,armUp,fg);
+      let bpos; if(u<.22) bpos=[hx-2+armUp*2,hy+40-armUp*40]; else if(u<.78){bpos=arc(hx,hy,BX,G-86,110,(u-.22)/.56)} else {const d=(u-.78)/.22; bpos=[BX,G-86+d*56]}
+      ball(bpos[0],bpos[1],rose);
+    }
+  };
+  setText(); requestAnimationFrame(draw);
+})();
+
+/* ================= Levels staircase ================= */
+(()=>{
+  const svg=$('#stairs'); if(!svg) return;
+  const LV=[
+    {n:'Level 1',h:'Track the present',d:'Temporal tracking or a current dynamic relation, without prediction, reference-frame transformation or goal inference.',need:[1,0,0,0],img:'c-dynamic.jpg',x:'During which jump does the person land with both feet fully on the opposite side of the white line for the first time?',xk:'Dynamic Spatial Relationships · single-choice'},
+    {n:'Level 2',h:'Predict or change viewpoint',d:'Physical prediction, counterfactual judgement or reference-frame transformation that does not depend on an actor’s goal.',need:[1,1,1,0],img:'c-predict.jpg',x:'If the bamboo pole were 3 feet shorter, it would still be long enough to lean securely against the corrugated metal roof as shown.',xk:'Predictive & Counterfactual · true / false'},
+    {n:'Level 3',h:'Link a goal to space',d:'An observable goal or intent is tied to physical constraints and to a present or future spatial state. This is the teleo-spatial core.',need:[1,1,1,1],img:'c-action.jpg',x:'After catching the ball, the boy’s first step is taken in the opposite direction of the man in the red cap walking in the background.',xk:'Action & Intent · true / false'}];
+  const NEEDS=['Tracking','Prediction','Frame change','Goal inference'];
+  const sc=58, ox=205, oy=292;
+  const P=(x,y,z)=>[(x-y)*.866*sc+ox,(x+y)*.5*sc-z*sc+oy];
+  const poly=pts=>pts.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const steps=[]; const fills=[['var(--sunk)','var(--slate)','var(--line)'],['var(--teal)','var(--teal-ink)','color-mix(in srgb,var(--teal-ink) 70%,#000)'],['var(--rose)','var(--rose-ink)','color-mix(in srgb,var(--rose-ink) 70%,#000)']];
+  // draw back (tallest) to front
+  for(let i=2;i>=0;i--){
+    const x0=(2-i)*1.5, w=1.5, d=2.6, h=1+i*1.05, g=S('g',{class:'stp','data-i':i,tabindex:0,role:'button','aria-label':LV[i].n},svg);
+    const [top,front,side]=fills[i];
+    S('polygon',{points:poly([[x0,0,h],[x0+w,0,h],[x0+w,d,h],[x0,d,h]]),fill:top},g);
+    S('polygon',{points:poly([[x0,d,0],[x0+w,d,0],[x0+w,d,h],[x0,d,h]]),fill:front},g);
+    S('polygon',{points:poly([[x0+w,0,0],[x0+w,d,0],[x0+w,d,h],[x0+w,0,h]]),fill:side},g);
+    const c=P(x0+w/2,d/2,h); const tx=S('text',{x:c[0],y:c[1]+9,'text-anchor':'middle',fill:i?'#fff':'var(--fg)'},g); tx.textContent='L'+(i+1);
+    if(i===2){ const b=P(x0+.35,.5,h); S('line',{x1:b[0],y1:b[1],x2:b[0],y2:b[1]-78,stroke:'var(--fg)','stroke-width':7,'stroke-linecap':'round'},g);
+      S('polygon',{points:`${b[0]},${b[1]-78} ${b[0]+46},${b[1]-64} ${b[0]},${b[1]-50}`,fill:'var(--teal-ink)'},g);
+      const lb=S('text',{x:b[0]+52,y:b[1]-84,fill:'var(--teal-ink)','font-size':'18'},g); lb.textContent='goal'; lb.style.font='800 18px var(--f-display)'; }
+    steps[i]=g;
+  }
+  const tabs=$('#lvTabs'); LV.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l.n;b.onclick=()=>sel(i);tabs.appendChild(b)});
+  const sel=i=>{ steps.forEach((g,j)=>g.classList.toggle('on',j===i)); [...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+    const l=LV[i]; $('#lvH').textContent=l.n+' · '+l.h; $('#lvD').textContent=l.d; $('#lvX').textContent=l.x; $('#lvXk').textContent='Benchmark example · '+l.xk;
+    $('#lvImg').src='assets/'+l.img; $('#lvImg').alt='Frames from the benchmark clip for '+l.xk;
+    $('#lvN').innerHTML=NEEDS.map((n,j)=>`<span class="${l.need[j]?'y':''}">${n}</span>`).join(''); };
+  // needs: L1 tracking; L2 tracking+prediction+frame; L3 all
+  steps.forEach((g,i)=>{g.addEventListener('click',()=>sel(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel(i)}})});
+  sel(2);
+  // pairs chart
+  const ps=$('#pairSvg'); const PR=[['Qwen3-VL-8B-Thinking',46,52,-14,26],['Qwen3-VL-4B-Thinking',42,50,-12,28],['Qwen2.5-VL-32B-AWQ',52,56,-16,24]];
+  const X=v=>200+v/100*340;
+  [0,25,50,75,100].forEach(v=>{S('line',{x1:X(v),x2:X(v),y1:46,y2:222,stroke:'var(--line)','stroke-width':2},ps); const t=S('text',{x:X(v),y:248,'text-anchor':'middle',fill:'var(--muted)'},ps); t.textContent=v+'%'; t.style.font='500 12px var(--f-mono)';});
+  const lg=[['Dynamics · camera-centred · tracking','var(--slate)'],['Intent · actor-goal · prediction','var(--rose-ink)']];
+  lg.forEach(([t,c],i)=>{S('rect',{x:200,y:i*20,width:14,height:14,rx:4,fill:c},ps); const tx=S('text',{x:220,y:12+i*20,fill:'var(--muted)'},ps); tx.textContent=t; tx.style.font='600 11.5px var(--f-body)';});
+  PR.forEach(([n,a,b],i)=>{const y=66+i*60; const t=S('text',{x:0,y:y+12,fill:'var(--fg)'},ps); t.textContent=n; t.style.font='600 13.5px var(--f-body)';
+    const ra=S('rect',{x:X(0),y:y-6,width:0,height:16,rx:6,fill:'var(--slate)'},ps), rb=S('rect',{x:X(0),y:y+14,width:0,height:16,rx:6,fill:'var(--rose-ink)'},ps);
+    const la=S('text',{x:X(a)+8,y:y+7,fill:'var(--muted)'},ps); la.textContent=a+'%'; la.style.font='600 12px var(--f-mono)';
+    const lb=S('text',{x:X(b)+8,y:y+27,fill:'var(--fg)'},ps); lb.textContent=b+'%  (+'+(b-a)+')'; lb.style.font='700 12px var(--f-mono)';
+    ra.style.transition=rb.style.transition='width 1s cubic-bezier(.3,.7,.2,1)';
+    onView(ps,()=>setTimeout(()=>{ra.setAttribute('width',X(a)-X(0));rb.setAttribute('width',X(b)-X(0))},120*i),.3);
+  });
+})();
+
+/* ================= Landscape matrix ================= */
+(()=>{
+  const t=$('#mx'); if(!t) return;
+  const COLS=['Dynamic change','Intent / ToM','Goal-conditioned change','Reference frame','Human comparison','Training resource'];
+  const D=[['grp','Theory-of-Mind benchmarks'],
+    ['ToMBench','ToM and social cognition · text',[0,2,0,0,2,0]],['MMToM-QA','Goals, beliefs, plans · household',[1,2,1,0,2,0]],['EgoToM','Egocentric ToM · Ego4D video',[1,2,1,1,2,0]],['MuMA-ToM','Multi-agent ToM · video + text',[1,2,1,0,2,0]],
+    ['grp','Spatial benchmarks'],
+    ['SpatialVLM','Metric and 3D space · images',[0,0,0,1,0,2]],['VSI-Bench','Video spatial understanding',[2,0,0,2,2,0]],['Spatial-DISE','Spatial-reasoning taxonomy',[2,0,0,2,2,2]],
+    ['grp','This work'],
+    ['EscherVerse','Goal-conditioned spatial change · 11,328 open-world videos',[2,2,2,2,2,2],1]];
+  const mk=(v,c)=>{const col=c||'var(--fg)'; if(v===2) return `<svg class="mk" viewBox="0 0 26 26"><path d="M13 2 24 8v10l-11 6L2 18V8z" fill="${col}"/></svg>`;
+    if(v===1) return `<svg class="mk" viewBox="0 0 26 26"><path d="M13 3.5 22.5 9v8.6L13 23 3.5 17.6V9z" fill="none" stroke="${col}" stroke-width="3"/><path d="M13 3.5V23L3.5 17.6V9z" fill="${col}"/></svg>`;
+    return `<svg class="mk" viewBox="0 0 26 26"><path d="M13 4 22 9v8l-9 5-9-5V9z" fill="none" stroke="var(--slate)" stroke-width="3" opacity=".55"/></svg>`;};
+  let h='<thead><tr><th></th>'+COLS.map((c,i)=>`<th data-c="${i}">${c}</th>`).join('')+'</tr></thead><tbody>';
+  D.forEach(r=>{ if(r[0]==='grp'){h+=`<tr class="grp"><td colspan="7">${r[1]}</td></tr>`;return}
+    h+=`<tr class="${r[3]?'me':''}"><th>${r[0]}<small>${r[1]}</small></th>`+r[2].map((v,i)=>`<td data-c="${i}">${mk(v,r[3]?'var(--rose-ink)':'')}</td>`).join('')+'</tr>';});
+  t.innerHTML=h+'</tbody>';
+  [...t.querySelectorAll('.mk')].forEach((m,i)=>m.style.transitionDelay=(i*22)+'ms');
+  t.addEventListener('mouseover',e=>{const c=e.target.closest('[data-c]'); t.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl')); if(c) t.querySelectorAll(`[data-c="${c.dataset.c}"]`).forEach(x=>x.classList.add('hl'))});
+  t.addEventListener('mouseleave',()=>t.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl')));
+  onView(t,()=>t.classList.add('in'),.2);
+  $('#mxLeg').innerHTML=`<span>${mk(2)}Direct / yes</span><span>${mk(1)}Partial</span><span>${mk(0)}Not covered</span><span style="margin-left:auto">After Supplementary Table 1</span>`;
+})();
+
+/* ================= Perception controls ================= */
+(()=>{
+  const s=$('#percSvg'); if(!s) return;
+  const R=[['Qwen3-VL-8B-Thinking',34.5,85.0],['Qwen3-VL-4B-Thinking',39.0,86.0],['Qwen3-VL-8B-Instruct',44.0,81.0],['InternVL3-2B',39.0,75.5],['Qwen2.5-VL-32B-AWQ',48.5,83.5],['Qwen2.5-VL-7B-Instruct',38.0,70.5],['Qwen3-VL-2B-Instruct',38.0,40.5]];
+  const X=v=>190+v/100*330;
+  [0,25,50,75,100].forEach(v=>{S('line',{x1:X(v),x2:X(v),y1:36,y2:344,stroke:'var(--line)','stroke-width':2},s);const t=S('text',{x:X(v),y:366,'text-anchor':'middle',fill:'var(--muted)'},s);t.textContent=v+'%';t.style.font='500 12px var(--f-mono)'});
+  [['Original question','var(--rose-ink)'],['Perception control','var(--teal-ink)']].forEach(([n,c],i)=>{S('circle',{cx:196+i*150,cy:14,r:7,fill:c},s);const t=S('text',{x:210+i*150,y:19,fill:'var(--muted)'},s);t.textContent=n;t.style.font='600 12.5px var(--f-body)'});
+  R.forEach(([n,o,c],i)=>{const y=60+i*44; const t=S('text',{x:0,y:y+5,fill:i===6?'var(--muted)':'var(--fg)'},s);t.textContent=n;t.style.font='600 13px var(--f-body)';
+    const ln=S('line',{x1:X(o),x2:X(o),y1:y,y2:y,stroke:'color-mix(in srgb,var(--teal-ink) 45%,transparent)','stroke-width':10,'stroke-linecap':'round'},s);
+    S('circle',{cx:X(o),cy:y,r:9,fill:'var(--rose-ink)'},s); const dc=S('circle',{cx:X(o),cy:y,r:9,fill:'var(--teal-ink)'},s);
+    const g=S('text',{x:X(c)+16,y:y+5,fill:'var(--teal-ink)',opacity:0},s); g.textContent='+'+(c-o).toFixed(1); g.style.font='700 13px var(--f-mono)';
+    onView(s,()=>{const t0=performance.now()+i*110; const st=now=>{const p=Math.max(0,Math.min(1,(now-t0)/1100)),e=ease(p),x=X(o)+(X(c)-X(o))*e; ln.setAttribute('x2',x); dc.setAttribute('cx',x); g.setAttribute('opacity',p); if(p<1)requestAnimationFrame(st)}; RM?(ln.setAttribute('x2',X(c)),dc.setAttribute('cx',X(c)),g.setAttribute('opacity',1)):requestAnimationFrame(st)},.3);
+  });
+})();
+
+/* ================= Error taxonomy ================= */
+(()=>{
+  const bar=$('#errBar'); if(!bar) return;
+  const E=[['Spatiotemporal grounding',28.8,'24.0–34.2',86,'var(--rose-ink)','Losing track of where and when things happen across frames: which way an object went, which event came first.'],
+    ['Perspective / reference frame',23.7,'19.3–28.9',72,'var(--teal-ink)','Answering from the camera’s viewpoint when the question names another person, or choosing the wrong reference object.'],
+    ['Physical prediction',14.2,'10.7–18.6',43,'var(--rose)','Wrong forecast of motion, deformation or a counterfactual outcome.'],
+    ['Perception / recognition',12.1,'8.9–16.3',36,'var(--teal)','Missing or misidentifying an object, actor or action in the frames.'],
+    ['Benchmark ambiguity',9.6,'6.8–13.5',29,'var(--slate)','Items where the raters judged the question or the evidence ambiguous.'],
+    ['Action–goal binding',7.4,'5.0–11.0',22,'#E9E4DF','Attaching an action to the wrong goal, or the wrong goal to an action.'],
+    ['Protocol / parsing',4.1,'2.4–7.0',12,'color-mix(in srgb,var(--slate) 55%,transparent)','Answers that could not be parsed or broke the answer format.']];
+  const desc=$('#errDesc'), list=$('#errList');
+  const sel=i=>{const e=E[i]; desc.innerHTML=`<b>${e[0]} · ${e[1]}%</b> <span style="color:var(--muted)">(95% interval ${e[2]}, n = ${e[3]})</span><br>${e[5]}`;
+    [...bar.children].forEach((b,j)=>b.classList.toggle('on',j===i)); [...list.children].forEach((b,j)=>b.classList.toggle('on',j===i));};
+  E.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.style.background=e[4];b.style.width='0%';b.style.transition=`width 1s ${i*80}ms cubic-bezier(.3,.7,.2,1)`;b.setAttribute('aria-label',e[0]+' '+e[1]+'%');b.textContent=e[1]>=9?Math.round(e[1])+'%':'';b.onclick=()=>sel(i);bar.appendChild(b);
+    const l=document.createElement('button');l.type='button';l.innerHTML=`<i style="background:${e[4]}"></i><span>${e[0]}</span><b>${e[1]}%</b>`;l.onclick=()=>sel(i);list.appendChild(l);});
+  const tot=E.reduce((a,e)=>a+e[1],0);
+  onView(bar,()=>[...bar.children].forEach((b,i)=>b.style.width=`calc(${(E[i][1]/tot*100).toFixed(2)}% - 3px)`),.3);
+  sel(0);
+})();
+
+/* ================= Correlation grid ================= */
+(()=>{
+  const g=$('#corrGrid'); if(!g) return;
+  const N=['Permanence','Dynamic','Intent','Predictive','Deformation','Frames'];
+  const R={'0-1':.868,'0-2':.854,'0-3':.864,'0-4':.794,'0-5':.792,'1-2':.950,'1-3':.961,'1-4':.847,'1-5':.928,'2-3':.925,'2-4':.816,'2-5':.864,'3-4':.818,'3-5':.854,'4-5':.753};
+  let h='';
+  for(let i=0;i<6;i++){ h+=`<div class="lab">${N[i]}</div>`;
+    for(let j=0;j<6;j++){ if(j>i){h+='<div></div>';continue}
+      if(i===j){h+=`<div style="background:var(--sunk);color:var(--muted)">1</div>`;continue}
+      const r=R[j+'-'+i], p=Math.round(((r-.7)/.3)*85+10);
+      h+=`<div title="${N[j]} × ${N[i]}: ρ = ${r.toFixed(3)}" style="background:color-mix(in srgb,var(--teal-ink) ${p}%,var(--surface));color:${p>55?'#0f2624':'var(--fg)'}">${r.toFixed(2).slice(1)}</div>`;}}
+  h+='<div></div>'+N.map(n=>`<div class="top">${n.slice(0,5)}</div>`).join('');
+  g.innerHTML=h;
+})();
+
+/* ================= Ablation ================= */
+(()=>{
+  const s=$('#ablSvg'); if(!s) return;
+  const C=[['Intent-focused',7.30,1.44,'var(--teal-ink)'],['Dynamic-only',4.32,5.97,'var(--rose-ink)'],['Random mixture',1.95,4.12,'var(--slate)']];
+  const X=v=>60+v/8*370, Y=v=>290-v/7*250;
+  for(let v=0;v<=8;v+=2){S('line',{x1:X(v),x2:X(v),y1:Y(0),y2:Y(7),stroke:'var(--line)','stroke-width':2},s);const t=S('text',{x:X(v),y:312,'text-anchor':'middle',fill:'var(--muted)'},s);t.textContent='+'+v;t.style.font='500 12px var(--f-mono)'}
+  for(let v=0;v<=7;v+=1){if(v%2)continue;S('line',{x1:X(0),x2:X(8),y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':2},s);const t=S('text',{x:X(0)-10,y:Y(v)+4,'text-anchor':'end',fill:'var(--muted)'},s);t.textContent='+'+v;t.style.font='500 12px var(--f-mono)'}
+  const xl=S('text',{x:X(8),y:Y(0)-10,'text-anchor':'end',fill:'var(--muted)'},s); xl.textContent='gain on Intent test →'; xl.style.font='600 12.5px var(--f-body)';
+  const yl=S('text',{x:X(0)+8,y:Y(7)+4,fill:'var(--muted)'},s); yl.textContent='↑ gain on Dynamic test'; yl.style.font='600 12.5px var(--f-body)';
+  S('line',{x1:X(0),y1:Y(0),x2:X(7),y2:Y(7),stroke:'var(--line)','stroke-width':3,'stroke-dasharray':'2 10','stroke-linecap':'round'},s);
+  const els=C.map(([n,a,b,c])=>{const g=S('g',{},s);
+    const ln=S('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(0),stroke:c,'stroke-width':9,'stroke-linecap':'round'},g);
+    const dt=S('circle',{cx:X(0),cy:Y(0),r:11,fill:c},g);
+    const L=a>6?[X(a),Y(b)-40,'end']:a<3?[X(a)-18,Y(b)-6,'end']:[X(a)+18,Y(b)-6,'start']; const tx=S('text',{x:L[0],y:L[1],'text-anchor':L[2],fill:c,opacity:0},g); tx.style.font='700 13.5px var(--f-body)'; S('tspan',{x:L[0]},tx).textContent=n; S('tspan',{x:L[0],dy:17,style:'font:600 12px var(--f-mono)'},tx).textContent=`+${a.toFixed(2)} / +${b.toFixed(2)}`;
+    return {g,ln,dt,tx,a,b};});
+  S('circle',{cx:X(0),cy:Y(0),r:9,fill:'var(--fg)'},s); 
+  const grow=()=>els.forEach((e,i)=>{const t0=performance.now()+i*220; const st=now=>{const p=Math.max(0,Math.min(1,(now-t0)/1000)),k=ease(p),x=X(0)+(X(e.a)-X(0))*k,y=Y(0)+(Y(e.b)-Y(0))*k; e.ln.setAttribute('x2',x);e.ln.setAttribute('y2',y);e.dt.setAttribute('cx',x);e.dt.setAttribute('cy',y);e.tx.setAttribute('opacity',p); if(p<1)requestAnimationFrame(st)}; requestAnimationFrame(st)});
+  const btns=$('#ablBtns'); const hi=i=>{els.forEach((e,j)=>e.g.style.opacity=i<0||i===j?1:.18);[...btns.children].forEach((b,j)=>b.classList.toggle('on',j===i))};
+  C.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i style="background:${c[3]}"></i>${c[0]}`;b.onclick=()=>hi(b.classList.contains('on')?-1:i);btns.appendChild(b)});
+  onView(s,grow,.3);
+})();
+
+/* ================= ISI vs Escher ================= */
+(()=>{
+  const s=$('#isiSvg'); if(!s) return;
+  const D=[['Action & intent',56.50,63.60],['Dynamic relations',43.01,49.80],['Deformation & state',50.24,56.87],['Prediction',43.46,48.31],['Reference frames',43.64,47.50],['Object permanence',46.59,46.96]];
+  const X=v=>170+(v-35)/35*270;
+  [40,50,60,70].forEach(v=>{S('line',{x1:X(v),x2:X(v),y1:30,y2:296,stroke:'var(--line)','stroke-width':2},s);const t=S('text',{x:X(v),y:318,'text-anchor':'middle',fill:'var(--muted)'},s);t.textContent=v+'%';t.style.font='500 12px var(--f-mono)'});
+  [['ISI-8B · simulation','var(--teal)'],['Escher-8B · real world','var(--rose-ink)']].forEach(([n,c],i)=>{S('circle',{cx:6+i*170,cy:12,r:7,fill:c},s);const t=S('text',{x:20+i*170,y:17,fill:'var(--muted)'},s);t.textContent=n;t.style.font='600 12.5px var(--f-body)'});
+  D.forEach(([n,a,b],i)=>{const y=52+i*45; const t=S('text',{x:0,y:y+5,fill:'var(--fg)'},s);t.textContent=n;t.style.font='600 13.5px var(--f-body)';
+    const ln=S('line',{x1:X(a),x2:X(a),y1:y,y2:y,stroke:'color-mix(in srgb,var(--rose-ink) 40%,transparent)','stroke-width':10,'stroke-linecap':'round'},s);
+    S('circle',{cx:X(a),cy:y,r:9,fill:'var(--teal)'},s); const dc=S('circle',{cx:X(a),cy:y,r:9,fill:'var(--rose-ink)'},s);
+    const g=S('text',{x:X(b)+16,y:y+5,fill:'var(--rose-ink)',opacity:0},s); g.textContent='+'+(b-a).toFixed(2); g.style.font='700 12.5px var(--f-mono)';
+    onView(s,()=>{const t0=performance.now()+i*110; const st=now=>{const p=Math.max(0,Math.min(1,(now-t0)/1000)),x=X(a)+(X(b)-X(a))*ease(p); ln.setAttribute('x2',x); dc.setAttribute('cx',x); g.setAttribute('opacity',p); if(p<1)requestAnimationFrame(st)}; requestAnimationFrame(st)},.3);
+  });
+})();
+})();
+</script>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mix=(a,p,b)=>`color-mix(in srgb,${a} ${p}%,${b})`;
+const f=v=>v.toFixed(1);
+
+/* ---------------- isometric rooms ---------------- */
+const s=36, ox=220, oy=114;
+const P=(x,y,z=0)=>[ox+(x-y)*.866*s, oy+(x+y)*.5*s-z*s];
+const pts=a=>a.map(p=>P(...p).map(f).join(',')).join(' ');
+const poly=(a,fill,ex='')=>`<polygon points="${pts(a)}" fill="${fill}" ${ex}/>`;
+const box=(x0,y0,x1,y1,z0,z1,c)=>poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c)+
+  poly([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],mix(c,72,'#000'))+
+  poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],mix(c,86,'#000'));
+const disk=(cx,cy,z,r,fill,ex='')=>{const a=[];for(let i=0;i<28;i++){const t=i/28*Math.PI*2;a.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r,z])}return poly(a,fill,ex)};
+const cyl=(cx,cy,z0,z1,r,c)=>{let o='';const n=20;const side=[];for(let i=0;i<=n;i++){const t=-Math.PI/4+i/n*Math.PI;side.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r,z0])}
+  const back=side.slice().reverse().map(p=>[p[0],p[1],z1]);o+=poly(side.concat(back),mix(c,78,'#000'));o+=disk(cx,cy,z1,r,c);return o};
+const line=(a,b,st,w,ex='')=>{const p=P(...a),q=P(...b);return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`};
+const tag=(x,y,t,bg,fg,mono)=>{const w=t.length*(mono?7.6:7.4)+18;return `<g transform="translate(${f(x-w/2)},${f(y-30)})"><rect width="${f(w)}" height="25" rx="7" fill="${bg}"/><text x="${f(w/2)}" y="17" text-anchor="middle" fill="${fg}" style="font:${mono?'600 12px var(--f-mono)':'700 12.5px var(--f-body)'}">${t}</text></g>`};
+const person=(x,y,ph,col,op=1,reach=0)=>{const F=P(x,y,0), fx=F[0], fy=F[1], sw=Math.sin(ph)*6;
+  const hip=[fx,fy-33], sh=[fx,fy-55], hand=reach?[fx-14-reach*16,fy-44+reach*2]:[fx-9-sw*.5,fy-34];
+  return `<g opacity="${op}" stroke="${col}" stroke-linecap="round" fill="${col}">
+    <line x1="${f(hip[0]-2)}" y1="${f(hip[1])}" x2="${f(fx-6+sw)}" y2="${f(fy)}" stroke-width="7"/><line x1="${f(hip[0]+2)}" y1="${f(hip[1])}" x2="${f(fx+6-sw)}" y2="${f(fy)}" stroke-width="7"/>
+    <line x1="${f(hip[0])}" y1="${f(hip[1])}" x2="${f(sh[0])}" y2="${f(sh[1])}" stroke-width="13"/>
+    <line x1="${f(sh[0]-4)}" y1="${f(sh[1]+3)}" x2="${f(hand[0])}" y2="${f(hand[1])}" stroke-width="6"/><line x1="${f(sh[0]+4)}" y1="${f(sh[1]+3)}" x2="${f(fx+9+sw*.5)}" y2="${f(fy-34)}" stroke-width="6"/>
+    <circle cx="${f(fx)}" cy="${f(fy-67)}" r="9" stroke="none"/></g>`};
+const wire=(x0,y0,x1,y1,z0,z1,c,dash)=>{const E=[[[x0,y0,z0],[x1,y0,z0]],[[x1,y0,z0],[x1,y1,z0]],[[x1,y1,z0],[x0,y1,z0]],[[x0,y1,z0],[x0,y0,z0]],
+  [[x0,y0,z1],[x1,y0,z1]],[[x1,y0,z1],[x1,y1,z1]],[[x1,y1,z1],[x0,y1,z1]],[[x0,y1,z1],[x0,y0,z1]],[[x0,y0,z0],[x0,y0,z1]],[[x1,y0,z0],[x1,y0,z1]],[[x1,y1,z0],[x1,y1,z1]],[[x0,y1,z0],[x0,y1,z1]]];
+  return E.map(([a,b])=>line(a,b,c,2.6,`stroke-dasharray="6 5" stroke-dashoffset="${dash}"`)).join('')};
+
+const CUP=[2.75,3.2], TAB=[3,3.4], CUR=[4.35,1.0], FUT=[3.35,2.55];
+function roomBase(){
+  const wallL=mix('var(--fg)',5,'var(--surface)'), wallR=mix('var(--fg)',10,'var(--surface)'), floor=mix('var(--fg)',7,'var(--sunk)');
+  let o='';
+  o+=poly([[0,0,0],[6,0,0],[6,6,0],[0,6,0]],floor);
+  o+=poly([[0,0,0],[0,6,0],[0,6,3],[0,0,3]],wallL)+poly([[0,0,0],[6,0,0],[6,0,3],[0,0,3]],wallR);
+  // wall caps for thickness
+  o+=poly([[-.22,-.22,3],[6,-.22,3],[6,0,3],[0,0,3],[0,6,3],[-.22,6,3]],mix('var(--fg)',22,'var(--surface)'));
+  o+=poly([[-.22,6,3],[0,6,3],[0,6,0],[-.22,6,0]],mix('var(--fg)',30,'var(--surface)'))+poly([[6,-.22,3],[6,0,3],[6,0,0],[6,-.22,0]],mix('var(--fg)',36,'var(--surface)'));
+  // window
+  o+=poly([[3,0,.75],[5.5,0,.75],[5.5,0,2.65],[3,0,2.65]],mix('var(--teal)',42,'var(--surface)'));
+  o+=line([4.25,0,.75],[4.25,0,2.65],'var(--surface)',4)+line([3,0,1.7],[5.5,0,1.7],'var(--surface)',3);
+  o+=poly([[3,0,.75],[5.5,0,.75],[5.5,0,.62],[3,0,.62]],mix('var(--fg)',25,'var(--surface)'));
+  // artwork: escher cube
+  const c=[0,1.65,2.05]; o+=poly([[0,.95,1.45],[0,2.4,1.45],[0,2.4,2.65],[0,.95,2.65]],'var(--surface)');
+  const q=(dy,dz)=>[0,c[1]+dy,c[2]+dz];
+  o+=poly([q(0,.42),q(.42,.21),q(0,0),q(-.42,.21)],'var(--rose)')+poly([q(-.42,.21),q(0,0),q(0,-.45),q(-.42,-.24)],'var(--teal)')+poly([q(0,0),q(.42,.21),q(.42,-.24),q(0,-.45)],'var(--cube-ink)');
+  // tv
+  o+=box(0,3.3,.65,5.5,0,.48,mix('var(--fg)',14,'var(--surface)'));
+  o+=poly([[.03,3.5,.85],[.03,5.3,.85],[.03,5.3,1.95],[.03,3.5,1.95]],'var(--cube-ink)');
+  // lamp
+  o+=line([.6,.6,0],[.6,.6,2.05],mix('var(--fg)',55,'var(--surface)'),4)+cyl(.6,.6,1.95,2.4,.28,mix('var(--rose)',55,'var(--surface)'));
+  // rug
+  o+=disk(TAB[0],TAB[1],0,1.55,mix('var(--rose)',26,'var(--sunk)'))+disk(TAB[0],TAB[1],0,1.2,mix('var(--rose)',14,'var(--sunk)'));
+  // table + cup
+  o+=line([TAB[0],TAB[1],0],[TAB[0],TAB[1],.55],mix('var(--fg)',45,'var(--surface)'),6);
+  o+=cyl(TAB[0],TAB[1],.48,.56,.72,mix('var(--fg)',4,'var(--surface)'));
+  o+=cyl(CUP[0],CUP[1],.56,.82,.13,'var(--rose-ink)');
+  return o;
+}
+const sofa=()=>{const c=mix('var(--slate)',70,'var(--surface)');return box(4.85,3.5,5.8,5.8,0,.5,c)+box(5.45,3.5,5.85,5.8,0,1.1,c)+box(4.85,5.45,5.85,5.85,0,.8,c)+box(4.85,3.5,5.45,3.8,0,.8,c)};
+
+const geo=$('#roomGeo'), tsi=$('#roomTsi');
+if(geo&&tsi){
+  geo.innerHTML=`<g>${roomBase()}</g><g id="gDyn"></g>`;
+  tsi.innerHTML=`<defs><radialGradient id="f2glow"><stop offset="0" stop-color="var(--teal)" stop-opacity=".55"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0"/></radialGradient></defs><g>${roomBase()}</g><g id="tDyn"></g>`;
+  const gD=$('#gDyn'), tD=$('#tDyn');
+  // floor path for TSI
+  const path=u=>{const a=CUR,b=FUT,c=[4.1,2.35];return [(1-u)*(1-u)*a[0]+2*(1-u)*u*c[0]+u*u*b[0],(1-u)*(1-u)*a[1]+2*(1-u)*u*c[1]+u*u*b[1]]};
+  const pathD=()=>{let d='';for(let i=0;i<=24;i++){const p=P(...path(i/24*.9),0);d+=(i?'L':'M')+f(p[0])+' '+f(p[1])}return d};
+  const head=()=>{const a=P(...path(.86),0),b=P(...path(.98),0),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),L=16;
+    return `<polygon points="${f(b[0]+Math.cos(ang)*6)},${f(b[1]+Math.sin(ang)*6)} ${f(b[0]+Math.cos(ang+2.5)*L)},${f(b[1]+Math.sin(ang+2.5)*L)} ${f(b[0]+Math.cos(ang-2.5)*L)},${f(b[1]+Math.sin(ang-2.5)*L)}" fill="var(--rose-ink)"/>`};
+  const PD=pathD();
+  let vis=true; new IntersectionObserver(es=>vis=es.some(e=>e.isIntersecting)).observe(geo.closest('.f2-card'));
+  const frame=now=>{
+    const t=RM?2.2:now/1000;
+    // ---- geometry panel
+    const dash=-(t*14)%11;
+    let g=person(CUR[0],CUR[1],0,'var(--fg)')+sofa();
+    g+=wire(CUR[0]-.32,CUR[1]-.32,CUR[0]+.32,CUR[1]+.32,0,1.95,'var(--slate)',dash);
+    g+=wire(CUP[0]-.2,CUP[1]-.2,CUP[0]+.2,CUP[1]+.2,.56,.86,'var(--rose-ink)',dash);
+    g+=wire(.3,.3,.9,.9,0,2.45,'var(--slate)',dash);
+    g+=wire(0,3.3,.7,5.5,0,2.0,'var(--slate)',dash);
+    g+=wire(4.85,3.5,5.85,5.85,0,1.12,'var(--slate)',dash);
+    const a=P(CUR[0],CUR[1],.05), b=P(CUP[0],CUP[1],.6);
+    g+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--muted)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const sc=(Math.sin(t*1.3)*.5+.5);
+    g+=`<rect x="0" y="${f(20+sc*290)}" width="440" height="3" rx="1.5" fill="var(--teal)" opacity=".35"/>`;
+    g+=tag(P(CUR[0],CUR[1],2.05)[0],P(CUR[0],CUR[1],2.05)[1],'person','var(--fg)','var(--surface)');
+    g+=tag(m[0]+10,m[1]+8,'2.0 m','var(--rose-ink)','#fff',1);
+    g+=tag(P(.6,.6,2.55)[0],P(.6,.6,2.55)[1],'lamp','var(--surface)','var(--fg)');
+    g+=tag(P(.3,4.4,2.1)[0],P(.3,4.4,2.1)[1],'tv','var(--surface)','var(--fg)');
+    g+=tag(P(5.3,4.7,1.2)[0],P(5.3,4.7,1.2)[1],'sofa','var(--surface)','var(--fg)');
+    const cp=P(CUP[0],CUP[1],.9); g+=tag(cp[0],cp[1],'cup','var(--surface)','var(--fg)');
+    gD.innerHTML=g;
+    // ---- TSI panel
+    const T=4.2, u=(t%T)/T, w=Math.min(1,u/.62), e=w<.5?2*w*w:1-Math.pow(-2*w+2,2)/2, pos=path(e*.9+.0), fade=u>.9?1-(u-.9)/.1:1;
+    let h='';
+    h+=`<path d="${PD}" fill="none" stroke="var(--rose-ink)" stroke-width="9" stroke-linecap="round" opacity=".9"/>`+head();
+    const gp=P(CUP[0],CUP[1],.6), pr=(t*.8)%1;
+    h+=`<ellipse cx="${f(gp[0])}" cy="${f(gp[1]+6)}" rx="${f(26+pr*26)}" ry="${f(13+pr*13)}" fill="none" stroke="var(--teal-ink)" stroke-width="4" opacity="${f(1-pr)}"/>`;
+    h+=`<ellipse cx="${f(gp[0])}" cy="${f(gp[1]+4)}" rx="34" ry="18" fill="url(#f2glow)"/>`;
+    h+=person(FUT[0],FUT[1],0,'var(--rose-ink)',.38,1);
+    h+=person(pos[0],pos[1],w<1?t*9:0,'var(--fg)',fade,w>=1?Math.min(1,(u-.62)/.12):0);
+    h+=sofa();
+    const c1=P(CUR[0],CUR[1],2.05), c2=P(FUT[0],FUT[1],2.05);
+    h+=tag(c1[0]+34,c1[1]-2,'Current state','var(--fg)','var(--surface)');
+    h+=tag(c2[0]-30,c2[1]-4,'Future state','var(--rose-ink)','#fff');
+    h+=tag(gp[0]-34,gp[1]+58,'goal: the cup','var(--teal-ink)','#fff');
+    tD.innerHTML=h;
+  };
+  frame(performance.now());
+  if(!RM){const loop=now=>{if(vis)frame(now);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
+  // middle arrow
+  const ar=$('#f2Arrow');
+  ar.innerHTML=`<defs><linearGradient id="f2ag" x1="0" x2="1"><stop offset="0" stop-color="var(--rose-ink)"/><stop offset="1" stop-color="var(--teal-ink)"/></linearGradient></defs>
+    <path id="f2ap" d="M14 78 C 40 30, 70 30, 80 64 S 120 100, 132 62 S 160 30, 176 40" fill="none" stroke="url(#f2ag)" stroke-width="10" stroke-linecap="round"/>
+    <polygon points="192,48 168,52 178,30" fill="var(--teal-ink)"/>`;
+  const ap=$('#f2ap'), L=ap.getTotalLength(); ap.style.strokeDasharray=L; ap.style.strokeDashoffset=L;
+  if(RM) ap.style.strokeDashoffset=0; else { const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){ap.style.transition='stroke-dashoffset 1.6s cubic-bezier(.5,0,.2,1)';ap.style.strokeDashoffset=0;io.disconnect()}});io.observe(ar); }
+}
+
+/* ---------------- six dimension tiles ---------------- */
+const tiles=$('#f2Tiles'); if(!tiles) return;
+const D=[['perm','o','Object Permanence & Occlusion'],['deform','o','Deformation & State Transition'],['dyn','o','Dynamic Spatial Relations'],
+         ['pred','h','Predictive & Counterfactual'],['act','h','Action & Intent-Driven'],['ego','h','Egocentric & Allocentric Frames']];
+const cvs=D.map(([id,g,n])=>{const b=document.createElement('button');b.type='button';b.className='f2-t '+g;b.innerHTML=`<b>${n.replace('&','&amp;')}</b><canvas aria-hidden="true"></canvas>`;
+  b.onclick=()=>{const tb=document.getElementById('tab-'+id); if(tb) tb.click(); document.getElementById('dimensions').scrollIntoView({behavior:RM?'auto':'smooth'});};
+  tiles.appendChild(b); return {id,c:b.querySelector('canvas')}});
+const W=240,H=150;
+const fit=()=>cvs.forEach(o=>{const r=o.c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);o.c.width=Math.max(1,r.width*d);o.c.height=Math.max(1,r.width*.625*d)});
+addEventListener('resize',fit); fit();
+const hx=c=>{c=c.trim().replace('#','');if(c.length===3)c=c.split('').map(v=>v+v).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16))};
+const cm=(a,p,b)=>{const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(v*p/100+B[i]*(100-p)/100)).join(',')+')'};
+const shade=(c,p)=>cm(c,p,'#000');
+function draw(o,t){
+  const x=o.c.getContext('2d'), k=o.c.width/W; x.setTransform(k,0,0,k,0,0); x.clearRect(0,0,W,H); x.lineCap='round'; x.lineJoin='round';
+  const R=tok('--rose-ink'),Rs=tok('--rose'),T=tok('--teal-ink'),Ts=tok('--teal'),I=tok('--fg'),Sl=tok('--slate'),Su=tok('--surface');
+  const I3=(cx,cy,w,d,h,top,sideA,sideB)=>{ // iso box from ground centre
+    const q=(a,b,c)=>[cx+(a-b)*.866,cy+(a+b)*.5-c];
+    const p=(...pp)=>{x.beginPath();pp.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath();x.fill()};
+    x.fillStyle=sideA;p(q(w,-d,0),q(w,d,0),q(w,d,h),q(w,-d,h));
+    x.fillStyle=sideB;p(q(-w,d,0),q(w,d,0),q(w,d,h),q(-w,d,h));
+    x.fillStyle=top;p(q(-w,-d,h),q(w,-d,h),q(w,d,h),q(-w,d,h));};
+  const ball=(bx,by,r,c)=>{const g=x.createRadialGradient(bx-r*.35,by-r*.4,r*.1,bx,by,r);g.addColorStop(0,'#fff');g.addColorStop(.25,c);g.addColorStop(1,shade(c,70));x.fillStyle=g;x.beginPath();x.arc(bx,by,r,0,7);x.fill()};
+  const shadow=(bx,by,r)=>{x.fillStyle='rgba(0,0,0,.12)';x.beginPath();x.ellipse(bx,by,r,r*.35,0,0,7);x.fill()};
+  const head=(x0,y0,x1,y1,c,s=13)=>{const a=Math.atan2(y1-y0,x1-x0);x.fillStyle=c;x.beginPath();x.moveTo(x1+Math.cos(a)*4,y1+Math.sin(a)*4);x.lineTo(x1+Math.cos(a+2.5)*s,y1+Math.sin(a+2.5)*s);x.lineTo(x1+Math.cos(a-2.5)*s,y1+Math.sin(a-2.5)*s);x.closePath();x.fill()};
+  const u=(t/2600)%1, sm=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+  if(o.id==='perm'){
+    const bx=30+sm(u)*180, by=104;
+    x.strokeStyle=shade(Rs,85);x.lineWidth=4;x.setLineDash([3,10]);x.beginPath();x.moveTo(30,by);x.lineTo(200,by);x.stroke();x.setLineDash([]);head(190,by,204,by,R,12);
+    const behind=bx>98&&bx<142;
+    if(!behind){shadow(bx,by+16,15);ball(bx,by,15,'#E2B04A')}
+    I3(120,128,10,30,92,cm(Sl,40,Su),cm(Sl,85,Su),cm(Sl,65,Su));
+    x.strokeStyle=R;x.lineWidth=3.5;x.setLineDash([5,5]);x.beginPath();x.arc(120,by-6,14,0,7);x.stroke();x.setLineDash([]);
+    if(behind){x.globalAlpha=.25;ball(bx,by,15,'#E2B04A');x.globalAlpha=1}
+  } else if(o.id==='deform'){
+    const q=(Math.sin(u*Math.PI*2)+1)/2, e=sm(q), h=58-e*30, w=24+e*14;
+    shadow(120,124,w*1.6);
+    I3(120,124,w,w*.85,h,cm(Rs,90,Su),shade(R,88),R);
+    x.strokeStyle=R;x.lineWidth=7;x.beginPath();x.moveTo(196,58);x.lineTo(196,58+e*30);x.stroke();head(196,50,196,62+e*30,R,12);
+  } else if(o.id==='dyn'){
+    I3(84,122,22,22,42,cm(T,60,Su),shade(T,80),T);
+    const a=u*Math.PI*2, bx=126+Math.cos(a)*62, by=82+Math.sin(a)*26;
+    x.strokeStyle=T;x.lineWidth=4;x.setLineDash([7,7]);x.beginPath();x.ellipse(126,82,62,26,0,0,7);x.stroke();x.setLineDash([]);
+    const a2=a+.35;head(126+Math.cos(a-.05)*62,82+Math.sin(a-.05)*26,126+Math.cos(a2)*62,82+Math.sin(a2)*26,T,0);
+    const front=Math.sin(a)>0; if(!front) {shadow(bx,124,10);ball(bx,by,13,Ts)}
+    I3(84,122,22,22,42,cm(T,60,Su),shade(T,80),T);
+    if(front){shadow(bx,124,10);ball(bx,by,13,Ts)}
+  } else if(o.id==='pred'){
+    x.strokeStyle=cm(I,14,Su);x.lineWidth=18;x.beginPath();x.moveTo(20,118);x.lineTo(110,90);x.lineTo(210,44);x.moveTo(110,90);x.lineTo(212,118);x.stroke();
+    x.lineWidth=5;x.strokeStyle=T;x.beginPath();x.moveTo(30,112);x.lineTo(110,88);x.lineTo(196,48);x.stroke();head(180,55,200,46,T,13);
+    x.strokeStyle=T;x.globalAlpha=.6;x.setLineDash([6,8]);x.beginPath();x.moveTo(110,92);x.lineTo(196,114);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+    [[214,40],[214,118]].forEach(([cx,cy],i)=>{x.strokeStyle=T;x.lineWidth=3.5;x.setLineDash(i?[5,5]:[]);x.beginPath();x.arc(cx,cy,11,0,7);x.stroke();x.setLineDash([])});
+    I3(124,96,7,7,13,cm(Sl,40,Su),shade(Sl,90),Sl);
+    const v=sm(u), p=v<.45?[30+v/.45*80,112-v/.45*24]:[110+(v-.45)/.55*86,88-(v-.45)/.55*40];
+    ball(p[0],p[1]-10,11,Ts);
+  } else if(o.id==='act'){
+    const r=sm((Math.sin(u*Math.PI*2)+1)/2);
+    // table + cup
+    I3(176,120,24,18,30,cm('#C9A56B',80,Su),shade('#C9A56B',75),shade('#C9A56B',88));
+    x.fillStyle=R;x.beginPath();x.roundRect?x.roundRect(168,64,18,22,4):x.rect(168,64,18,22);x.fill();x.strokeStyle=R;x.lineWidth=4;x.beginPath();x.arc(188,75,6,-1.3,1.3);x.stroke();
+    // person
+    x.strokeStyle=I;x.fillStyle=I;x.lineWidth=8;
+    x.beginPath();x.arc(70,38,11,0,7);x.fill();
+    x.beginPath();x.moveTo(72,52);x.lineTo(80,92);x.lineTo(62,128);x.moveTo(80,92);x.lineTo(104,124);x.stroke();
+    x.strokeStyle=T;x.beginPath();x.moveTo(74,60);x.lineTo(98+r*42,66+r*4);x.stroke();
+    x.strokeStyle=R;x.lineWidth=4;x.setLineDash([6,7]);x.beginPath();x.moveTo(110,44);x.quadraticCurveTo(150,24,170,52);x.stroke();x.setLineDash([]);head(160,38,172,56,R,12);
+  } else {
+    x.strokeStyle=cm(I,16,Su);x.lineWidth=1.5;
+    for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(120+i*26-90*.866,96+i*13+45);x.lineTo(120+i*26+90*.866,96+i*13-45);x.stroke();x.beginPath();x.moveTo(120+i*26-90*.866,96-i*13-45+0);x.lineTo(120+i*26+90*.866,96-i*13+45);x.stroke()}
+    // world-fixed cube with axes
+    I3(168,108,14,14,28,cm('#4F7BD9',70,Su),shade('#4F7BD9',75),'#4F7BD9');
+    const ax=(x0,y0,dx,dy,c)=>{x.strokeStyle=c;x.lineWidth=5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+dx,y0+dy);x.stroke();head(x0,y0,x0+dx,y0+dy,c,10)};
+    ax(168,80,0,-34,'#4F7BD9');ax(168,80,34,17,'#4F7BD9');ax(168,80,-30,15,'#4F7BD9');
+    // person with rotating egocentric axes
+    const a=u*Math.PI*2;
+    x.strokeStyle=I;x.fillStyle=I;x.lineWidth=7;x.beginPath();x.arc(66,46,9,0,7);x.fill();x.beginPath();x.moveTo(66,58);x.lineTo(66,90);x.lineTo(56,118);x.moveTo(66,90);x.lineTo(76,118);x.stroke();
+    x.fillStyle=R;x.beginPath();x.ellipse(66,120,16,6,0,0,7);x.globalAlpha=.25;x.fill();x.globalAlpha=1;ax(66,120,Math.cos(a)*36,Math.sin(a)*18,R);ax(66,120,Math.cos(a+1.57)*36,Math.sin(a+1.57)*18,T);
+  }
+}
+let tv=true; new IntersectionObserver(es=>tv=es[0].isIntersecting).observe(tiles);
+cvs.forEach(o=>draw(o,900));
+if(!RM){const loop=t=>{if(tv)cvs.forEach((o,i)=>draw(o,t+i*400));requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+})();
+</script>

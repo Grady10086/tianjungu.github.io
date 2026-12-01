@@ -172,7 +172,7 @@
         </div>
         <div class="news-feed reveal" data-news-feed>
         <ol class="news-list" id="news-list">
-          <li class="news-featured"><time>Nov. 2026</time><span class="news-category is-publication">Publication</span><p>Our work <a href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener"><em>Vision-language models lag human performance on physical dynamics and intent reasoning</em></a> was accepted by <em>Nature Communications</em> and recommended for the <em>Agentic AI Systems</em> special issue.</p></li>
+          <li class="news-featured"><time>Nov. 2026</time><span class="news-category is-publication">Publication</span><p>Our work <a href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener"><em>Vision-language models lag human performance on physical dynamics and intent reasoning</em></a> in <em>Nature Communications</em> was recommended for the <em>Agentic AI Systems</em> special issue.</p></li>
           <li><time>Nov. 2026</time><span class="news-category is-publication">Publication</span><p><a href="https://arxiv.org/abs/2611.40627" target="_blank" rel="noopener"><em>Palimpsest: Spatial Belief Improvement through Self-Evolving Agents</em></a> is now available on arXiv.</p></li>
           <li><time>2026</time><span class="news-category is-research">Research</span><p>Started visiting research at NYU's Center for Robotics and Embodied Intelligence, working with Prof. Chen Feng and the AI4CE Lab.</p></li>
           <li><time>2026</time><span class="news-category is-publication">Publication</span><p><a href="https://vsi-super-wild.github.io/" target="_blank" rel="noopener">Towards Spatial Supersensing in the Wild</a> was accepted to ECCV 2026 as a poster.</p></li>
@@ -230,14 +230,15 @@
           <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="EscherVerse concept and construction method">
             <div class="media-stage"><img class="media-primary" src="assets/projects/escher-panel-a.jpg" alt="EscherVerse concept contrasting geometric perception with teleo-spatial intelligence" width="1200" height="676" loading="lazy">
             <img class="media-secondary" src="assets/projects/escher-pipeline.webp" alt="EscherVerse data construction, model generation, and human verification pipeline" width="1200" height="676" loading="lazy"></div>
+            <button class="media-video" type="button" data-video-open="escherverse-video" aria-label="Play the EscherVerse explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show EscherVerse method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
           </div>
           <div class="publication-body">
             <p class="venue"><span>Nature Communications</span></p>
             <h3>Vision-language models lag human performance on physical dynamics and intent reasoning</h3>
-            <p class="authors"><strong>Tianjun Gu</strong>, Jingyu Gong, Zhizhong Zhang, Yuan Xie, Lizhuang Ma, Xin Tan, Athanasios V</p>
+            <p class="authors"><strong>Tianjun Gu</strong>, Jingyu Gong, Zhizhong Zhang, Yuan Xie, Lizhuang Ma, Xin Tan, Athanasios V. Vasilakos</p>
             <p class="summary"><strong>What it contributes.</strong> EscherVerse exposes the gap between current VLMs and humans in physical-dynamics and intent reasoning across 11,328 real-world videos.</p>
-            <div class="paper-links"><a href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener">Paper</a></div>
+            <div class="paper-links"><a href="https://arxiv.org/abs/2601.01547" target="_blank" rel="noopener">Paper</a><a href="https://grady10086.github.io/tianjungu.github.io/escherverse/" target="_blank" rel="noopener">Project</a><a href="https://github.com/Grady10086/EscherVerse" target="_blank" rel="noopener">Code</a><a href="escherverse/assets/escherverse-video.mp4" data-video-open="escherverse-video">Video</a><a href="https://huggingface.co/datasets/Gradygu3u/EscherVerse-Data" target="_blank" rel="noopener">Data</a></div>
           </div>
         </article>
 
@@ -429,7 +430,7 @@
               <p class="organization">Tencent Youtu Lab · Shanghai, China</p>
               <ul>
                 <li>Led <em>Palimpsest</em> (arXiv:2611.40627; under review), which builds and revises an executable spatial world from video; scored <strong>67.2</strong> across <strong>380 ReVSI scenes</strong>, <strong>19.9 points</strong> above direct video QA. In a separate recovery experiment, revisions triggered by other questions improved the score by <strong>7.21 points</strong> over the world before recovery.</li>
-                <li>Led the EscherVerse study (accepted at <em>Nature Communications</em>), building the dataset from <strong>11,328 videos</strong>, with an <strong>8,000-example benchmark</strong> and a <strong>35,963-example instruction-tuning set</strong>.</li>
+                <li>Led the EscherVerse study (<em>Nature Communications</em>), building the dataset from <strong>11,328 videos</strong>, with an <strong>8,000-example benchmark</strong> and a <strong>35,963-example instruction-tuning set</strong>.</li>
                 <li>Explored autonomous research agents and automated research workflows, and supported post-training of Youtu foundation models through data construction, training-pipeline development, and evaluation.</li>
               </ul>
             </article>
@@ -480,6 +481,12 @@
     <button class="video-close" type="button" data-video-close aria-label="Close video"><i data-lucide="x" aria-hidden="true"></i></button>
     <video controls playsinline preload="none" poster="palimpsest/assets/video-poster.jpg">
       <source src="palimpsest/assets/palimpsest-video.mp4" type="video/mp4">
+    </video>
+  </dialog>
+  <dialog class="video-dialog" id="escherverse-video" aria-label="EscherVerse explainer video">
+    <button class="video-close" type="button" data-video-close aria-label="Close video"><i data-lucide="x" aria-hidden="true"></i></button>
+    <video controls playsinline preload="none" poster="escherverse/assets/video-poster.jpg">
+      <source src="escherverse/assets/escherverse-video.mp4" type="video/mp4">
     </video>
   </dialog>
 </body>
