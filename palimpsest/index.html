@@ -607,9 +607,9 @@ const cards = [...document.querySelectorAll('.card')], progLinks = [...document.
     d.style.opacity = 0; LBL.append(d); e.lab = d;
   });
   const chips = {
-    q: Object.assign(document.createElement('div'), { className: 'chip alert', textContent: '“multi-cooker” → no binding' }),
+    q: Object.assign(document.createElement('div'), { className: 'chip alert', textContent: '“multi-cooker” has no binding yet' }),
     ok: Object.assign(document.createElement('div'), { className: 'chip', textContent: 'binding added to the coffee-maker entity · ledger +1' }),
-    min: Object.assign(document.createElement('div'), { className: 'chip', textContent: 'min distance → D. multi-cooker' }),
+    min: Object.assign(document.createElement('div'), { className: 'chip', textContent: 'shortest distance: D. multi-cooker' }),
     reuse: Object.assign(document.createElement('div'), { className: 'chip', textContent: 'e.g. a later question about the multi-cooker: binding reused, no revisit' }),
     chk: Object.assign(document.createElement('div'), { className: 'chip', textContent: 'existence check: not enough support, stays a hypothesis' }),
   };
