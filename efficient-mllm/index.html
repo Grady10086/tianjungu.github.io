@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Project page for Efficient multimodal large language models: a survey (Visual Intelligence, 2025).">
+<meta name="citation_title" content="Efficient multimodal large language models: a survey">
+<meta name="citation_author" content="Jin, Yizhang">
+<meta name="citation_author" content="Li, Jian">
+<meta name="citation_author" content="Gu, Tianjun">
+<meta name="citation_author" content="Liu, Yexin">
+<meta name="citation_author" content="Zhao, Bo">
+<meta name="citation_author" content="Lai, Jinxiang">
+<meta name="citation_author" content="Gan, Zhenye">
+<meta name="citation_author" content="Wang, Yabiao">
+<meta name="citation_author" content="Wang, Chengjie">
+<meta name="citation_author" content="Tan, Xin">
+<meta name="citation_author" content="Ma, Lizhuang">
+<meta name="citation_journal_title" content="Visual Intelligence">
+<meta name="citation_volume" content="3">
+<meta name="citation_firstpage" content="27">
+<meta name="citation_publication_date" content="2025/12/09">
+<meta name="citation_doi" content="10.1007/s44267-025-00099-6">
+<meta name="citation_pdf_url" content="https://link.springer.com/content/pdf/10.1007/s44267-025-00099-6.pdf">
+<meta property="og:title" content="Efficient multimodal large language models: a survey">
+<meta property="og:description" content="Visual Intelligence 3, 27 (2025). A survey of efficient and lightweight multimodal LLMs.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/fig3.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<title>Efficient MLLMs Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+html, body { margin: 0 } img { max-width: 100% }
+
+/* Layout: a dark "token stream" hero (canvas: 576 visual tokens compressed 4:1 into a compact LLM),
+   then light reading bands. Palette: PANTONE 17-3938 Very Peri + its complementary set. */
+:root {
+  --bg: #F6F6FA;
+  --surface: #FFFFFF;
+  --ink: #17172B;
+  --ink-2: #5B5B78;
+  --rule: #E3E3EE;
+  --peri: #6667AB;
+  --peri-ink: #4C4D92;
+  --peri-soft: #E8E8F6;
+  --amber: #EA952D;
+  --amber-ink: #A6600F;
+  --moss: #437133;
+  --lilac: #B36FD0;
+  --olive: #998632;
+  --sage: #6FA35E;
+  --base: #A3A3B5;
+  --night: #121225;
+  --night-2: #1B1B36;
+  --night-ink: #EDEDF8;
+  --night-ink-2: #A7A7C9;
+  --f-display: "Sora", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F0F1E; --surface: #17172C; --ink: #ECECF7; --ink-2: #A5A5C4; --rule: #29294A;
+  --peri: #9294DC; --peri-ink: #B4B5F0; --peri-soft: #24244A; --amber: #F2A84D; --amber-ink: #F5B86A;
+  --moss: #8ABB79; --lilac: #D28AE8; --olive: #C7B25A; --sage: #8ABB79; --base: #6C6C86;
+  --night: #0A0A17; --night-2: #15152C; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F0F1E; --surface: #17172C; --ink: #ECECF7; --ink-2: #A5A5C4; --rule: #29294A;
+  --peri: #9294DC; --peri-ink: #B4B5F0; --peri-soft: #24244A; --amber: #F2A84D; --amber-ink: #F5B86A;
+  --moss: #8ABB79; --lilac: #D28AE8; --olive: #C7B25A; --sage: #8ABB79; --base: #6C6C86;
+  --night: #0A0A17; --night-2: #15152C; color-scheme: dark }
+
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-body); -webkit-font-smoothing: antialiased }
+.inner { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)) }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; line-height: 1.1 }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; letter-spacing: -0.025em }
+h3 { font-size: 1.05rem; font-weight: 600 }
+p { margin: 0 }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px }
+.eyebrow { font: 500 .74rem/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--peri-ink) }
+.lede { color: var(--ink-2); max-width: 62ch; margin-top: .9rem; font-size: 1.04rem }
+
+/* ---------------- hero ---------------- */
+.hero { background: var(--night); color: var(--night-ink); position: relative; overflow: hidden; isolation: isolate }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(60% 80% at 85% 30%, rgba(102,103,171,.35), transparent 70%), radial-gradient(40% 50% at 10% 100%, rgba(234,149,45,.12), transparent 70%) }
+.hero .inner { padding-block: 3.5rem 0 }
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font: 500 .8rem var(--f-mono); color: var(--night-ink-2) }
+.nav a { text-decoration: none; color: var(--night-ink-2); transition: color .2s }
+.nav a:hover { color: #fff }
+.nav .links-row { display: flex; gap: 1.4rem; flex-wrap: wrap }
+.journal { display: inline-flex; align-items: center; gap: .6rem; color: var(--night-ink) }
+.journal i { width: 8px; height: 8px; border-radius: 50%; background: #EA952D; box-shadow: 0 0 0 4px rgba(234,149,45,.2); animation: pulse 2.4s ease-in-out infinite }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(234,149,45,0) } }
+.hero h1 { margin-top: 3.2rem; font-size: clamp(2.5rem, 6.6vw, 5.2rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; max-width: 15ch }
+.hero h1 .grad { background: linear-gradient(90deg, #B4B5F0, #6667AB 45%, #EA952D); -webkit-background-clip: text; background-clip: text; color: transparent }
+.hero h1 span.w { display: inline-block; animation: rise .9s cubic-bezier(.2,.8,.2,1) both }
+@keyframes rise { from { transform: translateY(.35em) } }
+.authors { margin-top: 2rem; max-width: 70ch; font-size: 1.02rem; line-height: 2; color: var(--night-ink) }
+.authors a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s }
+.authors a:hover { background-size: 100% 1px }
+.authors sup { font: 500 .66rem var(--f-mono); color: #B4B5F0; margin-left: 1px }
+.affs { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; font-size: .85rem; color: var(--night-ink-2) }
+.affs sup { font-family: var(--f-mono); color: #B4B5F0; margin-right: 3px }
+.notes { margin-top: .5rem; font-size: .8rem; color: var(--night-ink-2) }
+.cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem }
+.btn { display: inline-flex; align-items: center; gap: .55rem; padding: .72rem 1.2rem; border-radius: 12px; font: 500 .92rem var(--f-body);
+  text-decoration: none; cursor: pointer; border: 1px solid rgba(237,237,248,.18); color: var(--night-ink); background: rgba(255,255,255,.04);
+  transition: transform .2s, background .2s, border-color .2s }
+.btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.09); border-color: rgba(237,237,248,.35) }
+.btn.main { background: #6667AB; border-color: #6667AB; color: #fff; box-shadow: 0 8px 30px -8px rgba(102,103,171,.8) }
+.btn.main:hover { background: #7778BD }
+.btn svg { width: 16px; height: 16px; flex: none }
+.ico { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--night-ink); text-decoration: none;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(237,237,248,.18); transition: transform .2s, background .2s, border-color .2s }
+.ico svg { width: 22px; height: 22px }
+.ico:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); border-color: rgba(237,237,248,.4) }
+.ico.main { background: #6667AB; border-color: #6667AB; color: #fff; box-shadow: 0 8px 30px -8px rgba(102,103,171,.8) }
+.ico.main:hover { background: #7778BD }
+.ico::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, -4px); white-space: nowrap;
+  font: 500 .72rem var(--f-mono); letter-spacing: .04em; padding: .25rem .5rem; border-radius: 6px; background: #EDEDF8; color: #121225; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s }
+.ico:hover::after, .ico:focus-visible::after { opacity: 1; transform: translate(-50%, 0) }
+
+.stage { position: relative; margin-top: 3rem; height: 300px }
+#flow { position: absolute; inset: 0; width: 100%; height: 100% }
+.stage-labels { position: absolute; left: 0; right: 0; bottom: 14px; display: grid; grid-template-columns: 1.35fr 1fr 1fr 1.2fr; font: 500 .7rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--night-ink-2); pointer-events: none }
+.stage-labels span { padding-left: 2px }
+.count { position: absolute; top: 10px; right: 0; font: 500 .78rem var(--f-mono); color: var(--night-ink-2); text-align: right }
+.count b { font: 700 1.6rem var(--f-display); color: #fff; letter-spacing: -.02em; display: inline-block; min-width: 2.6ch; text-align: right; font-variant-numeric: tabular-nums }
+.count b.a { color: #EA952D }
+
+/* ---------------- sections ---------------- */
+section { padding-block: 6rem 0 }
+.head { display: grid; gap: .7rem; margin-bottom: 2.4rem }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { animation: up linear both; animation-timeline: view(); animation-range: entry 0% entry 40% }
+    @keyframes up { from { transform: translateY(36px); opacity: .25 } }
+  }
+}
+
+/* abstract */
+.abs { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; align-items: start }
+.abs p.big { font-size: clamp(1.08rem, 1.6vw, 1.24rem); line-height: 1.75 }
+.facts { display: grid; gap: 0; border-top: 1px solid var(--rule) }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--rule); font-size: .92rem }
+.facts dt, .facts span:first-child { color: var(--ink-2) }
+.facts b { font-weight: 500; text-align: right }
+.kws { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.4rem }
+.kws span { font: 500 .78rem var(--f-mono); padding: .35rem .7rem; border-radius: 999px; background: var(--peri-soft); color: var(--peri-ink) }
+
+/* timeline */
+.years { display: grid; grid-template-columns: 1fr 2.2fr 1.4fr; gap: 1rem; position: relative }
+.year { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.3rem; min-width: 0 }
+.year h3 { font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em; color: var(--peri); display: flex; align-items: baseline; justify-content: space-between }
+.year h3 small { font: 500 .74rem var(--f-mono); color: var(--ink-2); letter-spacing: .06em }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem }
+.chip { display: inline-flex; flex-direction: column; padding: .45rem .7rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--rule); transition: transform .25s, border-color .25s, background .25s }
+.chip:hover { transform: translateY(-3px); border-color: var(--peri); background: var(--peri-soft) }
+.chip b { font-weight: 600; font-size: .9rem }
+.chip span { font: 400 .7rem var(--f-mono); color: var(--ink-2) }
+.year.y2025 h3 { color: var(--amber-ink) }
+.year.y2025 .chip:hover { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, var(--surface)) }
+.figlink { display: inline-flex; gap: .4rem; margin-top: 1rem; font-size: .85rem; color: var(--ink-2) }
+
+/* taxonomy explorer */
+.tax { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.25rem; align-items: start }
+.tabs { display: grid; gap: .35rem }
+.tab { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; padding: .85rem 1rem; border-radius: 12px; border: 1px solid transparent; transition: background .2s, border-color .2s }
+.tab:hover { background: var(--surface) }
+.tab .n { font: 500 .8rem var(--f-mono); color: var(--ink-2) }
+.tab .t { font: 600 1rem var(--f-display) }
+.tab .t small { display: block; font: 400 .76rem var(--f-body); color: var(--ink-2); margin-top: 2px }
+.tab[aria-selected="true"] { background: var(--surface); border-color: var(--rule); box-shadow: inset 3px 0 0 var(--c) }
+.tab[aria-selected="true"] .n { color: var(--c) }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: clamp(1.2rem, 3vw, 2rem); min-height: 420px; position: relative; overflow: hidden }
+.panel::after { content: ""; position: absolute; right: -80px; top: -80px; width: 240px; height: 240px; border-radius: 50%; background: var(--c); opacity: .1; filter: blur(10px); transition: background .4s }
+.panel h3.ttl { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em }
+.panel .desc { color: var(--ink-2); margin-top: .5rem; max-width: 60ch }
+.subs { display: grid; gap: .7rem; margin-top: 1.6rem }
+.sub { display: grid; grid-template-columns: 3.2rem minmax(0,1fr); gap: .5rem; padding-top: .8rem; border-top: 1px solid var(--rule); animation: slide .45s cubic-bezier(.2,.8,.2,1) both }
+@keyframes slide { from { transform: translateX(14px); opacity: .5 } }
+.sub .num { font: 500 .82rem var(--f-mono); color: var(--c) }
+.sub b { font-weight: 600 }
+.works { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem }
+.works span { font: 400 .76rem var(--f-mono); padding: .2rem .5rem; border-radius: 6px; background: var(--bg); border: 1px solid var(--rule); color: var(--ink-2) }
+
+/* blueprint */
+.blue { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center }
+.figure { background: #fff; border-radius: 18px; padding: clamp(12px, 2.5vw, 26px); border: 1px solid var(--rule); box-shadow: 0 30px 60px -30px rgba(23,23,43,.25) }
+.figure img { display: block; width: 100%; height: auto }
+.cap { font-size: .84rem; color: var(--ink-2); margin-top: .8rem }
+.steps { display: grid; gap: .6rem; counter-reset: s }
+.step { display: grid; grid-template-columns: 2.4rem 1fr; gap: .4rem; padding: 1rem; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface); transition: transform .25s, border-color .25s }
+.step:hover { transform: translateX(6px); border-color: var(--peri) }
+.step::before { counter-increment: s; content: counter(s); width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font: 600 .8rem var(--f-mono); background: var(--peri-soft); color: var(--peri-ink) }
+.step p { color: var(--ink-2); font-size: .9rem; margin-top: .2rem }
+
+/* benchmark */
+.bench { background: var(--surface); border: 1px solid var(--rule); border-radius: 18px; padding: clamp(1rem, 3vw, 1.8rem) }
+.bar-top { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; margin-bottom: 1.2rem }
+.pills { display: flex; flex-wrap: wrap; gap: .35rem }
+.pill { all: unset; cursor: pointer; font: 500 .8rem var(--f-mono); padding: .42rem .75rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); transition: all .2s }
+.pill:hover { color: var(--ink); border-color: var(--ink-2) }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.legend { display: flex; gap: 1rem; font-size: .82rem; color: var(--ink-2); align-items: center; flex-wrap: wrap }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px }
+.switch { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; font-size: .82rem; color: var(--ink-2) }
+.switch input { accent-color: var(--peri) }
+.rows { display: grid; gap: 5px }
+.row { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 4.5rem; gap: .8rem; align-items: center; font-size: .86rem }
+.row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.row .nm small { color: var(--ink-2); font-size: .74rem; margin-left: .35rem }
+.track, .fill { display: block }
+.track { height: 18px; border-radius: 5px; background: var(--bg); overflow: hidden }
+.fill { height: 100%; border-radius: 5px; width: 0; transition: width .8s cubic-bezier(.2,.8,.2,1) }
+.row.eff .fill { background: linear-gradient(90deg, var(--peri), color-mix(in srgb, var(--peri) 70%, var(--amber))) }
+.row.main .fill { background: var(--base) }
+.row.top .nm { font-weight: 600 }
+.row .v { font: 500 .82rem var(--f-mono); text-align: right; font-variant-numeric: tabular-nums }
+.bnote { font-size: .78rem; color: var(--ink-2); margin-top: 1rem }
+
+/* insights */
+.ins { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.4rem; transition: transform .3s, box-shadow .3s }
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -24px rgba(102,103,171,.5) }
+.card .k { font: 500 .74rem var(--f-mono); color: var(--amber-ink); letter-spacing: .1em; text-transform: uppercase }
+.card h3 { margin-top: .7rem; font-size: 1.15rem }
+.card p { margin-top: .5rem; color: var(--ink-2); font-size: .92rem }
+.future { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0; border-top: 1px solid var(--rule) }
+.fut { padding: 1.1rem 1rem 0 0; border-right: 1px solid var(--rule); margin-right: 1rem }
+.fut:last-child { border-right: 0; margin-right: 0 }
+.fut b { font: 700 1.6rem var(--f-display); color: var(--peri); letter-spacing: -.03em }
+.fut h3 { font-size: .95rem; margin-top: .4rem }
+.fut p { font-size: .84rem; color: var(--ink-2); margin-top: .35rem }
+
+/* cite */
+.cite { position: relative; background: var(--night); color: var(--night-ink); border-radius: 18px; padding: 1.6rem; overflow-x: auto }
+.cite pre { margin: 0; font: 400 .86rem/1.7 var(--f-mono); white-space: pre }
+.cite pre .k { color: #EA952D } .cite pre .f { color: #B4B5F0 }
+.cite .btn { position: absolute; top: 1rem; right: 1rem; padding: .45rem .9rem; font-size: .82rem }
+footer { margin-top: 6rem; border-top: 1px solid var(--rule) }
+footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.8rem 2.5rem; font-size: .84rem; color: var(--ink-2) }
+
+@media (max-width: 900px) {
+  .abs, .blue, .tax { grid-template-columns: 1fr }
+  .years { grid-template-columns: 1fr }
+  .ins { grid-template-columns: 1fr }
+  .future { grid-template-columns: 1fr 1fr }
+  .fut { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 1rem }
+  .tabs { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .tab { grid-template-columns: 1.8rem 1fr; padding: .7rem }
+  .tab .t small { display: none }
+  .stage { height: 230px }
+  .stage-labels { font-size: .58rem }
+  .row { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 3.6rem; gap: .5rem }
+  .row .nm small { display: none }
+  .panel { min-height: 0 }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } html { scroll-behavior: auto } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="inner">
+    <nav class="nav">
+      <span class="journal"><i></i>Visual Intelligence · Review · Open access</span>
+      <span class="links-row"><a href="#abstract">Abstract</a><a href="#timeline">Timeline</a><a href="#taxonomy">Taxonomy</a><a href="#benchmarks">Benchmarks</a><a href="#cite">Cite</a></span>
+    </nav>
+    <h1><span class="w">Efficient</span> <span class="w" style="animation-delay:.08s">multimodal</span> <span class="w grad" style="animation-delay:.16s">large language models:</span> <span class="w" style="animation-delay:.24s">a&nbsp;survey</span></h1>
+    <p class="authors">
+      <a href="https://orcid.org/0009-0008-6892-2964">Yizhang Jin</a><sup>1,2*</sup>,
+      <a href="https://orcid.org/0000-0002-0242-6481">Jian Li</a><sup>2*</sup>,
+      <a href="https://orcid.org/0009-0001-4757-2685">Tianjun Gu</a><sup>3*</sup>,
+      Yexin Liu<sup>4</sup>, Bo Zhao<sup>4</sup>, Jinxiang Lai<sup>5</sup>,
+      <a href="https://orcid.org/0000-0002-2431-1159">Zhenye Gan</a><sup>2</sup>,
+      <a href="https://orcid.org/0000-0002-6592-8411">Yabiao Wang</a><sup>2</sup>,
+      <a href="https://orcid.org/0000-0003-4216-8090">Chengjie Wang</a><sup>2</sup>,
+      <a href="https://orcid.org/0000-0001-9346-1196">Xin Tan</a><sup>3</sup>,
+      Lizhuang Ma<sup>1†</sup>
+    </p>
+    <div class="affs">
+      <span><sup>1</sup>Shanghai Jiao Tong University</span>
+      <span><sup>2</sup>Tencent</span>
+      <span><sup>3</sup>East China Normal University</span>
+      <span><sup>4</sup>Beijing Academy of Artificial Intelligence</span>
+      <span><sup>5</sup>Hong Kong University of Science and Technology</span>
+    </div>
+    <p class="notes">* Equal contribution &nbsp;·&nbsp; † Corresponding author</p>
+    <div class="cta">
+      <a class="ico main" href="https://link.springer.com/article/10.1007/s44267-025-00099-6" aria-label="Paper" data-tip="Paper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 15.5h6M9 19h3.5"/></svg></a>
+      <a class="ico" href="https://link.springer.com/content/pdf/10.1007/s44267-025-00099-6.pdf" aria-label="PDF" data-tip="PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4.5 20.5h15"/></svg></a>
+      <a class="ico" href="https://github.com/lijiannuist/Efficient-Multimodal-LLMs-Survey" aria-label="GitHub paper list" data-tip="GitHub">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
+      <a class="ico" href="https://doi.org/10.1007/s44267-025-00099-6" aria-label="DOI" data-tip="DOI">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></a>
+      <a class="ico" href="#cite" aria-label="BibTeX citation" data-tip="BibTeX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6.5 2.5 12l5 5.5M16.5 6.5l5 5.5-5 5.5M13.5 4.5l-3 15"/></svg></a>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <canvas id="flow"></canvas>
+      <div class="count">visual tokens<br><b id="cnt">576</b> → <b class="a" id="cnt2">144</b></div>
+      <div class="stage-labels"><span>Lightweight vision encoder</span><span>Token compression</span><span>V–L projector</span><span>Compact LLM</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="abstract">
+    <div class="inner abs reveal">
+      <div>
+        <span class="eyebrow">Abstract</span>
+        <p class="big" style="margin-top:1rem">In the past years, multimodal large language models (MLLMs) have demonstrated remarkable performance in tasks such as visual question answering and visual understanding and reasoning. However, the extensive model size and high training and inference costs have hindered the widespread application of MLLMs in academia and industry. Thus, studying efficient and lightweight MLLMs has enormous potential, especially in edge computing scenarios. In this survey, we provide a comprehensive and systematic review of the current state of efficient MLLMs. Specifically, this survey summarizes the timeline of representative efficient MLLMs, the current state of research in structures and strategies, and the applications. Finally, the limitations of current efficient MLLM research and promising future directions are discussed.</p>
+        <div class="kws"><span>Efficiency</span><span>Multi-modal large language model (MLLM)</span><span>Instruction tuning</span><span>Vision token compression</span></div>
+      </div>
+      <dl class="facts">
+        <div><span>Journal</span><b>Visual Intelligence</b></div>
+        <div><span>Volume · Article</span><b>3 · 27</b></div>
+        <div><span>Published</span><b>9 December 2025</b></div>
+        <div><span>Type</span><b>Review, open access</b></div>
+        <div><span>DOI</span><b><a href="https://doi.org/10.1007/s44267-025-00099-6">10.1007/s44267-025-00099-6</a></b></div>
+        <div><span>License</span><b>CC BY 4.0</b></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Fig. 1 · Timeline</span><h2>Efficient MLLMs, late 2023 to 2025</h2>
+        <p class="lede">Representative models with their primary affiliated institution, as charted in the survey.</p></div>
+      <div class="years reveal" id="years"></div>
+    </div>
+  </section>
+
+  <section id="taxonomy">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Fig. 2 · Taxonomy</span><h2>Six categories, one MLLM lifecycle</h2>
+        <p class="lede">An MLLM is a vision encoder, a language model and a projector between them. The survey follows that structure, then covers how these models are trained, evaluated and deployed.</p></div>
+      <div class="tax reveal">
+        <div class="tabs" role="tablist" id="tabs" aria-label="Survey sections"></div>
+        <div class="panel" id="panel" role="tabpanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="blueprint">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Fig. 3 · Blueprint</span><h2>Four places an efficient MLLM saves compute</h2></div>
+      <div class="blue reveal">
+        <div>
+          <div class="figure"><img src="assets/fig3.jpg" alt="Blueprint of an efficient MLLM: a high-resolution image is resized and split, passed through a lightweight vision encoder and vision token compression, mapped by an efficient vision-language projector into visual tokens, and read with textual tokens by a compact language model backbone." width="1406" height="792" loading="lazy"></div>
+          <p class="cap">Fig. 3 · A generalized architectural blueprint for building efficient MLLMs. Quantization and pruning add further gains on top of this structure.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><div><h3>Lightweight vision encoder</h3><p>A smaller vision backbone lowers the cost of feature extraction.</p></div></div>
+          <div class="step"><div><h3>Vision token compression</h3><p>Fewer visual tokens shorten the sequence the language model has to attend over.</p></div></div>
+          <div class="step"><div><h3>Efficient V–L projector</h3><p>A low-parameter projector aligns the two modalities with minimal overhead.</p></div></div>
+          <div class="step"><div><h3>Compact LLM backbone</h3><p>A 1b–3b language model does the reasoning.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Table 5 · Benchmarks</span><h2>How small models score against large ones</h2>
+        <p class="lede">Mainstream and efficient MLLMs on the survey's vision-language benchmarks. Pick a benchmark to re-rank.</p></div>
+      <div class="bench reveal">
+        <div class="bar-top">
+          <div class="pills" id="pills" role="group" aria-label="Benchmark"></div>
+          <div class="legend">
+            <span><i style="background:var(--peri)"></i>Efficient MLLM</span>
+            <span><i style="background:var(--base)"></i>Mainstream MLLM</span>
+            <label class="switch"><input type="checkbox" id="effOnly">Efficient only</label>
+          </div>
+        </div>
+        <div class="rows" id="rows"></div>
+        <p class="bnote" id="bnote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Sect. 8 · Discussion</span><h2>What the survey concludes</h2></div>
+      <div class="ins reveal">
+        <div class="card"><span class="k">Finding 1</span><h3>Architecture co-design is critical</h3><p>Encoder, projector and backbone are not independent choices. MLP projectors are cheapest; attention-based projectors such as Q-Former trade complexity for performance.</p></div>
+        <div class="card"><span class="k">Finding 2</span><h3>High resolution has a price</h3><p>Token compression makes high-resolution input affordable but costs fine-grained detail, such as small text in OCR.</p></div>
+        <div class="card"><span class="k">Finding 3</span><h3>Training strategy matters</h3><p>MoE-tuning adds capacity without matching inference cost. Unfreezing the LLM during pre-training gives better cross-modal alignment.</p></div>
+      </div>
+      <div class="future reveal">
+        <div class="fut"><b>01</b><h3>Long context</h3><p>Most efficient MLLMs accept one image; long videos and documents need more tokens.</p></div>
+        <div class="fut"><b>02</b><h3>More modalities</h3><p>Beyond image + text in and text out.</p></div>
+        <div class="fut"><b>03</b><h3>Backbones and data</h3><p>More lightweight LLMs and better instruction-tuning data.</p></div>
+        <div class="fut"><b>04</b><h3>Embodied agents</h3><p>Agents deployed on edge devices that act in the real world.</p></div>
+        <div class="fut"><b>05</b><h3>Real deployment</h3><p>Report speed and energy on actual edge hardware, not only benchmarks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cite">
+    <div class="inner">
+      <div class="head reveal"><span class="eyebrow">Citation</span><h2>Cite this survey</h2></div>
+      <div class="cite reveal">
+        <button class="btn" id="copy" type="button">Copy</button>
+<pre id="bib"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="inner">
+  <span>© The Author(s) 2025 · Published in <i>Visual Intelligence</i> under CC BY 4.0</span>
+  <span><a href="https://doi.org/10.1007/s44267-025-00099-6">doi.org/10.1007/s44267-025-00099-6</a></span>
+</div></footer>
+
+<script>
+/* ---------- BibTeX ---------- */
+const BIB = `@article{jin2025efficient,
+  title   = {Efficient multimodal large language models: a survey},
+  author  = {Jin, Yizhang and Li, Jian and Gu, Tianjun and Liu, Yexin and
+             Zhao, Bo and Lai, Jinxiang and Gan, Zhenye and Wang, Yabiao and
+             Wang, Chengjie and Tan, Xin and Ma, Lizhuang},
+  journal = {Visual Intelligence},
+  volume  = {3},
+  number  = {1},
+  pages   = {27},
+  year    = {2025},
+  doi     = {10.1007/s44267-025-00099-6}
+}`;
+const bibEl = document.getElementById('bib');
+bibEl.innerHTML = BIB.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/^(@\w+)/, '<span class="k">$1</span>').replace(/^(\s+)(\w+)(\s+=)/gm, '$1<span class="f">$2</span>$3');
+document.getElementById('copy').addEventListener('click', e => {
+  const b = e.currentTarget;
+  navigator.clipboard.writeText(BIB).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); })
+    .catch(() => { const r = document.createRange(); r.selectNodeContents(bibEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Press ⌘C'; });
+});
+
+/* ---------- Timeline (Fig. 1) ---------- */
+const TL = [
+  ['2023', 3, [['TinyGPT-V','Notre Dame'],['Gemini Nano','Google'],['MobileVLM','Meituan']]],
+  ['2024', 21, [['Vary-toy','MEGVII'],['LLaVA-Phi','Midea'],['MoE-LLaVA','PKU'],['Imp','HDU'],['ALLaVA','CUHK-SZ'],['TinyLLaVA','BUAA'],['SPHINX-Tiny','Shanghai AI Lab'],['MobileVLM V2','Meituan'],['Bunny','BAAI'],['Qwen2-VL','Alibaba'],['moondream','Moonshot'],['DeepSeek-VL','Midea'],['MiniCPM-V','Modelbest'],['VL-Mamba','Adelaide University'],['MM1','Apple'],['LLaVA-Gemma','Intel'],['Mipha','Midea'],['Cobra','Westlake University'],['Mini-Gemini','CUHK'],['Mini-InternVL 2.5','Shanghai AI Lab']]],
+  ['2025', 8, [['Qwen2.5-VL','Alibaba'],['InternVL 3','Shanghai AI Lab'],['VisualPRM','Shanghai AI Lab'],['Phi-4-Mini','Microsoft'],['Sparrow','USTC'],['Quicksviewer','THU'],['Gemini 2.5','Google'],['BLIP3-o','Salesforce']]],
+];
+document.getElementById('years').innerHTML = TL.map(([y,,ms]) =>
+  `<div class="year y${y}"><h3>${y}<small>${ms.length} models</small></h3><div class="chips">${ms.map(([m,o]) => `<span class="chip"><b>${m}</b><span>${o}</span></span>`).join('')}</div></div>`).join('');
+
+/* ---------- Taxonomy explorer ---------- */
+const CAT = [
+  { n:'§2', name:'Architecture', c:'var(--peri)', small:'Encoder, projector, backbone',
+    d:'The MLLM framework itself: which vision encoder, projector and language model to use, and how to cut the tokens that flow between them.',
+    subs:[['2.1','Vision encoder',['ViTamin','BRAVE','SPHINX-X']],
+          ['2.2','Vision-language projector',['Perceiver Resampler','LDPv2','VSS','C/D-Abstractor','MEQ-Former']],
+          ['2.3','Compact language model backbones',['MobileVLM','LLaVA-Phi','Imp','TinyLLaVA','Bunny','Gemini Nano-2','MobileVLM V2','MoE-LLaVA','Mini-Gemini','Vary-toy','TinyGPT-V','SPHINX-Tiny','ALLaVA','MM1','LLaVA-Gemma','Mipha','VL-Mamba','MiniCPM-V 2.0','DeepSeek-VL']],
+          ['2.4','Vision token compression',['Mini-Gemini','LLaVA-UHD','TextHawk','TinyChart','P2G','IXC2-4KHD','SPHINX-X','S²','LLaVA-PruMerge','MADTP','MoVA','Video-LLaVA']],
+          ['2.5','Efficient structures',['SPD','MoE-LLaVA','MM1','Cobra','VL-Mamba','FastV','VTW']]] },
+  { n:'§3', name:'Efficient vision', c:'var(--amber)', small:'Cheaper visual features',
+    d:'Techniques that make the vision model itself cheaper while keeping accuracy.',
+    subs:[['3.1','Compact architecture',['Architecture design','Architecture search','Attention optimization']],
+          ['3.2','Pruning',['Unstructured','Structured','Hybrid']],
+          ['3.3','Knowledge distillation',['Homomorphic KD','Heteromorphic KD']],
+          ['3.4','Quantization',['Post-training (PTQ)','Quantization-aware training (QAT)','Hardware-aware']]] },
+  { n:'§4', name:'Efficient LLMs', c:'var(--moss)', small:'Faster language backbones',
+    d:'Ways to make the language model cheaper to run and tune, weighed against model capacity.',
+    subs:[['4.1','Attention',['Sharing-based attention','Feature information reduction','Approximate attention']],
+          ['4.2','Framework',['Mixture of experts','Transformer-alternative structures']],
+          ['4.3','Fine-tuning',['Parameter-efficient fine-tuning','Full-parameter fine-tuning']],
+          ['4.4','Quantization',['Post-training (PTQ)','Quantization-aware training (QAT)']]] },
+  { n:'§5', name:'Training', c:'var(--lilac)', small:'Lower training cost',
+    d:'Pre-training, instruction tuning and the overall training recipe, each chosen to reduce compute.',
+    subs:[['5.1','Pre-training for efficiency',['Idefics2','TinyLLaVA','VILA']],
+          ['5.2','Instruction-tuning',['LaVIN','HyperLLaVA']],
+          ['5.3','Rethinking training stages for efficiency',['SPHINX-X','Cobra','TinyGPT-V']],
+          ['5.4','Parameter-efficient transfer learning',['EAS','MemVP']]] },
+  { n:'§6', name:'Data & benchmarks', c:'var(--olive)', small:'Efficiency-aware evaluation',
+    d:'Datasets built for efficient training, and benchmarks used to evaluate efficient models.',
+    subs:[['6.1','Pre-training data',['CC595k','LLaVA-1.5-PT','ShareGPT4V-PT','Bunny-pretrain-LAION-2M','ALLaVA-Caption-4V']],
+          ['6.2','Instruction-tuning data',["LLaVA's IT","LLaVA-1.5's IT","ShareGPT4V's IT",'Bunny-695K','LVIS-INSTRUCT-4V']],
+          ['6.3','Benchmarks',['VQAv2','TextVQA','GQA','MME','MMBench','POPE']]] },
+  { n:'§7', name:'Applications', c:'var(--sage)', small:'Where efficiency matters',
+    d:'Domains where computational cost decides whether a model can be used at all.',
+    subs:[['7.1','Biomedical analysis',['LLaVA-Rad','MoE-TinyMed']],
+          ['7.2','Document understanding',['TextHawk','TinyChart','Monkey','HRVDA']],
+          ['7.3','Video comprehension',['mPLUG-video','Video-LLaVA','MA-LMM','LLaMA-VID']],
+          ['7.4','Autonomous driving',['DriveGPT4','Dolphins']],
+          ['7.5','Remote sensing',['GeoLLaVA','GeoLLaVA-8K','TinyRS-R1']]] },
+];
+const tabs = document.getElementById('tabs'), panel = document.getElementById('panel');
+function showCat(i, focus) {
+  const k = CAT[i];
+  [...tabs.children].forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+  panel.style.setProperty('--c', k.c);
+  panel.innerHTML = `<span class="eyebrow" style="color:${k.c}">Section ${k.n.slice(1)}</span><h3 class="ttl" style="margin-top:.4rem">${k.name}</h3><p class="desc">${k.d}</p>
+    <div class="subs">${k.subs.map(([n,t,w],j) => `<div class="sub" style="animation-delay:${j*60}ms"><span class="num">${n}</span><div><b>${t}</b><div class="works">${w.map(x=>`<span>${x}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+  if (focus) tabs.children[i].focus();
+}
+CAT.forEach((k, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab'); b.style.setProperty('--c', k.c);
+  b.innerHTML = `<span class="n">${k.n}</span><span class="t">${k.name}<small>${k.small}</small></span>`;
+  b.addEventListener('click', () => showCat(i));
+  b.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); showCat((i+1)%CAT.length, true); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); showCat((i+CAT.length-1)%CAT.length, true); } });
+  tabs.append(b);
+});
+showCat(0);
+
+/* ---------- Benchmarks (Table 5) ---------- */
+// columns: VQAv2 GQA SQAI VQAT VizWiz MMMU MathV MMEP MMEC MMB SEED POPE LLaVAW MM-Vet ; ∗ = training images observed
+const T5 = `Flamingo|Chinchilla-7b|-|-|-|-|28.8|-|-|-|-|-|-|-|-|-
+BLIP-2|Flan-T5XXL (13b)|65.0|44.7|61.0|42.5|19.6|-|-|1293.8|290.0|-|-/46.4|85.3|38.1|22.4
+LLaVA|Vicuna-13b|-|41.3|-|38.9|-|-|-|-|-|-|-|-|-|-
+MiniGPT-4|Vicuna-13b|-|30.8|-|19.4|-|-|-|-|-|-|-|-|-|-
+InstructBLIP|Vicuna-13b|-|49.5|63.1|50.7|33.4|-|-|1212.8|291.8|-|-|78.9|58.2|25.6
+Qwen-VL-Chat|Qwen-7b|78.2∗|57.5∗|68.2|61.5|38.9|35.9/32.9|-|1487.5|360.7|60.6|-/58.2|-|-|-
+LLaVA-1.5|Vicuna-1.5-13b|80.0∗|63.3∗|71.6|61.3|53.6|-|-|1531.3|295.4|67.7|-/68.2|85.9|70.7|35.4
+MiniGPT-v2-Chat|LLaMA-2-Chat-7b|-|58.8|-|52.3|42.4|-|-|-|-|-|-|-|-|-
+InternVL-Chat|Vicuna-13b|81.2∗|66.6∗|-|61.5|58.5|-|-|1586.4|-|-|-|87.6|-|-
+Emu2-Chat|LLaMA-33b|84.9∗|65.1∗|-|66.6∗|54.9|-/34.1|-|-|-|-|62.8|-|-|48.5
+Gemini Pro|-|71.2|-|-|74.6|-|47.9/–|45.2|-|436.79|73.6|–/70.7|-|-|64.3
+Gemini Ultra|-|77.8|-|-|82.3|-|59.4/–|53.0|-|-|-|-|-|-|-
+GPT-4V|-|77.2|-|-|78.0|-|56.8/55.7|49.9|-|517.14|75.8|67.3/69.1|-|-|67.6
+MobileVLM|MobileLLaMA (2.7b)|-|59.0∗|61.0|47.5|-|-|-|1288.9|-|59.6|-|84.9|-|-
+LLaVA-Phi|Phi-2 (2.7b)|71.4∗|-|68.4|48.6|35.9|-|-|1335.1|-|59.8|-|85.0|-|28.9
+Imp-v1|Phi-2 (2.7b)|79.5|-|70.0|59.4|-|-|-|1434.0|-|66.5|-|88.0|-|33.1
+TinyLLaVA|Phi-2 (2.7b)|79.9∗|62.0∗|69.1|59.1|-|-|-|1464.9|-|66.9|-|86.4|75.8|32.0
+Bunny|Phi-2 (2.7b)|79.8|62.5|70.9|-|-|38.2/33.0|-|1488.8|289.3|68.6|62.5/-|86.8|-|-
+Gemini Nano-2|-|67.5|-|-|65.9|-|32.6/-|30.6|-|-|-|-|-|-|-
+MobileVLM V2|MobileLLaMA (2.7b)|-|61.1|70.0|57.5|-|-|-|1440.5|-|-|-|84.7|-|-
+MoE-LLaVA|Phi-2 (2.7b)|79.9∗|62.6∗|70.3|57.0|43.7|-|-|1431.3|-|68.0|-|85.7|-|35.9
+Cobra|Mamba-2.8b|75.9|58.5|-|46.0|52.0|-|-|-|-|-|-|88.0|-|-
+Mini-Gemini|Gemma-2b|-|-|-|56.2|-|31.7/29.1|29.4|1341.0|312.0|59.8|-|-|-|31.1
+Vary-toy|Qwen-1.8b|-|-|-|-|-|-|-|-|-|-|-|-|-|29.0
+TinyGPT-V|Phi-2 (2.7b)|-|33.6|-|-|24.8|-|-|-|-|-|-|-|-|-
+SPHINX-Tiny|TinyLlama-1.1b|-|-|-|57.8|-|-|26.4|1261.2|242.1|56.6|17.1/-|82.2|52.3|23.8
+MM1-3B|MM1-3b|82.5|-|76.1|72.9|-|38.6/35.7|32.6|1469.4|303.1|70.8|63.9/69.4|87.6|76.8|42.2
+LLaVA-Gemma|Gemma-2b-it|71.4|58.7|-|-|-|-|-|1133.0|307.0|-|-|85.3|-|19.1
+Mipha-3B|Phi-2 (2.7b)|81.3∗|63.9∗|70.9|56.6|47.5|-|-|1488.9|295.0|69.7|-|86.7|-|32.1
+VL-Mamba|Mamba-2.8b|76.6|56.2|65.4|48.9|-|-|-|1369.6|-|57.0|-|84.4|-|32.6
+DeepSeek-VL|DeepSeek-LLM-1b|-|-|-|-|-|32.2/-|31.1|-|-|64.6|-/66.7|87.6|-|36.8
+Bunny-v1.1-4B|Phi-3-Mini-4k|82.1|63.2|78.3|-|-|41.2/38.3|-|1581.5|361.1|74.2|64.9/72.5|87.2|-|-
+Phi-3-vision|Phi-3-mini (3.8b)|-|-|90.8|70.9|-|40.4/-|-|-|-|-|-|85.8|-|-`;
+const COLS = ['VQAv2','GQA','SQA-I','TextVQA','VizWiz','MMMU','MathVista','MME-P','MME-C','MMBench','SEED','POPE','LLaVA-W','MM-Vet'];
+const SHOW = ['VQAv2','GQA','SQA-I','TextVQA','MMMU','MathVista','MME-P','MMBench','POPE','MM-Vet'];
+const MAIN_N = 13;
+const DATA = T5.split('\n').map((line, i) => {
+  const f = line.split('|');
+  const vals = {};
+  COLS.forEach((c, j) => { let s = f[j+2]; const star = s.includes('∗'); s = s.replace('∗','').split('/')[0];
+    const v = parseFloat(s); if (!isNaN(v)) vals[c] = { v, star }; });
+  return { name: f[0], llm: f[1], eff: i >= MAIN_N, vals };
+});
+const pills = document.getElementById('pills'), rowsEl = document.getElementById('rows'), effOnly = document.getElementById('effOnly'), bnote = document.getElementById('bnote');
+let bench = 'MMBench';
+function draw() {
+  const list = DATA.filter(d => d.vals[bench] && (!effOnly.checked || d.eff)).sort((a, b) => b.vals[bench].v - a.vals[bench].v);
+  const max = Math.max(...list.map(d => d.vals[bench].v)) * 1.04;
+  const topEff = list.find(d => d.eff);
+  rowsEl.innerHTML = list.map(d => `<div class="row ${d.eff ? 'eff' : 'main'}${d === topEff ? ' top' : ''}">
+      <span class="nm" title="${d.name} · ${d.llm}">${d.name}<small>${d.llm === '-' ? '' : d.llm}</small></span>
+      <span class="track"><span class="fill" data-w="${(d.vals[bench].v / max * 100).toFixed(2)}"></span></span>
+      <span class="v">${d.vals[bench].v.toFixed(1)}${d.vals[bench].star ? '∗' : ''}</span></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => rowsEl.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')));
+  const best = list[0];
+  bnote.textContent = `${list.length} models report ${bench}. ` + (topEff ? `Best efficient model: ${topEff.name} (${topEff.vals[bench].v}). ` : '') +
+    (bench === 'MMMU' ? 'MMMU shows the val split. ' : '') + '∗ Training images of the dataset were observed during training. Rows whose columns are misaligned in the published table (ALLaVA-Longer, MiniCPM-V 2.0) are left out.';
+}
+SHOW.forEach(b => { const p = document.createElement('button'); p.className = 'pill'; p.type = 'button'; p.textContent = b;
+  p.setAttribute('aria-pressed', b === bench);
+  p.addEventListener('click', () => { bench = b; [...pills.children].forEach(x => x.setAttribute('aria-pressed', x === p)); draw(); });
+  pills.append(p); });
+effOnly.addEventListener('change', draw);
+draw();
+
+/* ---------- Hero canvas: 576 → 144 token stream ---------- */
+(() => {
+  const cv = document.getElementById('flow'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, dpr, waves = [], t0 = performance.now(), last = 0;
+  const cntA = document.getElementById('cnt'), cntB = document.getElementById('cnt2');
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); addEventListener('resize', size);
+  const PERI = [102,103,171], LAV = [180,181,240], AMB = [234,149,45];
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  // stages as fractions of width
+  const S = { enc: .30, cmp: .50, proj: .68, llm: .80 };
+  function spawn(now) { // one 6x6 patch block -> 3x3 after 2x2 merge
+    const g = 6, cell = Math.max(7, Math.min(11, H / 26)), gap = cell * .45;
+    const top = H * .5 - (g * (cell + gap)) / 2 - 10;
+    const toks = [];
+    for (let r = 0; r < g; r++) for (let c = 0; c < g; c++)
+      toks.push({ r, c, y: top + r * (cell + gap) + (Math.random() - .5) * 4, ox: c * (cell + gap) });
+    waves.push({ born: now, toks, cell, gap, top });
+  }
+  function frame(now) {
+    const dt = now - last; last = now;
+    ctx.clearRect(0, 0, W, H);
+    // stage guides
+    [S.enc, S.cmp, S.proj].forEach(f => { ctx.strokeStyle = 'rgba(167,167,201,.14)'; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(W * f, 30); ctx.lineTo(W * f, H - 40); ctx.stroke(); });
+    ctx.setLineDash([]);
+    // LLM slab
+    const lx = W * S.llm, lw = W - lx - 4;
+    const grd = ctx.createLinearGradient(lx, 0, lx + lw, 0); grd.addColorStop(0, rgba(PERI, .55)); grd.addColorStop(1, rgba(AMB, .35));
+    ctx.fillStyle = grd; roundRect(lx, H * .5 - 70, lw, 120, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(237,237,248,.85)'; ctx.font = '600 13px Sora, sans-serif'; ctx.fillText('1b–3b', lx + 14, H * .5 - 44);
+    ctx.fillStyle = 'rgba(237,237,248,.55)'; ctx.font = '500 11px "Geist Mono", monospace'; ctx.fillText('compact backbone', lx + 14, H * .5 - 26);
+    // image frame at left
+    ctx.strokeStyle = rgba(LAV, .35); ctx.lineWidth = 1; roundRect(6, H * .5 - 74, Math.min(110, W * .14), 116, 10); ctx.stroke();
+    const dur = 5200, speed = (W * (S.llm + .06)) / dur;
+    if (!waves.length || now - waves[waves.length - 1].born > 1500) spawn(now);
+    waves = waves.filter(w => now - w.born < dur + 400);
+    let shownA = 0, shownB = 0;
+    for (const w of waves) {
+      const age = now - w.born, headX = 10 + age * speed;
+      const blockW = 6 * (w.cell + w.gap);
+      for (const k of w.toks) {
+        let x = headX + k.ox - blockW, y = k.y, s = w.cell, col = LAV, a = .9;
+        if (x < W * S.enc) { a = Math.max(0, Math.min(1, (x - 4) / 40)) * .9; col = LAV; }
+        const cx = W * S.cmp;
+        if (x > cx - 30) { // merge 2x2 -> 1
+          const p = Math.min(1, (x - (cx - 30)) / 60), e = p * p * (3 - 2 * p);
+          const gr = Math.floor(k.r / 2), gc = Math.floor(k.c / 2);
+          const tx = headX + gc * 2 * (w.cell + w.gap) + (w.cell + w.gap) / 2 - blockW;
+          const ty = w.top + gr * 2 * (w.cell + w.gap) + (w.cell + w.gap) / 2;
+          x = x + (tx - x) * e; y = y + (ty - y) * e; s = w.cell + (w.cell * .7) * e;
+          col = mix(LAV, AMB, e);
+          if (p >= 1 && (k.r % 2 || k.c % 2)) continue; // merged away
+          shownB++;
+        } else shownA++;
+        if (x > W * S.llm - s) { a *= Math.max(0, 1 - (x - (W * S.llm - s)) / 40); }
+        if (a <= 0) continue;
+        ctx.fillStyle = rgba(col, a); roundRect(x, y, s, s, 2.5); ctx.fill();
+      }
+    }
+    // text tokens joining the LLM from below
+    for (let i = 0; i < 3; i++) {
+      const ph = ((now - t0) / 2200 + i / 3) % 1;
+      const x = W * S.proj + 30 + i * 18, y = H - 60 - ph * 50;
+      ctx.fillStyle = `rgba(237,237,248,${.5 * (1 - ph)})`; roundRect(x, y, 9, 9, 2); ctx.fill();
+    }
+    const pulse = (Math.sin((now - t0) / 900) + 1) / 2;
+    cntA.textContent = 576; cntB.textContent = 144;
+    cntB.style.opacity = .7 + .3 * pulse;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  function mix(a, b, t) { return [0,1,2].map(i => Math.round(a[i] + (b[i] - a[i]) * t)); }
+  function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  if (reduce) { // static frame mid-flow
+    const now = performance.now(); for (let i = 0; i < 4; i++) waves.push(null); waves = [];
+    spawn(now - 2600); spawn(now - 1100); frame(now);
+  } else requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
