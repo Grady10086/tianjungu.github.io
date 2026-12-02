@@ -3538,3 +3538,92 @@ body.companion-active .wordmark-mark img {
     column-gap: 18px;
   }
 }
+
+/* ---------- Editorial polish (2026-12) ----------
+   Publications read as a quiet list with hairlines instead of stacked cards;
+   the background network recedes; titles move to the serif face. */
+.ambient-field {
+  opacity: 0.3;
+}
+
+:root[data-theme="dark"] .ambient-field {
+  opacity: 0.42;
+}
+
+.featured-publications {
+  gap: 0;
+}
+
+.publication,
+.publication:hover,
+.publication:target,
+.featured-publications.has-scroll-focus .publication,
+.featured-publications.has-scroll-focus .publication.is-scroll-active {
+  padding: 34px 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--soft-line);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.featured-publications .publication:last-child {
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.publication::before {
+  top: 34px;
+  bottom: 34px;
+  left: -18px;
+}
+
+.publication-thumb {
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--soft-line), 0 10px 28px -18px var(--shadow);
+  transition: box-shadow 320ms ease;
+}
+
+.publication:hover .publication-thumb,
+.featured-publications.has-scroll-focus .publication.is-scroll-active .publication-thumb {
+  box-shadow: 0 0 0 1px rgba(82, 162, 180, 0.4), 0 18px 36px -20px var(--shadow);
+}
+
+.publication-body h3 {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.publication-body .summary strong {
+  color: var(--ink);
+}
+
+.paper-links a {
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  .publication,
+  .publication:hover,
+  .publication:target,
+  .featured-publications.has-scroll-focus .publication,
+  .featured-publications.has-scroll-focus .publication.is-scroll-active {
+    padding: 24px 0;
+  }
+
+  .publication::before {
+    left: -10px;
+    top: 24px;
+    bottom: 24px;
+  }
+
+  .publication-body h3 {
+    font-size: 20px;
+  }
+}
