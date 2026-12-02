@@ -6,7 +6,7 @@
   --sky: #86B4CE;
   --line: #BDCBD8;
   --maui: #2F778A;
-  --muted: #5E6F82;
+  --muted: #45566A;
   --soft-line: rgba(161, 179, 196, 0.45);
   --canvas: #F3F7FB;
   --surface: #FBFDFF;
@@ -29,7 +29,7 @@
   --sky: #5085C3;
   --line: #454B55;
   --maui: #68B1C2;
-  --muted: #ADB5C2;
+  --muted: #C2CAD5;
   --soft-line: rgba(197, 198, 199, 0.22);
   --canvas: #0E1015;
   --surface: #14171E;
@@ -60,6 +60,7 @@ body {
   background: var(--canvas);
   font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
+  font-weight: 500;
   line-height: 1.66;
   -webkit-font-smoothing: antialiased;
   transition: color 180ms ease, background-color 180ms ease;
@@ -213,7 +214,7 @@ body.companion-active .wordmark-mark img {
 }
 
 .wordmark-name {
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .nav-links {
@@ -228,7 +229,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   min-height: 44px;
@@ -401,7 +402,7 @@ body.companion-active .wordmark-mark img {
 .venue {
   margin: 0;
   color: var(--maui);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
   text-transform: uppercase;
@@ -471,21 +472,21 @@ body.companion-active .wordmark-mark img {
 .hero-cycle a span {
   grid-row: 1 / span 2;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   transition: color 180ms ease;
 }
 
 .hero-cycle a strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
   transition: color 180ms ease, transform 220ms ease;
 }
 
 .hero-cycle a small {
   margin-top: 2px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -508,7 +509,7 @@ body.companion-active .wordmark-mark img {
   max-width: 780px;
   margin-top: 30px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.75;
 }
 
@@ -548,7 +549,7 @@ body.companion-active .wordmark-mark img {
   min-height: 38px;
   gap: 7px;
   color: var(--marina);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -575,7 +576,7 @@ body.companion-active .wordmark-mark img {
 .profile-affiliations strong {
   display: block;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -584,7 +585,7 @@ body.companion-active .wordmark-mark img {
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -596,7 +597,7 @@ body.companion-active .wordmark-mark img {
   gap: 9px;
   color: var(--muted);
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -640,7 +641,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 10px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -668,7 +669,7 @@ body.companion-active .wordmark-mark img {
   max-width: 350px;
   margin: 18px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -722,7 +723,7 @@ body.companion-active .wordmark-mark img {
 .focus-grid span {
   grid-row: 1 / span 2;
   color: var(--maui);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -737,7 +738,7 @@ body.companion-active .wordmark-mark img {
 .focus-grid h3 small {
   color: var(--maui);
   font-family: "Manrope", system-ui, sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -746,7 +747,7 @@ body.companion-active .wordmark-mark img {
   margin: 0 7px;
   color: var(--sky);
   font-family: "Manrope", system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 16.5px;
   font-style: normal;
   font-weight: 500;
 }
@@ -755,7 +756,7 @@ body.companion-active .wordmark-mark img {
   max-width: 610px;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.65;
 }
 
@@ -769,14 +770,14 @@ body.companion-active .wordmark-mark img {
 
 .focus-evidence span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .focus-evidence a {
   color: var(--marina);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -858,7 +859,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 7px;
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -883,7 +884,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 18px;
   color: var(--maui);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -919,7 +920,7 @@ body.companion-active .wordmark-mark img {
 .tool-body > p:not(.tool-meta):not(.tool-tagline) {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -937,7 +938,7 @@ body.companion-active .wordmark-mark img {
   padding: 0 13px;
   color: var(--muted);
   border-left: 1px solid var(--soft-line);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
   text-transform: uppercase;
@@ -964,7 +965,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 6px;
   color: var(--marina);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1017,14 +1018,14 @@ body.companion-active .wordmark-mark img {
 
 .news-list time {
   color: var(--maui);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .news-list p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .news-list li.news-featured p {
@@ -1034,7 +1035,7 @@ body.companion-active .wordmark-mark img {
 
 .news-category {
   align-self: start;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.55;
   text-transform: uppercase;
@@ -1078,7 +1079,7 @@ body.companion-active .wordmark-mark img {
   border: 0;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1107,7 +1108,7 @@ body.companion-active .wordmark-mark img {
 .section-heading > p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .publication-progress {
@@ -1117,7 +1118,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1176,7 +1177,7 @@ body.companion-active .wordmark-mark img {
   min-height: 26px;
   align-items: start;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1202,13 +1203,13 @@ body.companion-active .wordmark-mark img {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
 .atlas-name small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   opacity: 0.72;
 }
@@ -1307,7 +1308,7 @@ body.companion-active .wordmark-mark img {
   top: 18px;
   right: 20px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
@@ -1426,7 +1427,7 @@ body.companion-active .wordmark-mark img {
   box-shadow: 0 5px 16px rgba(20, 28, 43, 0.16);
   backdrop-filter: blur(8px);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   transition: background-color 180ms ease, transform 180ms ease;
@@ -1501,7 +1502,7 @@ body.companion-active .wordmark-mark img {
 
 .manuscript-thumb small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   text-transform: uppercase;
 }
 
@@ -1536,7 +1537,7 @@ body.companion-active .wordmark-mark img {
 .summary {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -1553,7 +1554,7 @@ body.companion-active .wordmark-mark img {
 
 .summary {
   margin-top: 7px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .paper-links {
@@ -1565,7 +1566,7 @@ body.companion-active .wordmark-mark img {
 .paper-links a,
 .contact > a {
   color: var(--marina);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1586,7 +1587,7 @@ body.companion-active .wordmark-mark img {
   padding-bottom: 14px;
   color: var(--marina);
   border-bottom: 2px solid var(--marina);
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .experience-column article {
@@ -1596,7 +1597,7 @@ body.companion-active .wordmark-mark img {
 
 .experience-column time {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1609,14 +1610,14 @@ body.companion-active .wordmark-mark img {
 .experience-column .organization {
   margin: 0;
   color: var(--maui);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .experience-column .advisor {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-style: italic;
 }
 
@@ -1624,7 +1625,7 @@ body.companion-active .wordmark-mark img {
   margin: 10px 0 0;
   padding-left: 1.2em;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.62;
 }
 
@@ -1674,13 +1675,13 @@ body.companion-active .wordmark-mark img {
 
 .detail-group h3 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 
 .detail-group p {
   margin: 1px 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .detail-group article > div + div {
@@ -1688,14 +1689,14 @@ body.companion-active .wordmark-mark img {
   align-content: start;
   justify-items: end;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   text-align: right;
 }
 
 .detail-group article strong {
   margin-top: 4px;
   color: var(--maui);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .contact {
@@ -1713,7 +1714,7 @@ body.companion-active .wordmark-mark img {
   max-width: 620px;
   margin: 14px 0 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .contact > a {
@@ -1739,7 +1740,7 @@ body.companion-active .wordmark-mark img {
 .essay-kicker {
   margin: 0;
   color: var(--maui);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1769,7 +1770,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 22px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .essay-byline span {
@@ -1809,7 +1810,7 @@ body.companion-active .wordmark-mark img {
 .essay-evidence figcaption {
   margin-top: 11px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 
@@ -1839,7 +1840,7 @@ body.companion-active .wordmark-mark img {
 .essay-section p {
   margin: 0 0 22px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.9;
 }
 
@@ -1938,7 +1939,7 @@ body.companion-active .wordmark-mark img {
 
 .experiment-preview-index {
   color: var(--maui);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1959,7 +1960,7 @@ body.companion-active .wordmark-mark img {
 .experiment-preview-row > span:nth-child(2) small {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
@@ -1976,7 +1977,7 @@ body.companion-active .wordmark-mark img {
 
 .experiment-preview-result small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   text-transform: uppercase;
 }
 
@@ -2026,7 +2027,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 5px;
   color: var(--marina);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -2071,7 +2072,7 @@ body.companion-active .wordmark-mark img {
 .result-strip span {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2104,7 +2105,7 @@ body.companion-active .wordmark-mark img {
 .experiment-copy > p:not(.section-index) {
   margin: 0 0 14px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.75;
 }
 
@@ -2132,7 +2133,7 @@ body.companion-active .wordmark-mark img {
 .experiment-figure figcaption {
   margin-top: 11px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
@@ -2149,7 +2150,7 @@ body.companion-active .wordmark-mark img {
   margin: 0 72px 8px 178px;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
 }
 
 .gap-row {
@@ -2167,13 +2168,13 @@ body.companion-active .wordmark-mark img {
 }
 
 .gap-row > div:first-child strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .gap-row > div:first-child span {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
 }
 
 .gap-track {
@@ -2221,7 +2222,7 @@ body.companion-active .wordmark-mark img {
 
 .gap-callout span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2229,7 +2230,7 @@ body.companion-active .wordmark-mark img {
 .gap-chart figcaption {
   margin-top: 14px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   text-align: right;
 }
 
@@ -2271,7 +2272,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -2303,7 +2304,7 @@ body.companion-active .wordmark-mark img {
 .explorer-heading > p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -2332,7 +2333,7 @@ body.companion-active .wordmark-mark img {
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -2348,7 +2349,7 @@ body.companion-active .wordmark-mark img {
   align-items: center;
   gap: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2384,7 +2385,7 @@ body.companion-active .wordmark-mark img {
 
 .model-meta strong {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2393,7 +2394,7 @@ body.companion-active .wordmark-mark img {
 .model-meta span {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   text-transform: uppercase;
 }
 
@@ -2435,7 +2436,7 @@ body.companion-active .wordmark-mark img {
 .explorer-summary {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .experiment-notes {
@@ -2468,7 +2469,7 @@ body.companion-active .wordmark-mark img {
   max-width: 380px;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.75;
 }
 
@@ -2506,7 +2507,7 @@ body.companion-active .wordmark-mark img {
 .insight-metric span {
   margin-top: 7px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -2518,20 +2519,20 @@ body.companion-active .wordmark-mark img {
 
 .insight-list h3 {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .insight-list p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .insight-boundary {
   margin: 18px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.65;
   grid-column: 2;
 }
@@ -2551,7 +2552,7 @@ body.companion-active .wordmark-mark img {
 .discussion-body p {
   margin: 0 0 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.8;
 }
 
@@ -2569,7 +2570,7 @@ body.companion-active .wordmark-mark img {
 .experiment-provenance {
   margin: 22px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .experiment-provenance a {
@@ -2603,7 +2604,7 @@ body.companion-active .wordmark-mark img {
 .site-footer a {
   margin: 0;
   color: inherit;
-  font-size: 9px;
+  font-size: 12px;
   text-decoration: none;
 }
 
@@ -2863,7 +2864,7 @@ body.companion-active .wordmark-mark img {
   }
 
   .focus-grid.has-scroll-focus article {
-    opacity: 0.74;
+    opacity: 0.9;
     transform: translateX(-4px);
   }
 
@@ -2916,7 +2917,7 @@ body.companion-active .wordmark-mark img {
   }
 
   .atlas-axis {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .atlas-axis,
@@ -3008,16 +3009,16 @@ body.companion-active .wordmark-mark img {
   }
 
   .manuscript-thumb small {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .publication-body h3 {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .authors,
   .summary {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .experience-columns,
@@ -3081,13 +3082,13 @@ body.companion-active .wordmark-mark img {
   }
 
   .atlas-axis span:first-child::after {
-    font-size: 8px;
+    font-size: 11.5px;
     content: "Work";
   }
 
   .atlas-name {
     gap: 6px;
-    font-size: 10px;
+    font-size: 12.5px;
   }
 
   .publication-thumb {
@@ -3173,7 +3174,7 @@ body.companion-active .wordmark-mark img {
   }
 
   .essay-section p {
-    font-size: 14px;
+    font-size: 15.5px;
     line-height: 1.82;
   }
 
@@ -3230,7 +3231,7 @@ body.companion-active .wordmark-mark img {
   }
 
   .experiment-deck {
-    font-size: 15px;
+    font-size: 16.5px;
   }
 
   .result-strip {
@@ -3455,7 +3456,7 @@ body.companion-active .wordmark-mark img {
 .privacy-back {
   display: inline-flex;
   margin-bottom: 52px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -3477,7 +3478,7 @@ body.companion-active .wordmark-mark img {
   box-shadow: 0 5px 16px rgba(20, 28, 43, 0.18);
   backdrop-filter: blur(8px);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
   z-index: 4;
@@ -3521,4 +3522,19 @@ body.companion-active .wordmark-mark img {
 
 @media (max-width: 640px) {
   .video-close { top: -42px; right: 0; }
+}
+
+/* Honors and service share the right column beside education. */
+.detail-stack {
+  display: grid;
+  gap: 48px;
+  align-content: start;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .focus-evidence {
+    row-gap: 0;
+    column-gap: 18px;
+  }
 }
