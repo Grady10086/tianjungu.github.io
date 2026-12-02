@@ -966,6 +966,13 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
   const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; };
   addEventListener('scroll', upd, { passive: true }); upd();
   if (reduce || !matchMedia('(hover: hover)').matches) return;
+  const fig = $('.teaser'), tw = $('#tw');
+  fig.addEventListener('pointermove', e => { const r = tw.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    tw.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 6}deg) translateZ(0)`; });
+  fig.addEventListener('pointerleave', () => tw.style.transform = '');
+  document.querySelectorAll('.ico').forEach(a => {
+    a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); a.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px, ${(e.clientY - r.top - r.height / 2) * .3 - 3}px)`; });
+    a.addEventListener('pointerleave', () => a.style.transform = ''); });
 })();
 (() => { // video: big play button hands off to native controls
   const v = $('#pv'), b = $('#vplay'), box = $('#vid');

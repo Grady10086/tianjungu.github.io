@@ -256,6 +256,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .g-open .fl{background:var(--slate);opacity:.75}
 .g-sim .fl{background:var(--teal)}
 .g-escher .fl{background:var(--rose-ink)}
+.row:hover{background:var(--sunk);border-radius:6px}
 .humanband{position:absolute;top:-6px;bottom:-6px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--teal) 30%,transparent) 0 6px,color-mix(in srgb,var(--teal) 14%,transparent) 6px 12px);border-left:3px solid var(--teal-ink);border-right:3px solid var(--teal-ink);border-radius:4px;pointer-events:none;transition:opacity .4s}
 .humanband span{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--teal-ink);color:#fff;font:700 12px/1 var(--f-body);padding:6px 9px;border-radius:7px}
 .lb-scroll{overflow-x:auto}
@@ -1092,6 +1093,8 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEac
   hero.addEventListener('pointerleave',()=>li.style.transform='');
 })();
 
+/* teaser tilt */
+(()=>{const f=$('#teaser'); if(RM||!f) return; f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;f.style.transform=`perspective(1400px) rotateX(${-y*3}deg) rotateY(${x*4}deg)`});f.addEventListener('pointerleave',()=>f.style.transform='')})();
 
 /* count-up (starts from the true value already in DOM) */
 const once=(el,fn,th=.3)=>{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();fn()}},{threshold:th});io.observe(el)};
