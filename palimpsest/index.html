@@ -98,7 +98,7 @@ a { color: inherit }
 .teaser figcaption { max-width: 72ch; margin: .4rem auto 0; padding-inline: 20px; font-size: .9rem; color: var(--ink-2) }
 .teaser figcaption b { color: var(--ink); font-weight: 600 }
 .icons { display: flex; gap: .55rem; margin-top: 1.4rem; flex-wrap: wrap; pointer-events: auto }
-.ico { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; text-decoration: none; color: var(--brown);
+.ico { position: relative; width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; text-decoration: none; color: var(--brown);
   background: rgba(251,248,244,.85); border: 1px solid var(--rule); backdrop-filter: blur(6px); transition: transform .25s, border-color .25s, color .25s, background .25s }
 .ico svg { width: 21px; height: 21px }
 .ico:hover { transform: translateY(-3px); border-color: var(--mocha); color: var(--mocha) }
@@ -123,7 +123,7 @@ a { color: inherit }
 
 /* video */
 .vid-band { padding-block: 2rem 5rem }
-.vid { position: relative; max-width: 1080px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #1E1713; aspect-ratio: 16 / 9;
+.vid { position: relative; max-width: 1080px; margin: 0 auto; border-radius: 10px; overflow: hidden; background: #1E1713; aspect-ratio: 16 / 9;
   box-shadow: 0 50px 90px -50px rgba(42,33,28,.75), 0 0 0 1px rgba(119,83,68,.25) }
 .vid video { width: 100%; height: 100%; display: block; object-fit: cover }
 .vplay { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .7rem; cursor: pointer;
@@ -138,7 +138,7 @@ a { color: inherit }
 /* story cards */
 .cards { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none }
 .card { position: absolute; left: max(20px, calc((100vw - 1160px) / 2 + 20px)); top: 50%; width: min(390px, 42vw); transform: translateY(-50%);
-  background: rgba(251,248,244,.9); backdrop-filter: blur(10px); border: 1px solid var(--rule); border-radius: 18px; padding: 1.4rem 1.5rem; opacity: 0; transition: opacity .45s, transform .45s; box-shadow: 0 30px 60px -40px rgba(42,33,28,.5) }
+  background: rgba(251,248,244,.9); backdrop-filter: blur(10px); border: 1px solid var(--rule); border-radius: 10px; padding: 1.4rem 1.5rem; opacity: 0; transition: opacity .45s, transform .45s; box-shadow: 0 30px 60px -40px rgba(42,33,28,.5) }
 .card.on { opacity: 1 }
 .card .n { font: 500 3rem/1 var(--f-display); color: var(--mocha) }
 .card h3 { font: 500 1.75rem/1.1 var(--f-display); margin-top: .3rem }
@@ -184,7 +184,7 @@ a { color: inherit }
 .rkey { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; font-size: .8rem; color: var(--ink-2); margin-top: .6rem }
 .rkey i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px }
 
-.board { margin-top: 3.5rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: clamp(1rem, 2.5vw, 1.6rem) }
+.board { margin-top: 3.5rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(1rem, 2.5vw, 1.6rem) }
 .board-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .8rem }
 .board-top h3 { font: 500 1.6rem var(--f-display) }
 .pills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .9rem 0 1.1rem }
@@ -204,23 +204,23 @@ a { color: inherit }
 .more { all: unset; cursor: pointer; margin-top: .9rem; font-size: .84rem; color: var(--mocha); border-bottom: 1px solid currentColor }
 
 /* gain path */
-.path-wrap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: clamp(1rem, 3vw, 2rem) }
+.path-wrap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(1rem, 3vw, 2rem) }
 #gain { width: 100%; height: auto; display: block }
 #gain text { font-family: var(--f-body) }
 #gain .halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round }
 
 /* cases */
 .cases { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 2rem; align-items: center }
-.ctabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 1rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet) }
+.ctabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet) }
 .ctab { all: unset; cursor: pointer; text-align: center; white-space: nowrap; font: 500 .74rem var(--f-mono); padding: .5rem .3rem; border-radius: 10px; transition: all .2s; color: var(--ink-2) }
 .ctab:hover { color: var(--ink) }
 .ctab[aria-selected="true"] { background: var(--mocha); border-color: var(--mocha); color: #fff }
-.crop { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--rule); background: #F5EFEA; aspect-ratio: 587 / 389; max-width: 100% }
+.crop { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--rule); background: #F5EFEA; aspect-ratio: 587 / 389; max-width: 100% }
 .crop img { position: absolute; max-width: none; height: auto; transition: left .8s cubic-bezier(.65,0,.25,1), top .8s cubic-bezier(.65,0,.25,1) }
 .cinfo { display: grid; gap: 1rem; align-content: center }
 .cinfo .qq { font: 500 1.4rem/1.35 var(--f-display) }
 .ans { display: grid; gap: .5rem }
-.ans div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; padding: .7rem .9rem; border-radius: 12px; background: var(--parch-2) }
+.ans div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; padding: .7rem .9rem; border-radius: 8px; background: var(--parch-2) }
 .ans div span { font: 500 .68rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2) }
 .ans div b { font: 500 1.5rem var(--f-display) }
 .ans .ours { background: var(--row) } .ans .ours b { color: var(--brown) }
@@ -232,10 +232,10 @@ a { color: inherit }
 .big2 { font: 500 clamp(5rem, 12vw, 9rem)/.9 var(--f-display); color: var(--mocha) }
 .reuse .txt { margin-top: .8rem; color: var(--ink-2); max-width: 42ch }
 .mini { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.6rem }
-.mini div { padding: 1rem; border-radius: 14px; background: var(--parch-2) }
+.mini div { padding: 1rem; border-radius: 8px; background: var(--parch-2) }
 .mini b { font: 500 1.8rem/1 var(--f-display); color: var(--brown) }
 .mini span { display: block; font-size: .8rem; color: var(--ink-2); margin-top: .35rem }
-.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: clamp(1rem, 2.5vw, 1.6rem) }
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(1rem, 2.5vw, 1.6rem) }
 .key { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--ink-2); margin-bottom: 1rem }
 .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px }
 .tasks { display: grid; gap: .85rem }
@@ -250,7 +250,7 @@ a { color: inherit }
 .lim { padding-top: 1rem; border-top: 2px solid var(--mocha) }
 .lim h3 { font: 500 1.35rem var(--f-display) }
 .lim p { font-size: .9rem; color: var(--ink-2); margin-top: .4rem }
-.cite { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; padding: 1.6rem; overflow-x: auto }
+.cite { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 1.6rem; overflow-x: auto }
 .cite pre { margin: 0; font: 400 .84rem/1.7 var(--f-mono); white-space: pre }
 .cite pre .k { color: var(--mocha) } .cite pre .f { color: var(--brown) }
 .copy { position: absolute; top: 1rem; right: 1rem; font: 500 .8rem var(--f-body); padding: .45rem .9rem; border-radius: 10px; border: 1px solid var(--rule); background: var(--parch); color: var(--ink); cursor: pointer }
@@ -966,13 +966,6 @@ function onView(el, fn, th = .25) { if (reduce || !('IntersectionObserver' in wi
   const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; };
   addEventListener('scroll', upd, { passive: true }); upd();
   if (reduce || !matchMedia('(hover: hover)').matches) return;
-  const fig = $('.teaser'), tw = $('#tw');
-  fig.addEventListener('pointermove', e => { const r = tw.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    tw.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 6}deg) translateZ(0)`; });
-  fig.addEventListener('pointerleave', () => tw.style.transform = '');
-  document.querySelectorAll('.ico').forEach(a => {
-    a.addEventListener('pointermove', e => { const r = a.getBoundingClientRect(); a.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px, ${(e.clientY - r.top - r.height / 2) * .3 - 3}px)`; });
-    a.addEventListener('pointerleave', () => a.style.transform = ''); });
 })();
 (() => { // video: big play button hands off to native controls
   const v = $('#pv'), b = $('#vplay'), box = $('#vid');
