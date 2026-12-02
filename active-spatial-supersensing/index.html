@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta property="og:title" content="Active Spatial Supersensing: Distilling Ephemeral Views into Transferable Search Policies">
+<meta property="og:description" content="An agent sees a 360° video one passing view at a time. Can what it keeps make the next search faster, and can what it distills transfer to new scenes?">
+<meta property="og:image" content="https://grady10086.github.io/tianjungu.github.io/active-spatial-supersensing/assets/teaser_v2.jpg">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<style>body{margin:0}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Active Spatial Supersensing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Active Spatial Supersensing: Distilling Ephemeral Views into Transferable Search Policies">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Night-sky palette: amber = an ephemeral view, teal = what is kept, violet = the distilled policy */
+:root{
+  --bg:#f5f4fa; --bg2:#ebe9f4; --card:#ffffff; --fg:#161827; --muted:#555a72; --line:#d9d7e6;
+  --amber:#c97a00; --amber-soft:#fbecd2; --teal:#0f8f86; --teal-soft:#d6f1ee; --violet:#6a55e0; --violet-soft:#e6e1fb;
+  --rose:#d0476b; --good:#2f8a4a; --half:#b7791f; --bad:#c2410c;
+  --plate:#ffffff; --hero:#0b0d18; --hero-fg:#f3f1fa;
+  --f-disp:"Sora","Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0d18; --bg2:#121527; --card:#151932; --fg:#eef0fb; --muted:#a4a9c6; --line:#262b4a;
+  --amber:#ffb547; --amber-soft:#33281a; --teal:#4fd6c8; --teal-soft:#123331; --violet:#a596ff; --violet-soft:#221e45;
+  --rose:#ff7a9a; --good:#6fd38a; --half:#ffc35c; --bad:#ff8a5c; --plate:#f7f6fb; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0d18; --bg2:#121527; --card:#151932; --fg:#eef0fb; --muted:#a4a9c6; --line:#262b4a;
+  --amber:#ffb547; --amber-soft:#33281a; --teal:#4fd6c8; --teal-soft:#123331; --violet:#a596ff; --violet-soft:#221e45;
+  --rose:#ff7a9a; --good:#6fd38a; --half:#ffc35c; --bad:#ff8a5c; --plate:#f7f6fb; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:500 16.5px/1.68 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.prose{max-width:66ch}
+h1,h2,h3{font-family:var(--f-disp);margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.06;font-weight:700}
+h3{font-size:1.28rem;line-height:1.25;font-weight:600}
+p{margin:0}
+a{color:var(--violet);text-underline-offset:3px}
+b,strong{font-weight:700}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.mk{width:1.6em;height:1.6em;flex:none}
+.eyebrow{display:inline-flex;align-items:center;gap:.6rem;font:600 .78rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow i{width:26px;height:3px;border-radius:2px;background:currentColor;display:block}
+section{padding-block:clamp(4rem,9vw,7rem);position:relative}
+.sec-head{display:grid;gap:1rem;margin-bottom:2.4rem}
+.sec-num{font:800 clamp(3.4rem,8vw,6rem)/.85 var(--f-disp);color:transparent;-webkit-text-stroke:2px var(--line);letter-spacing:-.04em}
+.lede{font-size:1.12rem;color:var(--muted)}
+.lede b{color:var(--fg)}
+.c-amber{color:var(--amber)}.c-teal{color:var(--teal)}.c-violet{color:var(--violet)}
+figure{margin:0}
+.plate{background:var(--plate);border-radius:18px;padding:clamp(8px,1.6vw,18px);border:1px solid var(--line)}
+.plate img{display:block;width:100%;height:auto;border-radius:8px}
+figcaption{font-size:.92rem;color:var(--muted);margin-top:.9rem;max-width:82ch}
+figcaption b{color:var(--fg)}
+.num{font-variant-numeric:tabular-nums}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--hero)}
+nav.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.top.solid{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:1.3rem;height:58px}
+nav.top .brand{display:flex;align-items:center;gap:.55rem;font:700 1rem var(--f-disp);color:var(--hero-fg);text-decoration:none;margin-right:auto;white-space:nowrap}
+nav.top.solid .brand{color:var(--fg)}
+nav.top .links{display:flex;gap:1.2rem;overflow-x:auto;scrollbar-width:none}
+nav.top a.l{font:600 .84rem var(--f-body);color:rgba(243,241,250,.75);text-decoration:none;white-space:nowrap}
+nav.top.solid a.l{color:var(--muted)}
+nav.top a.l:hover{color:var(--amber)}
+@media (max-width:760px){nav.top .links{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;background:var(--hero);color:var(--hero-fg);overflow:hidden;display:flex;flex-direction:column}
+#cyl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .glow{position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,var(--hero) 8%,transparent);pointer-events:none}
+.hero .wrap{position:relative;margin-top:auto;padding-bottom:clamp(2rem,6vh,4rem);padding-top:var(--top,58vh);width:100%}
+.pill{display:inline-flex;align-items:center;gap:.5rem;font:600 .78rem var(--f-mono);letter-spacing:.08em;color:#ffd79a;border:1.5px solid rgba(255,181,71,.45);background:rgba(255,181,71,.08);padding:.4rem .8rem;border-radius:999px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#ffb547;box-shadow:0 0 0 0 rgba(255,181,71,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,181,71,0)}100%{box-shadow:0 0 0 0 rgba(255,181,71,0)}}
+.hero h1{font-size:clamp(2.7rem,7.4vw,6.4rem);line-height:.95;font-weight:800;margin-top:1rem;letter-spacing:-.035em}
+.hero h1 .a{background:linear-gradient(90deg,#ffb547,#ff7a9a 45%,#a596ff 75%,#4fd6c8);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 9s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 0}}
+.hero .sub{font:600 clamp(1.15rem,2.5vw,1.75rem)/1.3 var(--f-disp);color:rgba(243,241,250,.9);margin-top:1rem;max-width:34ch;letter-spacing:-.01em}
+.hero .sub em{font-style:normal;color:#ffb547}
+.hero .sub strong{color:#a596ff;font-weight:700}
+.authors{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin-top:1.6rem;font:600 1.05rem var(--f-body)}
+.aff{color:rgba(243,241,250,.62);font-size:.92rem;margin-top:.2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.lk{display:inline-flex;align-items:center;gap:.5rem;font:600 .9rem var(--f-body);padding:.62rem 1.1rem;border-radius:999px;border:1.5px solid rgba(243,241,250,.35);color:var(--hero-fg);text-decoration:none;transition:all .2s;min-height:44px}
+.lk:hover{background:#ffb547;border-color:#ffb547;color:#16110a}
+.lk.main{background:#ffb547;border-color:#ffb547;color:#16110a}
+.lk.main:hover{background:#fff}
+.lk.soon{opacity:.55;cursor:default}
+.lk.soon:hover{background:transparent;color:var(--hero-fg);border-color:rgba(243,241,250,.35)}
+.lk small{font-size:.72rem;opacity:.8}
+.hint{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:1.4rem;font:600 .74rem var(--f-mono);color:rgba(243,241,250,.55);letter-spacing:.1em;text-transform:uppercase}
+.hud-hero{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 .76rem var(--f-mono);color:rgba(243,241,250,.7);display:grid;gap:.2rem}
+.hud-hero b{color:#ffb547;font-weight:600}
+
+/* thesis strip */
+.thesis{background:var(--bg2);border-block:1px solid var(--line)}
+.thesis .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+.thesis blockquote{margin:0;font:600 clamp(1.4rem,2.8vw,2.1rem)/1.3 var(--f-disp);letter-spacing:-.015em}
+.thesis blockquote em{font-style:normal;color:var(--amber)}
+.thesis blockquote strong{color:var(--violet)}
+.thesis blockquote span{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stat{background:var(--card);padding:1.15rem 1.2rem;display:grid;gap:.25rem}
+.stat b{font:700 clamp(1.7rem,3.4vw,2.4rem)/1 var(--f-disp);letter-spacing:-.02em}
+.stat span{font-size:.84rem;color:var(--muted)}
+
+/* concept: funnel */
+.funnel-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:1.4rem}
+.funnel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(12px,2.4vw,28px);overflow:hidden}
+#funnel{width:100%;height:auto;display:block}
+.stage-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.stab{all:unset;cursor:pointer;border-radius:14px;padding:.85rem 1rem;border:1.5px solid var(--line);background:var(--card);display:grid;gap:.2rem;transition:all .25s;min-height:44px}
+.stab small{font:600 .72rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stab span{font:700 1.02rem var(--f-disp)}
+.stab[aria-pressed="true"]{border-color:var(--k);box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 22%,transparent)}
+.stab[aria-pressed="true"] span{color:var(--k)}
+.stage-text{min-height:5.6em;font-size:1.02rem;color:var(--muted);max-width:76ch}
+.stage-text b{color:var(--fg)}
+@media (max-width:700px){.stage-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* bytes ladder */
+.ladder{display:grid;gap:.7rem;margin-top:2rem}
+.rung{display:grid;grid-template-columns:11rem minmax(0,1fr) 7rem;gap:1rem;align-items:center}
+.rung .nm{font:600 .92rem var(--f-body)}
+.rung .nm small{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+.rung .bar{height:16px;border-radius:8px;background:var(--bg2);overflow:hidden}
+.rung .bar i{display:block;height:100%;width:0;border-radius:8px;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.rung .v{font:600 .9rem var(--f-mono);text-align:right}
+@media (max-width:620px){.rung{grid-template-columns:minmax(0,1fr) 6rem}.rung .bar{grid-column:1/-1;grid-row:2}}
+
+/* replay */
+.replay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.8rem;align-items:start}
+.rp-screen{position:relative;border-radius:18px;overflow:hidden;background:#05060b;aspect-ratio:1/1}
+.rp-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rp-screen img.ghost{opacity:.0;transition:opacity .9s,filter .9s;filter:blur(4px) saturate(.4)}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud span{font:600 .74rem var(--f-mono);color:#f3f1fa;background:rgba(8,9,18,.66);padding:.3rem .55rem;border-radius:7px;white-space:nowrap}
+.rp-badge{position:absolute;left:12px;bottom:12px;font:600 .8rem var(--f-mono);padding:.4rem .7rem;border-radius:8px;background:rgba(8,9,18,.72);color:#f3f1fa;transition:background .3s}
+.rp-badge.yes{background:#2f8a4a;color:#fff}
+.rp-side{display:grid;gap:1.05rem;min-width:0}
+.rp-target{display:grid;grid-template-columns:92px minmax(0,1fr);gap:.9rem;align-items:center}
+.rp-target img{width:92px;height:92px;border-radius:12px;object-fit:cover;display:block;border:2px solid var(--amber)}
+.rp-target p{font-size:.92rem;color:var(--muted)}
+.rp-target b{color:var(--fg)}
+.rp-out{font:500 .86rem var(--f-mono);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;min-height:6.4rem;display:grid;gap:.35rem;align-content:start}
+.rp-out .said{font-weight:600}
+.rp-out .said.yes{color:var(--good)}
+.rp-out code{color:var(--fg);white-space:pre-wrap;word-break:break-word;font-family:inherit}
+.rp-ctl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.rp-ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--amber);height:32px}
+.axis{width:100%;height:auto;display:block}
+.film{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:3px;margin-top:.8rem}
+.film button{all:unset;cursor:pointer;aspect-ratio:1/1;border-radius:4px;overflow:hidden;opacity:.4;transition:opacity .3s}
+.film button img{width:100%;height:100%;object-fit:cover;display:block}
+.film button[aria-current="true"]{opacity:1;outline:3px solid var(--amber);outline-offset:1px}
+.rp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.rp-stats div{padding:.75rem 0;display:grid;gap:.1rem}
+.rp-stats div+div{padding-left:.9rem;border-left:1px solid var(--line)}
+.rp-stats b{font:700 1.55rem/1 var(--f-disp)}
+.rp-stats span{font-size:.8rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted)}
+@media (max-width:880px){.replay{grid-template-columns:minmax(0,1fr)}.film{grid-template-columns:repeat(10,minmax(0,1fr))}}
+
+/* viewer */
+.viewer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.8rem;align-items:start}
+.screen{position:relative;border-radius:18px;overflow:hidden;background:#05060b;aspect-ratio:1/1;max-width:100%;touch-action:none}
+.screen canvas{display:block;width:100%;height:100%}
+.screen .loading[hidden]{display:none}
+.screen .loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfd3e6;font-size:.92rem}
+.minimap{margin-top:.8rem;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.minimap canvas{display:block;width:100%;height:auto}
+.panel{display:grid;gap:1.1rem;min-width:0}
+.targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.tgt{all:unset;cursor:pointer;border-radius:12px;border:2px solid var(--line);overflow:hidden;background:var(--card);display:grid}
+.tgt img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.tgt span{font:600 .76rem var(--f-body);padding:.35rem .5rem;color:var(--muted)}
+.tgt[aria-pressed="true"]{border-color:var(--amber)}
+.tgt[aria-pressed="true"] span{color:var(--fg)}
+.desc{font-size:.92rem;color:var(--muted);min-height:3em}
+.ctl{display:grid;gap:.5rem}
+.ctl .lab{font:600 .74rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+button.b,select.b{font:600 .88rem var(--f-body);color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;min-height:40px}
+button.b:hover{border-color:var(--muted)}
+button.b[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button.b.primary{background:var(--amber);color:#16110a;border-color:var(--amber)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.log{font:500 .78rem var(--f-mono);background:var(--card);border-radius:12px;padding:.7rem .85rem;height:9rem;overflow:auto;border:1px solid var(--line);color:var(--muted)}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log div b{color:var(--fg);font-weight:600}
+.result{border-radius:12px;padding:.85rem 1rem;font-size:.93rem;background:var(--card);border:1px solid var(--line)}
+.result .score{font:700 2rem/1 var(--f-disp);margin-right:.5rem}
+.sc1{color:var(--good)}.sc05{color:var(--half)}.sc0{color:var(--bad)}
+@media (max-width:880px){.viewer{grid-template-columns:minmax(0,1fr)}}
+
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.stage{border-radius:20px;padding:1.5rem;display:grid;gap:.6rem;align-content:start;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--k)}
+.stage .k{font:800 2rem/1 var(--f-disp);color:var(--k);letter-spacing:-.02em}
+.stage .t{font-weight:700;font-size:.98rem}
+.stage p{font-size:.95rem;color:var(--muted)}
+.stage .keep{font:600 .8rem var(--f-mono);color:var(--k);border-top:1px solid var(--line);padding-top:.6rem;margin-top:.2rem}
+@media (max-width:860px){.stages{grid-template-columns:minmax(0,1fr)}}
+
+/* protocol */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:start}
+.rules{display:grid;gap:.8rem;margin:0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1rem;font-size:.95rem;padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+.rules li span:first-child{font:600 .82rem var(--f-mono);color:var(--amber);padding-top:.15rem}
+.rules li span:last-child{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:2.4rem}
+.fact{background:var(--card);padding:1.2rem;display:grid;gap:.3rem}
+.fact .v{font:700 2.2rem/1 var(--f-disp);letter-spacing:-.02em}
+.fact .d{font-size:.85rem;color:var(--muted)}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.rules li{grid-template-columns:minmax(0,1fr);gap:.15rem}}
+
+/* findings */
+.finding{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:2.2rem;align-items:center;padding-block:2.4rem;border-top:1px solid var(--line)}
+.finding .idx{font:600 .8rem var(--f-mono);letter-spacing:.12em;color:var(--amber)}
+.finding h3{margin:.4rem 0 .8rem;font-size:1.4rem}
+.finding p{color:var(--muted);font-size:.98rem}
+.finding p+p{margin-top:.7rem}
+.finding p b{color:var(--fg)}
+@media (max-width:860px){.finding{grid-template-columns:minmax(0,1fr)}}
+#memfx{width:100%;height:auto;display:block}
+.chartcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(10px,2vw,20px)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg2);margin-bottom:.8rem;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;font:600 .82rem var(--f-body);padding:.45rem .8rem;border-radius:9px;color:var(--muted);min-height:32px;display:inline-flex;align-items:center}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+th,td{padding:.6rem .8rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{font:600 .74rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+thead tr.grp th{border-bottom:0;padding-bottom:0;font:700 .95rem var(--f-disp);text-transform:none;letter-spacing:0;color:var(--fg)}
+tbody tr:last-child td{border-bottom:0}
+td.hi{color:var(--violet);font-weight:700}
+td.z{color:var(--muted)}
+
+/* training */
+.pipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.step{border:1px solid var(--line);border-radius:20px;padding:1.4rem;display:grid;gap:.6rem;align-content:start;background:var(--card)}
+.step .n{font:700 .8rem var(--f-mono);color:var(--k)}
+.step h3{font-size:1.18rem}
+.step p{font-size:.93rem;color:var(--muted)}
+.eq{font:500 .86rem var(--f-mono);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:12px;padding:1rem 1.1rem;overflow-x:auto;white-space:nowrap;margin-top:1.2rem}
+.lessons{display:grid;gap:1.1rem}
+.lessons div{display:grid;gap:.3rem;padding-left:1rem;border-left:3px solid var(--teal)}
+.lessons b{font-size:.98rem}
+.lessons span{font-size:.93rem;color:var(--muted)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;max-width:440px}
+.compare img{width:100%;height:auto;border-radius:12px;display:block}
+.compare small{font-size:.8rem;color:var(--muted)}
+#curve{width:100%;height:auto;display:block}
+@media (max-width:860px){.pipe{grid-template-columns:minmax(0,1fr)}}
+
+/* timeline */
+.tl{display:grid}
+.tl .it{display:grid;grid-template-columns:6.5rem 1.4rem minmax(0,1fr);gap:.8rem;padding-block:.9rem}
+.tl .when{font:600 .8rem var(--f-mono);color:var(--muted);padding-top:.2rem}
+.tl .dot{position:relative}
+.tl .dot::before{content:"";position:absolute;left:50%;top:.45rem;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--muted)}
+.tl .dot::after{content:"";position:absolute;left:50%;top:1.4rem;bottom:-1.4rem;width:3px;transform:translateX(-50%);background:var(--line)}
+.tl .it:last-child .dot::after{display:none}
+.tl .it.now .dot::before{background:var(--amber);box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 28%,transparent)}
+.tl .it.next .dot::before{background:transparent;border:3px solid var(--violet)}
+.tl p{font-size:.93rem;color:var(--muted)}
+@media (max-width:520px){.tl .it{grid-template-columns:4.8rem 1rem minmax(0,1fr)}}
+
+pre.bib{font:500 .84rem/1.6 var(--f-mono);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;overflow-x:auto;margin:0}
+footer{border-top:1px solid var(--line);padding-block:2.6rem 3.6rem;color:var(--muted);font-size:.88rem}
+footer .wrap{display:flex;gap:1rem;align-items:flex-start}
+.marquee{overflow:hidden;border-block:1px solid var(--line);background:var(--bg2);padding-block:.9rem}
+.marquee .tr{display:flex;gap:2.6rem;width:max-content;animation:mq 46s linear infinite;font:700 clamp(1rem,2vw,1.35rem) var(--f-disp);letter-spacing:-.01em;color:var(--muted)}
+.marquee .tr span{display:inline-flex;align-items:center;gap:2.6rem;white-space:nowrap}
+.marquee .tr span::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--amber)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee .tr{animation:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="5"/>
+    <path d="M32 8 A24 24 0 0 1 52.8 20" fill="none" stroke="#ffb547" stroke-width="7" stroke-linecap="round"/>
+    <path d="M44 23 L35.5 29.5" stroke="#4fd6c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M32 24 L40 32 L32 40 L24 32 Z" fill="#a596ff"/>
+  </symbol>
+</svg>
+
+<nav class="top" id="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>Active Spatial Supersensing</a>
+    <div class="links">
+      <a class="l" href="#idea">Idea</a>
+      <a class="l" href="#replay">Replay</a>
+      <a class="l" href="#try">Try it</a>
+      <a class="l" href="#stages">Stages</a>
+      <a class="l" href="#findings">Findings</a>
+      <a class="l" href="#training">Training</a>
+      <a class="l" href="#status">Status</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="cyl" aria-label="A real 360-degree video frame wrapped into a turning cylinder. A narrow amber window sweeps across it; each view it captures fades like an afterimage and drifts inward, where the kept parts settle into a violet policy core."></canvas>
+  <div class="hud-hero" aria-hidden="true"><span>view <b id="hv">00</b> / 40 · 512 × 512</span><span id="hp">yaw 0° · t 153.4 s</span></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <span class="pill"><i></i>Research project · New York University</span>
+    <h1><span class="a">Active Spatial</span><br>Supersensing</h1>
+    <p class="sub">Distilling <em>ephemeral views</em> into <strong>transferable search policies</strong></p>
+    <div class="authors"><span>Tianjun Gu</span><span>Juexiao Zhang</span><span>Chen Feng</span></div>
+    <p class="aff">New York University</p>
+    <div class="cta">
+      <a class="lk main" href="#try">Try the search</a>
+      <a class="lk" href="#replay">Agent replay</a>
+      <a class="lk" href="#bibtex">BibTeX</a>
+      <span class="lk soon" aria-disabled="true">Paper <small>soon</small></span>
+      <span class="lk soon" aria-disabled="true">Code &amp; data <small>soon</small></span>
+    </div>
+  </div>
+  <span class="hint" aria-hidden="true">drag to turn</span>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="tr" id="mq"></div></div>
+
+<section class="thesis" id="idea">
+  <div class="wrap">
+    <div class="rv">
+      <span class="eyebrow"><i></i>The idea in one line</span>
+      <blockquote style="margin-top:1rem">An agent sees the world one <em>passing view</em> at a time. What it <span>keeps</span> from those views should make the next search faster, and what it <strong>distills</strong> from many searches should work in places it has never been.</blockquote>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><b class="num c-amber">1 / 40</b><span>one 512 × 512 view per step, 40 steps per search</span></div>
+      <div class="stat"><b class="num c-teal">8 KiB</b><span>text memory the agent writes for itself</span></div>
+      <div class="stat"><b class="num c-violet">≤ 2 KiB</b><span>search policy distilled from a whole trajectory</span></div>
+      <div class="stat"><b class="num">0 bytes</b><span>scene memory carried into a new video</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="concept">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">01</span>
+      <span class="eyebrow"><i></i>Concept</span>
+      <h2>From a passing view to a policy that travels</h2>
+      <p class="lede prose">Each view is gone at the next step. The agent decides what to write down, and later what to <b>keep as a rule</b>. We follow one chain of information through four moments and change only its relation to the current task.</p>
+    </div>
+    <div class="funnel-wrap rv">
+      <div class="stage-tabs" id="stabs" role="group" aria-label="Choose a stage">
+        <button class="stab" type="button" data-s="0" style="--k:var(--amber)"><small>A · Explore</small><span>See</span></button>
+        <button class="stab" type="button" data-s="1" style="--k:var(--teal)"><small>B · Revisit</small><span>Keep</span></button>
+        <button class="stab" type="button" data-s="2" style="--k:var(--violet)"><small>C · Distill</small><span>Distill</span></button>
+        <button class="stab" type="button" data-s="3" style="--k:var(--rose)"><small>Test</small><span>Transfer</span></button>
+      </div>
+      <div class="funnel"><svg id="funnel" role="img" aria-label="Concept diagram: ephemeral views from a 360-degree scene are written into an 8 KiB memory, the memory and trajectory are distilled into a policy of at most 2 KiB, and the policy is tested in a new scene with scene memory cleared."></svg></div>
+      <p class="stage-text" id="stext" aria-live="polite"></p>
+    </div>
+    <div class="ladder rv" id="ladder" aria-label="How much information survives each step, log scale">
+      <div class="rung"><span class="nm">40 raw views<small>40 × 512 × 512 × 3 bytes</small></span><span class="bar"><i style="background:var(--amber)" data-w="100"></i></span><span class="v num">31.5 MB</span></div>
+      <div class="rung"><span class="nm">Memory store<small>free-form text, self-organized</small></span><span class="bar"><i style="background:var(--teal)" data-w="47"></i></span><span class="v num">8 KiB</span></div>
+      <div class="rung"><span class="nm">Distilled policy<small>written after the episode</small></span><span class="bar"><i style="background:var(--violet)" data-w="35"></i></span><span class="v num">≤ 2 KiB</span></div>
+      <div class="rung"><span class="nm">Scene memory in a new video<small>cleared before the test</small></span><span class="bar"><i style="background:var(--rose)" data-w="0"></i></span><span class="v num">0</span></div>
+      <p class="note">Bar length is on a log scale. Roughly 15,000 bytes of pixels pass by for every byte of policy that is kept.</p>
+    </div>
+  </div>
+</section>
+
+<section id="replay" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">02</span>
+      <span class="eyebrow"><i></i>A real episode</span>
+      <h2>Nineteen passing views through a 34-minute mall walk</h2>
+      <p class="lede prose">An unedited episode of our trained Qwen2.5-VL-7B agent (SFT, self-correction and one round of RL) on a held-out video. Before every action it says whether it sees the target. It sweeps the panorama at coarse time points, spots the arcade machine at 936 s, turns 34° to center it, and submits for full credit. Earlier views fade as the agent moves on.</p>
+    </div>
+    <div class="replay rv">
+      <div>
+        <div class="rp-screen">
+          <img id="rpGhost" class="ghost" src="assets/traj/step00.jpg" alt="">
+          <img id="rpImg" src="assets/traj/step00.jpg" alt="The agent's current 512 by 512 view at this step">
+          <div class="hud"><span id="rpStep">Step 1 / 40</span><span id="rpPose">t 0.0 s · yaw 0° · 1×</span></div>
+          <span class="rp-badge" id="rpBadge">Target visible: no</span>
+        </div>
+        <div class="film" id="film" aria-label="All steps of the episode"></div>
+      </div>
+      <div class="rp-side">
+        <div class="rp-target">
+          <img src="assets/traj/target.jpg" alt="Target reference image: a black arcade machine with a red-orange illuminated column" width="512" height="512">
+          <p><b>Target.</b> The black arcade machine with one large screen, a red-orange illuminated column in front and monster-hand gun supports on both sides.</p>
+        </div>
+        <div class="rp-out" aria-live="polite">
+          <span class="said" id="rpSaid">Target visible: no</span>
+          <code id="rpCall"></code>
+        </div>
+        <svg class="axis" id="axis" viewBox="0 0 600 70" aria-label="Video timeline from 0 to 2049 seconds with the agent's seek points"></svg>
+        <div class="rp-ctl">
+          <button class="b primary" id="rpPlay" type="button">▶ Play</button>
+          <button class="b" id="rpPrev" type="button" aria-label="Previous step">←</button>
+          <button class="b" id="rpNext" type="button" aria-label="Next step">→</button>
+          <label for="rpRange" style="position:absolute;left:-9999px">Step</label>
+          <input type="range" id="rpRange" min="0" max="18" value="0">
+        </div>
+        <div class="rp-stats">
+          <div><b class="num">19 / 40</b><span>steps used</span></div>
+          <div><b class="num">5</b><span>time points probed</span></div>
+          <div><b class="num sc1">1</b><span>final score</span></div>
+        </div>
+        <p class="note">Development protocol: current view plus two previous views, without the explicit memory tools. Held-out success is still rare. This model fully solves 1 of 20 held-out targets with greedy decoding, so the episode shows the behavior we want to grow, not typical performance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">03</span>
+      <span class="eyebrow"><i></i>Try it</span>
+      <h2>Search the way the agent does</h2>
+      <p class="lede prose">You get one 512 × 512 window and one action per step. Pick a target, then turn, seek and zoom until it is centered, and submit. Your view is scored with the benchmark's geometric rule. Drag the view or use the arrow keys to turn.</p>
+    </div>
+    <div class="viewer rv">
+      <div>
+        <div class="screen" id="screen">
+          <canvas id="view" width="512" height="512" aria-label="Current perspective view"></canvas>
+          <div class="hud"><span id="hudStep">Step 0 / 40</span><span id="hudPose">t 103.0 s · yaw 0° · 1×</span></div>
+          <div class="loading" id="loading">Loading 360° frame…</div>
+        </div>
+        <div class="minimap"><canvas id="mini" width="960" height="480" aria-label="Panorama overview with the current view footprint"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="ctl">
+          <div class="lab">Target</div>
+          <div class="targets" id="targets"></div>
+          <p class="desc" id="desc"></p>
+        </div>
+        <div class="ctl">
+          <div class="lab">look(direction, degrees)</div>
+          <div class="row">
+            <button class="b" data-look="left">← left</button>
+            <button class="b" data-look="right">right →</button>
+            <button class="b" data-look="up">↑ up</button>
+            <button class="b" data-look="down">↓ down</button>
+            <label for="deg" style="position:absolute;left:-9999px">Degrees</label>
+            <select class="b" id="deg"><option>10</option><option selected>30</option><option>45</option><option>90</option></select>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="lab">seek(seconds) · 3 of 286 s loaded</div>
+          <div class="row">
+            <button class="b" data-seek="103">103.0 s</button>
+            <button class="b" data-seek="153.4">153.4 s</button>
+            <button class="b" data-seek="270.4">270.4 s</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <div class="lab">zoom(level)</div>
+          <div class="row">
+            <button class="b" data-zoom="1">1×</button>
+            <button class="b" data-zoom="2">2×</button>
+            <button class="b" data-zoom="4">4×</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="b primary" id="finish">finish()</button>
+          <button class="b" id="reset">Restart</button>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+        <div class="log" id="log" aria-label="Action log"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stages" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">04</span>
+      <span class="eyebrow"><i></i>Experience to policy</span>
+      <h2>Reusing an answer is not the same as searching better</h2>
+      <p class="lede prose">A second search can be faster simply because the first one happened to see the answer. Three stages separate the two, and the last one asks whether anything survives when the scene itself is taken away.</p>
+    </div>
+    <div class="stages rv">
+      <div class="stage" style="--k:var(--amber)"><div class="k">Explore</div><div class="t">Views pass, notes stay</div><p>From empty memory, the agent searches for target A. It decides which moments, directions and scales to inspect and what to write down. Nothing it failed to see or record is filled in later.</p><div class="keep">keeps → its own 8 KiB memory and recallable views</div></div>
+      <div class="stage" style="--k:var(--teal)"><div class="k">Revisit</div><div class="t">Search again with what was kept</div><p>A new target B, fixed before A's search began, in the same video. The same B runs twice from the same start: once with A's frozen memory, once with empty memory.</p><div class="keep">tests → does kept memory help a new goal?</div></div>
+      <div class="stage" style="--k:var(--violet)"><div class="k">Distill</div><div class="t">Turn a trajectory into a rule</div><p>The agent reviews its full trajectory, every observation and its final memory, and writes a policy of at most 2 KiB. Scene memory is cleared, and the policy is tested on videos it never used.</p><div class="keep">tests → does a written rule transfer?</div></div>
+    </div>
+    <figure class="rv" style="margin-top:2.4rem">
+      <div class="plate"><img src="assets/teaser_v2.jpg" alt="Three panels. Explore: search for target A in one recorded 360-degree video near the Eiffel Tower, saving views and notes. Revisit: return to the same video for a new target B using that memory. Distill: turn the full trajectory and final memory into a search policy and test it with empty scene memory in a different video, an indoor arcade." width="2400" height="828" loading="lazy"></div>
+      <figcaption><b>One chain, three stages.</b> Search a recorded 360° video for target A and keep what you choose. Return for a new target B. Then rewrite the whole experience as a policy and test it on a different video with scene memory cleared.</figcaption>
+    </figure>
+    <figure class="rv" style="margin-top:2rem">
+      <div class="plate"><img src="assets/figure1_overview.jpg" alt="Overview figure: a recorded world revisited across three timestamps of a 360-degree video, with Turn, Seek and Zoom controls, and the three stages leading to a transferable search policy tested in a new scene." width="2400" height="1200" loading="lazy"></div>
+      <figcaption><b>Why 360° video.</b> Ordinary video fixes the camera direction, and a static panorama has no time. A 360° video keeps the recorded world fixed while the agent chooses time, direction and scale, so different goals and experiences can be compared on the same record.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="protocol">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">05</span>
+      <span class="eyebrow"><i></i>Protocol</span>
+      <h2>Bounded memory, explicit actions, objective scores</h2>
+      <p class="lede prose">Each step runs four calls: read memory, recall past views, act, write memory. Memory is free-form text the agent organizes itself; the framework only enforces size limits and valid structure. Scores come from annotated target tracks, not from a model judge.</p>
+    </div>
+    <figure class="rv"><div class="plate"><img src="assets/figure2_protocol.jpg" alt="Protocol figure: at step k of 40 the agent sees the target, current view, feedback and memory index; it reads up to 1 KiB of memory, recalls up to two past views, chooses a search action, and revises the memory. Objective scoring shows example views scoring 0, one half and 1." width="2400" height="1410" loading="lazy"></div></figure>
+    <div class="two rv" style="margin-top:2.4rem">
+      <ul class="rules">
+        <li><span>look</span><span>Relative turn; 90° when no angle is given.</span></li>
+        <li><span>seek</span><span>Jump to an absolute video time. Direction and zoom are kept.</span></li>
+        <li><span>zoom</span><span>Set absolute magnification, a change of view scale rather than a physical move.</span></li>
+        <li><span>finish</span><span>Submit the current view, or the current direction at a given time.</span></li>
+        <li><span>not_found</span><span>Stop early and report the target as absent. Counted apart from running out of budget.</span></li>
+      </ul>
+      <ul class="rules">
+        <li><span>Budget</span><span>40 decisions per video task. An invalid action still costs a step and returns an error.</span></li>
+        <li><span>Memory</span><span>8 KiB text store; at most 1 KiB read and 1 KiB written per step; at most 2 recalled images per step.</span></li>
+        <li><span>Score 1</span><span>Same instance, at least 50% of its box in view, and centered in the middle quarter or zoom of at least 2×.</span></li>
+        <li><span>Score ½</span><span>At least 50% visible but off-center.</span></li>
+        <li><span>Score 0</span><span>Absent, under 50% visible, or verified as unrecognizable.</span></li>
+      </ul>
+    </div>
+    <div class="facts rv">
+      <div class="fact"><span class="v num" data-count="61">61</span><span class="d">targets in 11 real 360° videos (initial study)</span></div>
+      <div class="fact"><span class="v num" data-count="129">129</span><span class="d">pre-fixed A→B pairs: 39 before, 48 overlapping, 42 after A</span></div>
+      <div class="fact"><span class="v num" data-count="4844">4,844</span><span class="d">objectively scored searches, 7 open models, Rounds 0–3</span></div>
+      <div class="fact"><span class="v num" data-count="336">336</span><span class="d">targets in 105 videos in the expansion set (being finalized)</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="findings" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">06</span>
+      <span class="eyebrow"><i></i>First results</span>
+      <h2>What survives the distillation, so far</h2>
+      <p class="lede prose">The results are early and the intervals are wide. They show that searching, reusing memory and learning a policy have to be measured separately.</p>
+    </div>
+
+    <div class="finding rv">
+      <div>
+        <span class="idx">FINDING 1 · KEEP</span>
+        <h3>Strong searchers do not automatically gain from what they kept</h3>
+        <p>Gemini, the strongest searcher at 54.9 / 100 on first search, moves from <b>50.0 to 48.8</b> on new targets with inherited memory. Weaker models move up: Qwen from 17.4 to 20.9, DeepSeek from 9.7 to 11.2.</p>
+        <p>Video-clustered 95% bootstrap intervals over 9 source videos all include zero. Gemini's average hides 17 improved and 19 worsened tasks.</p>
+      </div>
+      <div class="chartcard">
+        <div class="seg" id="memSeg" role="group" aria-label="Chart view">
+          <button type="button" data-v="model" aria-pressed="true">By model</button>
+          <button type="button" data-v="time" aria-pressed="false">By timing of B</button>
+        </div>
+        <svg id="memfx" role="img" aria-label="Revisit scores without and with inherited memory"></svg>
+      </div>
+    </div>
+
+    <div class="finding rv">
+      <div>
+        <span class="idx">FINDING 2 · WHEN</span>
+        <h3>What memory is worth depends on when the new target appears</h3>
+        <p>For Gemini, inherited memory changes scores by <b>−15.4</b> points when B appears before A, by <b>+5.2</b> when they overlap and by <b>+4.8</b> when B comes after. Another model shows the opposite sign on the "after" group.</p>
+        <p>A single average gain hides this. What matters is how what was seen relates to what is now sought. Switch the chart to "By timing of B".</p>
+      </div>
+      <figure><div class="plate"><img src="assets/figure4_temporal_memory_effect.png" alt="Memory effect split into before, overlap and after groups, with counts of tasks that decreased, stayed the same or increased." width="4322" height="1299" loading="lazy"></div></figure>
+    </div>
+
+    <div class="finding rv">
+      <div>
+        <span class="idx">FINDING 3 · HORIZON</span>
+        <h3>Long videos are where passing views run out</h3>
+        <p>Every search starts at 0 s. The best model scores <b>80.8</b> on targets in the first five minutes and <b>42.5</b> at 10–20 minutes. All four models score zero on the eight targets after 20 minutes.</p>
+        <p>The trend is not monotonic, and target and scene vary together across groups. It still shows that splitting a budget between moving through time and confirming locally is a skill current models lack.</p>
+      </div>
+      <figure><div class="plate"><img src="assets/figure5_modality_and_time.png" alt="Memory effect by target modality, and first-search score grouped by target time position in the video." width="4322" height="1228" loading="lazy"></div></figure>
+    </div>
+
+    <div class="finding rv">
+      <div>
+        <span class="idx">FINDING 4 · DISTILL</span>
+        <h3>Distilled policies have not yet beaten simple controls</h3>
+        <p>In the native lmms-eval rerun, each model ran with no policy, a generic policy written without experience, and a policy distilled from its own experience. Qwen3.8 scores <b>13.11, 15.57 and 14.75</b>.</p>
+        <p>No model's distilled policy beat both controls. Whether passing views can become a transferable search policy is still open, and it is the question the training work below takes on.</p>
+      </div>
+      <figure><div class="plate"><img src="assets/figure7_evolve_lmms.png" alt="Bar chart of baseline, generic and experience-distilled policy scores for seven open models on held-out videos." width="4320" height="2100" loading="lazy"></div></figure>
+    </div>
+
+    <h3 class="rv" style="margin-top:2.6rem;margin-bottom:1rem">All rounds, 7 open models (mean score / 100, lmms-eval)</h3>
+    <div class="tbl rv">
+      <table>
+        <thead>
+          <tr class="grp"><th></th><th>Window</th><th>Explore</th><th colspan="2">Revisit</th><th colspan="3">Distill</th></tr>
+          <tr><th>Model</th><th>R0</th><th>R1</th><th>Cold</th><th>Memory</th><th>None</th><th>Generic</th><th>Distilled</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen3.8-27B</td><td>11.05</td><td>11.48</td><td>13.18</td><td class="hi">18.60</td><td>13.11</td><td class="hi">15.57</td><td>14.75</td></tr>
+          <tr><td>Gemma-4-12B</td><td>6.84</td><td>4.92</td><td>3.88</td><td>3.10</td><td>5.74</td><td>5.74</td><td>5.74</td></tr>
+          <tr><td>InternVL3.5-38B</td><td class="z">0.00</td><td>6.56</td><td>5.43</td><td>2.33</td><td class="z">0.00</td><td>2.46</td><td class="z">0.00</td></tr>
+          <tr><td>GLM-4.6V-Flash</td><td>0.26</td><td>2.46</td><td>1.16</td><td>2.71</td><td>3.28</td><td class="z">0.00</td><td class="z">0.00</td></tr>
+          <tr><td>Qwen3.5-35B-A3B</td><td class="z">0.00</td><td>1.64</td><td class="z">0.00</td><td>1.55</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td></tr>
+          <tr><td>MiniCPM-V4.5-8B</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td></tr>
+          <tr><td>Nemotron-Nano-12B-VL</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td><td class="z">0.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note rv" style="margin-top:.8rem">Planned searches per model: R0 190, Explore 61, Revisit 129 per condition, Distill 61 per condition. Text and image targets, 40 decisions. Zero scores are kept as real outcomes, with interface audits reported alongside.</p>
+  </div>
+</section>
+
+<section id="training">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="sec-num">07</span>
+      <span class="eyebrow"><i></i>Distilling into weights</span>
+      <h2>When written rules fall short, distill the search into the model</h2>
+      <p class="lede prose">A 2 KiB note may be too thin to carry a way of searching. The training work, with Qwen2.5-VL-7B as the base model, distills searching into the weights instead: first from verified demonstrations, then from the environment's own feedback.</p>
+    </div>
+    <div class="pipe rv">
+      <div class="step" style="--k:var(--amber)"><span class="n">STEP 1 · DEMONSTRATE</span><h3>Ground-truth reverse demonstrations</h3><p>Starting from a pose known to score 1, a generator builds varied paths from different starts: fixed and random step sizes, large turns and time jumps, all within 40 steps. Every view, action and feedback message is actually rendered; the ground truth never reaches the agent. 5,697 trajectories from 211 targets in 65 videos.</p></div>
+      <div class="step" style="--k:var(--teal)"><span class="n">STEP 2 · IMITATE</span><h3>Full-trajectory multi-turn SFT</h3><p>Each sample is one causal episode: target and rules, then alternating tool calls and real feedback with new views, until submission. Loss covers every assistant action, never images or feedback, and episodes are never cut. A pilot ran on 1,017 trajectories; the expanded run is queued.</p></div>
+      <div class="step" style="--k:var(--violet)"><span class="n">STEP 3 · IMPROVE</span><h3>Online RL in the rendered world</h3><p>The policy samples 8 episodes per target in the live renderer and is updated with group-relative advantages under a KL anchor to the SFT model. A process reward pays only the first time a better view of the target is reached. So far, single collect-and-update pilots.</p></div>
+    </div>
+    <div class="eq rv">r<sub>t</sub> = 0.3 · ( best view quality<sub>≤t</sub> − best view quality<sub>≤t−1</sub> ) + 0.7 · final score · 𝟙[last step] &nbsp;·&nbsp; return-to-go, leave-one-out group baseline</div>
+    <div class="two rv" style="margin-top:2.8rem">
+      <div>
+        <h3 style="margin-bottom:1rem">What the diagnostics taught us</h3>
+        <div class="lessons">
+          <div><b>Outcome RL from the base model has no signal.</b><span>The base model writes 65–74% of its actions as text rather than tool calls, and pass@4 is zero. Supervised data has to come first.</span></div>
+          <div><b>Recognizing the target is not the same as stopping.</b><span>Models that imitated scanning kept turning with the target in view. Stating "target visible: yes / no" before each action fixed this link.</span></div>
+          <div><b>Correcting its own mistakes works best.</b><span>Relabeling the model's own rollouts with ground truth (DAgger-style) doubled the precision of "target visible" on training videos, from 0.21 to 0.50.</span></div>
+          <div><b>More scenes matter more than more RL rounds.</b><span>On 7 training videos, two RL rounds raised training scores from 19.5 to 25.6 while held-out scores stayed flat. This motivated the 65-video expansion.</span></div>
+        </div>
+      </div>
+      <div style="display:grid;gap:1.6rem">
+        <div class="chartcard"><svg id="curve" role="img" aria-label="Training-video score after each stage: 13.4, 19.5, 22.0 and 25.6, while held-out scores stay between 5 and 7.5"></svg></div>
+        <figure>
+          <div class="compare">
+            <div><img src="assets/C015_reference.jpg" alt="Reference image of a hanging fiber-optic curtain target" width="512" height="512" loading="lazy"><small>Target reference</small></div>
+            <div><img src="assets/C015_sft_submission.jpg" alt="The SFT model's submitted view showing the fiber-optic curtain centered" width="512" height="512" loading="lazy"><small>SFT model's submission, held-out video</small></div>
+          </div>
+          <figcaption><b>A held-out success.</b> The full-trajectory SFT model found and centered this target in a video it never trained on (32 steps, at 310 s). On the 20-target held-out check the score went from 0 to 7.5 / 100, a small sample; we do not yet claim a stable gain.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="status" style="background:var(--bg2)">
+  <div class="wrap two">
+    <div class="rv">
+      <span class="sec-num">08</span>
+      <h2 style="margin-top:.6rem">Where the project stands</h2>
+      <p class="lede prose" style="margin-top:1rem">Design, deployment, finished inference and finished scoring are tracked as separate states, and a result is reported only once it is scored. The central claim is still being tested: whether passing views can become a search policy that transfers.</p>
+    </div>
+    <div class="tl rv">
+      <div class="it"><span class="when">Sep 2026</span><span class="dot"></span><div><b>Question and environment</b><p>Experience-to-policy framing; a 360° video world with time, direction and scale actions.</p></div></div>
+      <div class="it"><span class="when">Oct 2026</span><span class="dot"></span><div><b>61-target study</b><p>Bounded memory and recall; objective interval scoring; Explore and Revisit across model families and three target modalities.</p></div></div>
+      <div class="it"><span class="when">Nov 2026</span><span class="dot"></span><div><b>Native multi-model rerun</b><p>Seven open models through Rounds 0–3 in lmms-eval: 4,844 scored searches, with controls for the Distill stage.</p></div></div>
+      <div class="it now"><span class="when">Now</span><span class="dot"></span><div><b>Scale and train</b><p>336 targets in 105 videos with scene-grouped 7:3 splits; full-trajectory SFT on 5,697 episodes; online RL pilots.</p></div></div>
+      <div class="it next"><span class="when">Next</span><span class="dot"></span><div><b>Multi-round RL and memory-aware training</b><p>Re-sample with the updated policy each round, evaluate on held-out scene groups, and bring training into the memory protocol for Revisit and Distill.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap">
+    <div class="sec-head rv" style="margin-bottom:1.2rem"><span class="eyebrow"><i></i>Cite</span><h2>BibTeX</h2></div>
+    <pre class="bib rv" id="bib">@misc{gu2026activesupersensing,
+  title  = {Active Spatial Supersensing: Distilling Ephemeral Views
+            into Transferable Search Policies},
+  author = {Gu, Tianjun and Zhang, Juexiao and Feng, Chen},
+  year   = {2026},
+  note   = {Project page}
+}</pre>
+    <div class="row" style="margin-top:.8rem"><button class="b" id="copyBib" type="button">Copy BibTeX</button><span id="copyMsg" class="note"></span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <svg class="mk" viewBox="0 0 64 64" aria-hidden="true" style="width:2.2em;height:2.2em"><use href="#mark"/></svg>
+    <p>Tianjun Gu, Juexiao Zhang, Chen Feng · New York University. The panoramas in the hero and the interactive demo are frames of a public 360° video used in the benchmark. Demo scores approximate the benchmark scorer using the annotated reference box.</p>
+  </div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const S = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const narrow = el => ((el.parentElement && el.parentElement.clientWidth) || 800) < 520;
+function onResize(f) { let w = innerWidth, t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; f(); } }, 150); }); }
+function onView(el, f, th = .25) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { f(); io.disconnect(); } }), { threshold: th }); io.observe(el); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+$$('.rv').forEach(e => io.observe(e));
+addEventListener('scroll', () => $('#nav').classList.toggle('solid', scrollY > innerHeight * .6), { passive: true });
+
+/* marquee */
+(() => { const w = ['one view per step', 'forty steps per search', 'eight kibibytes of memory', 'two kibibytes of policy', 'zero bytes of scene memory in a new video', '360° video you can re-enter', 'objective scores, no judge model'];
+  const h = w.map(x => `<span>${x}</span>`).join(''); $('#mq').innerHTML = h + h; })();
+
+/* hero: a real 360° frame wrapped on a turning cylinder; views pass, a few bits are kept */
+(() => {
+  const cv = $('#cyl'), cx2 = cv.getContext('2d'), img = new Image();
+  let W, H, D, R, Hb, cx, cy, coreY, rot = 0, vel = .1, drag = null, last = 0, nextCap = 1.2, capN = 0;
+  const cards = [], parts = []; let corePulse = 0, coreSize = 1;
+  function size() { D = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; cx2.setTransform(D, 0, 0, D, 0, 0);
+    R = Math.min(W * .4, 520); Hb = Math.min(R * .52, H * .2); cx = W / 2; cy = H * (W < 600 ? .25 : .28); coreY = cy + Hb * .62 + R * .13 + (W < 600 ? 44 : 64); cv.parentElement.style.setProperty('--top', (coreY + (W < 600 ? 56 : 72)) + 'px'); }
+  const N = () => W < 600 ? 90 : 150;
+  function drawCyl() {
+    const n = N(), da = 2 * Math.PI / n, iw = img.width, ih = img.height, sy = ih * .2, sh = ih * .6;
+    for (const pass of [0, 1]) for (let i = 0; i < n; i++) {
+      const a = i * da + rot, c = Math.cos(a), s0 = Math.sin(a), s1 = Math.sin(a + da);
+      if ((pass === 0) !== (c < 0)) continue;
+      const p = 1 + .16 * c, h = Hb * p, y = cy - h / 2 + c * R * .1;
+      let x0 = cx + R * s0, x1 = cx + R * s1; if (x1 < x0) [x0, x1] = [x1, x0];
+      cx2.globalAlpha = pass === 0 ? .22 : .35 + .65 * c;
+      cx2.drawImage(img, i / n * iw, sy, iw / n + 1, sh, x0, y, x1 - x0 + .8, h);
+    }
+    cx2.globalAlpha = 1;
+    // view window: 90° at the front
+    const half = Math.PI / 4, xl = cx - R * Math.sin(half), xr = cx + R * Math.sin(half), hh = Hb * 1.16 / 2 + 8;
+    cx2.strokeStyle = '#ffb547'; cx2.lineWidth = 4; cx2.lineCap = 'round';
+    const br = (x, d) => { cx2.beginPath(); cx2.moveTo(x + d * 18, cy + R * .1 - hh); cx2.lineTo(x, cy + R * .1 - hh); cx2.lineTo(x, cy + R * .1 + hh); cx2.lineTo(x + d * 18, cy + R * .1 + hh); cx2.stroke(); };
+    br(xl, 1); br(xr, -1);
+    cx2.fillStyle = 'rgba(255,181,71,.07)'; cx2.fillRect(xl, cy + R * .1 - hh, xr - xl, hh * 2);
+  }
+  function capture() {
+    // the current front 90° of the frame becomes a card
+    const iw = img.width, ih = img.height, n = N();
+    const frontA = ((-rot) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    const c = document.createElement('canvas'), sz = W < 600 ? 96 : 150; c.width = sz; c.height = sz;
+    const g = c.getContext('2d'), sw = iw / 4, sx = frontA / (2 * Math.PI) * iw - sw / 2;
+    const put = (x) => g.drawImage(img, x, ih * .25, sw, ih * .5, 0, 0, sz, sz);
+    if (sx < 0) { g.save(); g.drawImage(img, sx + iw, ih * .25, sw, ih * .5, 0, 0, sz, sz); g.restore(); }
+    put(sx); if (sx + sw > iw) g.drawImage(img, sx - iw, ih * .25, sw, ih * .5, 0, 0, sz, sz);
+    const side = capN % 2 ? 1 : -1, tx = cx + side * (R * (W < 600 ? .78 : 1.05) + Math.random() * 30), ty = cy - Hb * .4 + (Math.random() - .5) * Hb;
+    cards.push({ c, x: cx, y: cy + R * .1, tx, ty, t: 0, sz, rot: side * (.06 + Math.random() * .1) });
+    capN++; $('#hv').textContent = String(capN % 40 || 40).padStart(2, '0');
+    const k = 2 + (capN % 3 === 0 ? 2 : 0);
+    for (let j = 0; j < k; j++) parts.push({ t: -j * .12, x0: cx + (Math.random() - .5) * R * .5, y0: cy + R * .1 + Hb * .5 });
+  }
+  function drawCards(dt) {
+    for (let i = cards.length - 1; i >= 0; i--) {
+      const k = cards[i]; k.t += dt / 3.2; if (k.t >= 1) { cards.splice(i, 1); continue; }
+      const e = 1 - Math.pow(1 - Math.min(1, k.t * 1.6), 3), x = k.x + (k.tx - k.x) * e, y = k.y + (k.ty - k.y) * e - k.t * 40, s = k.sz * (1.3 - .45 * e);
+      const a = k.t < .15 ? k.t / .15 : Math.max(0, 1 - (k.t - .15) / .85);
+      cx2.save(); cx2.translate(x, y); cx2.rotate(k.rot * e); cx2.globalAlpha = a * .95;
+      cx2.drawImage(k.c, -s / 2, -s / 2, s, s);
+      cx2.globalAlpha = a; cx2.strokeStyle = '#ffb547'; cx2.lineWidth = 3; cx2.strokeRect(-s / 2, -s / 2, s, s);
+      cx2.fillStyle = `rgba(11,13,24,${.55 * e})`; cx2.fillRect(-s / 2, -s / 2, s, s); cx2.restore();
+    }
+  }
+  function drawCore(dt) {
+    corePulse = Math.max(0, corePulse - dt * 2.2);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt / 1.3; if (p.t < 0) continue; if (p.t >= 1) { parts.splice(i, 1); corePulse = 1; coreSize = Math.min(1.6, coreSize + .012); continue; }
+      const t = p.t, mx = (p.x0 + cx) / 2 + (p.x0 - cx) * .6, my = (p.y0 + coreY) / 2;
+      const x = (1 - t) * (1 - t) * p.x0 + 2 * (1 - t) * t * mx + t * t * cx, y = (1 - t) * (1 - t) * p.y0 + 2 * (1 - t) * t * my + t * t * coreY;
+      cx2.fillStyle = '#4fd6c8'; cx2.globalAlpha = .9; cx2.beginPath(); cx2.arc(x, y, 3.2, 0, 7); cx2.fill(); cx2.globalAlpha = 1;
+    }
+    const r = (W < 600 ? 13 : 17) * coreSize * (1 + corePulse * .25), tt = performance.now() / 1000;
+    cx2.save(); cx2.translate(cx, coreY);
+    const gr = cx2.createRadialGradient(0, 0, 0, 0, 0, r * 4); gr.addColorStop(0, 'rgba(165,150,255,.45)'); gr.addColorStop(1, 'rgba(165,150,255,0)');
+    cx2.fillStyle = gr; cx2.beginPath(); cx2.arc(0, 0, r * 4, 0, 7); cx2.fill();
+    cx2.strokeStyle = 'rgba(165,150,255,.55)'; cx2.lineWidth = 2.5; cx2.beginPath(); cx2.arc(0, 0, r * 2.1, tt % 6.28, tt % 6.28 + 4.2); cx2.stroke();
+    cx2.rotate(Math.PI / 4 + tt * .3); cx2.fillStyle = '#a596ff'; cx2.fillRect(-r * .72, -r * .72, r * 1.44, r * 1.44); cx2.restore();
+    cx2.font = `600 ${W < 600 ? 11 : 12.5}px "JetBrains Mono",monospace`; cx2.textAlign = 'center'; cx2.fillStyle = 'rgba(243,241,250,.7)';
+    cx2.fillText('policy ≤ 2 KiB', cx, coreY + r * 2.1 + 20);
+  }
+  function frame(now) {
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    if (!drag) { rot += vel * dt; vel += (.1 - vel) * dt * .8; }
+    cx2.clearRect(0, 0, W, H); drawCyl(); drawCards(dt); drawCore(dt);
+    nextCap -= dt; if (nextCap <= 0 && !drag) { capture(); nextCap = 1.5; }
+    const yaw = Math.round((((-rot * 180 / Math.PI) % 360) + 540) % 360 - 180); $('#hp').textContent = `yaw ${yaw}° · t 153.4 s`;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  img.onload = () => { size(); if (reduce) { frame(performance.now()); capture(); } else requestAnimationFrame(frame); };
+  img.src = 'assets/pano_hero.jpg';
+  onResize(size);
+  const hero = $('.hero');
+  hero.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; drag = { x: e.clientX, r: rot, t: performance.now() }; });
+  addEventListener('pointermove', e => { if (!drag) return; rot = drag.r + (e.clientX - drag.x) / R; });
+  addEventListener('pointerup', e => { if (!drag) return; const dtm = Math.max(16, performance.now() - drag.t); vel = Math.max(-3, Math.min(3, (e.clientX - drag.x) / R / dtm * 1000 * .3)); drag = null; });
+})();
+
+/* concept diagram */
+(() => {
+  const svg = $('#funnel'), txt = $('#stext');
+  const TEXT = [
+    '<b>See.</b> The agent searches a 360° video for target A, one 512 × 512 view per step. Each view is gone at the next step; only what it chooses to write into its 8 KiB memory, and up to two recalled views per step, stays.',
+    '<b>Keep.</b> A new target B in the same video. The search starts again from 0 s, once with A\'s frozen memory and once with empty memory, so any difference comes from what was kept.',
+    '<b>Distill.</b> After the episode, the agent reads back its whole trajectory and final memory and writes a policy of at most 2 KiB: not where things are, but how to look.',
+    '<b>Transfer.</b> Scene memory is cleared. Only the policy goes into a video the agent has never seen. If the search improves there, the agent learned a way of searching, not an answer.'];
+  let cur = 0, paths = [], groups = [], pts = [];
+  function build() {
+    svg.innerHTML = ''; paths = []; groups = []; pts = [];
+    const ph = narrow(svg);
+    const L = ph ? { vb: [360, 870], A: [180, 96], M: [24, 200, 312, 166], P: [24, 432, 312, 196], B: [180, 762], r: 58, f: 1.25 }
+                 : { vb: [1000, 430], A: [118, 200], M: [246, 120, 232, 160], P: [534, 112, 238, 176], B: [902, 200], r: 84, f: 1 };
+    svg.setAttribute('viewBox', `0 0 ${L.vb[0]} ${L.vb[1]}`);
+    const defs = S('defs', {}, svg);
+    [['ah-a', css('--amber')], ['ah-t', css('--teal')], ['ah-v', css('--violet')], ['ah-r', css('--rose')]].forEach(([id, c]) => {
+      const m = S('marker', { id, viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto-start-reverse' }, defs); S('path', { d: 'M0,0 L10,5 L0,10 Z', fill: c }, m); });
+    const cp = S('clipPath', { id: 'cA' }, defs); S('circle', { cx: L.A[0], cy: L.A[1], r: L.r - 12 }, cp);
+    const cpB = S('clipPath', { id: 'cB' }, defs); S('circle', { cx: L.B[0], cy: L.B[1], r: L.r - 12 }, cpB);
+    const fz = v => v * L.f;
+    // scene A
+    const gA = S('g', {}, svg); groups.push(gA);
+    const thumbs = ['step05', 'step10', 'step17'].map((s, i) => { const im = S('image', { href: `assets/traj/${s}.jpg`, x: L.A[0] - L.r, y: L.A[1] - L.r, width: L.r * 2, height: L.r * 2, 'clip-path': 'url(#cA)', preserveAspectRatio: 'xMidYMid slice', opacity: i ? 0 : 1 }, gA); return im; });
+    S('circle', { cx: L.A[0], cy: L.A[1], r: L.r - 6, fill: 'none', stroke: css('--line'), 'stroke-width': 12 }, gA);
+    const wedge = S('path', { d: `M${L.A[0]} ${L.A[1] - L.r + 6} A${L.r - 6} ${L.r - 6} 0 0 1 ${L.A[0] + (L.r - 6) * Math.sin(Math.PI / 4)} ${L.A[1] - (L.r - 6) * Math.cos(Math.PI / 4)}`, fill: 'none', stroke: css('--amber'), 'stroke-width': 12, 'stroke-linecap': 'round' }, gA);
+    const tA = S('text', { x: L.A[0], y: ph ? L.A[1] - L.r - 14 : L.A[1] + L.r + 30, 'text-anchor': 'middle', 'font-size': fz(15), 'font-weight': 700, fill: css('--fg'), 'font-family': 'Sora' }, gA); tA.textContent = 'Scene A · 360° video';
+    const tA2 = S('text', { x: ph ? L.A[0] - L.r - 12 : L.A[0], y: ph ? L.A[1] + 5 : L.A[1] + L.r + 50, 'text-anchor': ph ? 'end' : 'middle', 'font-size': fz(12.5), 'font-weight': 600, fill: css('--amber'), 'font-family': 'JetBrains Mono' }, gA); tA2.textContent = ph ? '1 view/step' : '1 view / step';
+    // memory card
+    const card = (x, y, w, h, col, title, lines, tag) => {
+      const g = S('g', {}, svg);
+      S('rect', { x, y, width: w, height: h, rx: 16, fill: css('--card'), stroke: col, 'stroke-width': 3 }, g);
+      S('rect', { x, y, width: w, height: fz(34), rx: 16, fill: col }, g); S('rect', { x, y: y + fz(18), width: w, height: fz(16), fill: col }, g);
+      const t = S('text', { x: x + 14, y: y + fz(23), 'font-size': fz(14), 'font-weight': 700, fill: '#0b0d18', 'font-family': 'JetBrains Mono' }, g); t.textContent = title;
+      lines.forEach((l, i) => { const tl = S('text', { x: x + 14, y: y + fz(56) + i * fz(22), 'font-size': fz(12.5), 'font-weight': 500, fill: css('--fg'), 'font-family': 'JetBrains Mono' }, g); tl.textContent = l; });
+      if (tag) { const tg = S('text', { x: x + w - 12, y: y + h - 10, 'text-anchor': 'end', 'font-size': fz(11), 'font-weight': 600, fill: css('--muted'), 'font-family': 'Inter' }, g); tg.textContent = tag; }
+      return g; };
+    groups.push(card(...L.M, css('--teal'), 'memory · 8 KiB', ph ? ['t≈272 s: escalator, east side', 'arcade sign left of escalator', 'not yet checked: 2nd floor'] : ['t≈272 s: escalator, east', 'arcade sign, left side', 'unchecked: 2nd floor'], 'illustrative'));
+    groups.push(card(...L.P, css('--violet'), 'policy · ≤ 2 KiB', ph ? ['1. sweep 4 directions at', '\u00a0\u00a0\u00a0coarse times first', '2. say "visible?" first', '3. once seen, center & stop'] : ['1. sweep 4 directions,', '\u00a0\u00a0\u00a0coarse times first', '2. say "visible?" first', '3. once seen, center, stop'], 'illustrative'));
+    // scene B
+    const gB = S('g', {}, svg); groups.push(gB);
+    S('image', { href: 'assets/C015_sft_submission.jpg', x: L.B[0] - L.r, y: L.B[1] - L.r, width: L.r * 2, height: L.r * 2, 'clip-path': 'url(#cB)', preserveAspectRatio: 'xMidYMid slice' }, gB);
+    S('circle', { cx: L.B[0], cy: L.B[1], r: L.r - 6, fill: 'none', stroke: css('--rose'), 'stroke-width': 12, 'stroke-dasharray': '18 10' }, gB);
+    const tB = S('text', { x: L.B[0], y: L.B[1] + L.r + 30, 'text-anchor': 'middle', 'font-size': fz(15), 'font-weight': 700, fill: css('--fg'), 'font-family': 'Sora' }, gB); tB.textContent = 'New video';
+    const tB2 = S('text', { x: L.B[0], y: L.B[1] + L.r + 50, 'text-anchor': 'middle', 'font-size': fz(12.5), 'font-weight': 600, fill: css('--rose'), 'font-family': 'JetBrains Mono' }, gB); tB2.textContent = 'scene memory: 0 bytes';
+    // arrows
+    const arrow = (d, col, mk, lab, lx, ly, anchor = 'middle') => { const g = S('g', {}, svg); const p = S('path', { d, fill: 'none', stroke: col, 'stroke-width': 8, 'stroke-linecap': 'round', 'marker-end': `url(#${mk})` }, g); paths.push(p);
+      if (lab) { const t = S('text', { x: lx, y: ly, 'text-anchor': anchor, 'font-size': fz(12.5), 'font-weight': 600, fill: col, 'font-family': 'JetBrains Mono', 'paint-order': 'stroke', stroke: css('--card'), 'stroke-width': 5 }, g); t.textContent = lab; } return g; };
+    let ar;
+    if (ph) ar = [
+      arrow(`M180 ${L.A[1] + L.r + 4} V ${L.M[1] - 10}`, css('--amber'), 'ah-a', 'write', 194, L.A[1] + L.r + 28, 'start'),
+      arrow(`M${L.M[0] + L.M[2] + 6} ${L.M[1] + 40} C 352 ${L.M[1] + 10}, 352 ${L.A[1]}, ${L.A[0] + L.r + 6} ${L.A[1] + 14}`, css('--teal'), 'ah-t', 'target B', 244, L.A[1] + 70, 'start'),
+      arrow(`M180 ${L.M[1] + L.M[3] + 4} V ${L.P[1] - 10}`, css('--violet'), 'ah-v', 'distill', 194, L.M[1] + L.M[3] + 40, 'start'),
+      arrow(`M180 ${L.P[1] + L.P[3] + 4} V ${L.B[1] - L.r - 10}`, css('--rose'), 'ah-r', 'transfer', 194, L.P[1] + L.P[3] + 30, 'start')];
+    else ar = [
+      arrow(`M${L.A[0] + L.r + 4} ${L.A[1]} H ${L.M[0] - 12}`, css('--amber'), 'ah-a', 'write', (L.A[0] + L.r + L.M[0]) / 2, L.A[1] - 14),
+      arrow(`M${L.M[0] + 60} ${L.M[1] - 6} C ${L.M[0] + 40} 30, ${L.A[0] + 30} 30, ${L.A[0] + 20} ${L.A[1] - L.r - 8}`, css('--teal'), 'ah-t', 'new target B, same video', (L.M[0] + L.A[0]) / 2 + 20, 40),
+      arrow(`M${L.M[0] + L.M[2] + 4} ${L.A[1]} H ${L.P[0] - 12}`, css('--violet'), 'ah-v', 'distill', (L.M[0] + L.M[2] + L.P[0]) / 2, L.A[1] - 14),
+      arrow(`M${L.P[0] + L.P[2] + 4} ${L.B[1]} H ${L.B[0] - L.r - 12}`, css('--rose'), 'ah-r', 'transfer', (L.P[0] + L.P[2] + L.B[0] - L.r) / 2, L.B[1] - 14)];
+    groups.push(...ar);
+    // which groups light up for each stage: [A, M, P, B, a1, a2, a3, a4]
+    build.on = [[0, 1, 4], [0, 1, 5], [1, 2, 6], [2, 3, 7]];
+    const ptG = S('g', {}, svg); pts = [0, 1, 2, 3].map(() => S('circle', { r: 6, fill: css('--fg'), opacity: 0 }, ptG));
+    build.thumbs = thumbs; build.wedge = wedge; build.L = L;
+    set(cur, true);
+  }
+  function set(s, now) {
+    cur = s; $$('.stab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === s)));
+    txt.innerHTML = TEXT[s];
+    groups.forEach((g, i) => { g.style.transition = now ? 'none' : 'opacity .5s'; g.style.opacity = build.on[s].includes(i) ? 1 : .22; });
+  }
+  $$('.stab').forEach(b => b.addEventListener('click', () => { set(+b.dataset.s); auto = false; }));
+  let auto = true, t0 = 0, lastSwitch = 0;
+  function tick(now) {
+    const t = now / 1000;
+    if (auto && t - lastSwitch > 5.5 && svg.getBoundingClientRect().top < innerHeight && svg.getBoundingClientRect().bottom > 0) { lastSwitch = t; if (t0) set((cur + 1) % 4); t0 = 1; }
+    // particles on the active arrow
+    const p = paths[[0, 1, 2, 3][cur]];
+    if (p) { const len = p.getTotalLength(); pts.forEach((c, i) => { const u = ((t * .45 + i / 4) % 1); const q = p.getPointAtLength(u * len); c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); c.setAttribute('opacity', Math.sin(u * Math.PI) * .9); c.setAttribute('fill', p.getAttribute('stroke')); }); }
+    // ephemeral thumbnails inside scene A
+    if (build.thumbs) { const k = (t / 1.6) % 3; build.thumbs.forEach((im, i) => { const d = Math.min(Math.abs(k - i), 3 - Math.abs(k - i)); im.setAttribute('opacity', Math.max(0, 1 - d * 1.4).toFixed(2)); });
+      const L = build.L; build.wedge.setAttribute('transform', `rotate(${(t * 40) % 360} ${L.A[0]} ${L.A[1]})`); }
+    if (!reduce) requestAnimationFrame(tick);
+  }
+  build(); requestAnimationFrame(tick);
+  onResize(build);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', build);
+  onView($('#ladder'), () => $$('#ladder .bar i').forEach((b, i) => { b.style.transitionDelay = i * .25 + 's'; b.style.width = b.dataset.w + '%'; }));
+})();
+
+/* counters */
+$$('[data-count]').forEach(el => onView(el, () => { const n = +el.dataset.count, t0 = performance.now(); if (reduce) return;
+  const f = now => { const k = Math.min(1, (now - t0) / 1400), v = Math.round(n * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString('en-US'); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, .6));
+
+/* memory chart */
+(() => {
+  const svg = $('#memfx'); let mode = 'model';
+  function draw() {
+    svg.innerHTML = ''; const ph = narrow(svg.parentElement), F = ph ? 1.6 : 1;
+    const W = 480, H = mode === 'model' ? (ph ? 380 : 270) : (ph ? 360 : 260); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const fg = css('--fg'), mu = css('--muted'), ln = css('--line'), te = css('--teal'), am = css('--amber'), vi = css('--violet'), ro = css('--rose');
+    const tx = (x, y, s, a = {}) => { const t = S('text', Object.assign({ x, y, 'font-size': 13 * F, 'font-weight': 600, fill: mu, 'font-family': 'Inter' }, a), svg); t.textContent = s; return t; };
+    if (mode === 'model') {
+      const rows = [['Gemini', 50.0, 48.8], ['Qwen', 17.4, 20.9], ['DeepSeek', 9.7, 11.2]];
+      const x0 = ph ? 14 : 110, x1 = W - 30, X = v => x0 + v / 60 * (x1 - x0), top = ph ? 124 : 54, step = ph ? 90 : 66;
+      [0, 20, 40, 60].forEach(v => { S('line', { x1: X(v), x2: X(v), y1: top - 26, y2: H - 30, stroke: ln, 'stroke-width': 1.5 }, svg); tx(X(v), H - 8, v, { 'text-anchor': 'middle', 'font-family': 'JetBrains Mono' }); });
+      S('circle', { cx: x0 + 6, cy: 16, r: 7, fill: 'none', stroke: mu, 'stroke-width': 3 }, svg); tx(x0 + 20, 21, 'empty memory');
+      S('circle', { cx: x0 + (ph ? 6 : 170), cy: ph ? 50 : 16, r: 7, fill: te }, svg); tx(x0 + (ph ? 20 : 184), ph ? 57 : 21, "with A's memory");
+      rows.forEach(([n, a, b], i) => { const y = top + i * step;
+        tx(ph ? x0 : x0 - 14, ph ? y - 20 : y + 5, n, { 'text-anchor': ph ? 'start' : 'end', fill: fg, 'font-weight': 700 });
+        const ln2 = S('line', { x1: X(a), x2: X(a), y1: y, y2: y, stroke: b > a ? te : ro, 'stroke-width': 8, 'stroke-linecap': 'round' }, svg);
+        S('circle', { cx: X(a), cy: y, r: 8, fill: css('--card'), stroke: mu, 'stroke-width': 3 }, svg);
+        const c = S('circle', { cx: X(a), cy: y, r: 8, fill: te }, svg);
+        const d = (b - a); const lab = tx(X(Math.max(a, b)) + 16, y + 5, (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1), { fill: b > a ? te : ro, 'font-family': 'JetBrains Mono', 'font-weight': 700, opacity: 0 });
+        setTimeout(() => { [ln2, c].forEach(e => e.style.transition = 'all 1s cubic-bezier(.2,.8,.2,1)'); ln2.setAttribute('x2', X(b)); c.setAttribute('cx', X(b)); lab.style.transition = 'opacity .5s 1s'; lab.setAttribute('opacity', 1); }, 200 + i * 150);
+      });
+    } else {
+      const rows = [['B before A', -15.4], ['B overlaps A', 5.2], ['B after A', 4.8]];
+      const x0 = ph ? 14 : 130, x1 = W - 20, X = v => x0 + (v + 20) / 30 * (x1 - x0), top = ph ? 112 : 40, step = ph ? 88 : 66;
+      [-20, -10, 0, 10].forEach(v => { S('line', { x1: X(v), x2: X(v), y1: top - 22, y2: H - 30, stroke: v ? ln : mu, 'stroke-width': v ? 1.5 : 2.5 }, svg); tx(X(v), H - 8, (v > 0 ? '+' : '') + v, { 'text-anchor': 'middle', 'font-family': 'JetBrains Mono' }); });
+      tx(x0, 20, ph ? 'Gemini: change with' : "Gemini: score change with A's memory", { fill: fg }); if (ph) tx(x0, 46, "A's memory", { fill: fg });
+      rows.forEach(([n, v], i) => { const y = top + 14 + i * step;
+        tx(ph ? x0 : x0 - 14, ph ? y - 22 : y + 5, n, { 'text-anchor': ph ? 'start' : 'end', fill: fg, 'font-weight': 700 });
+        const r = S('rect', { x: X(0), y: y - 12, width: 0, height: 24, rx: 6, fill: v > 0 ? te : ro }, svg);
+        const lab = tx(v > 0 ? X(v) + 10 : X(v) - 10, y + 5, (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1), { 'text-anchor': v > 0 ? 'start' : 'end', fill: v > 0 ? te : ro, 'font-family': 'JetBrains Mono', 'font-weight': 700, opacity: 0 });
+        if (v < 0 && X(v) - 10 < 50) { lab.setAttribute('x', X(v) + 10); lab.setAttribute('text-anchor', 'start'); lab.setAttribute('fill', '#fff'); }
+        setTimeout(() => { r.style.transition = 'all 1s cubic-bezier(.2,.8,.2,1)'; r.setAttribute('x', Math.min(X(0), X(v))); r.setAttribute('width', Math.abs(X(v) - X(0))); lab.style.transition = 'opacity .5s 1s'; lab.setAttribute('opacity', 1); }, 200 + i * 150);
+      });
+    }
+  }
+  $$('#memSeg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.v; $$('#memSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); }));
+  onView(svg, draw, .3); onResize(draw);
+})();
+
+/* training curve */
+(() => {
+  const svg = $('#curve');
+  function draw() {
+    svg.innerHTML = ''; const ph = narrow(svg.parentElement), F = ph ? 1.45 : 1, W = 480, H = ph ? 340 : 270; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const P = [['Grounded SFT', 13.4], ['DAgger', 19.5], ['ReST 1', 22.0], ['ReST 2', 25.6]];
+    const x0 = 40, x1 = W - 30, X = i => x0 + 20 + i * (x1 - x0 - 40) / 3, Y = v => (H - 56) - v / 30 * (H - 124);
+    const mu = css('--muted'), ln = css('--line'), vi = css('--violet'), am = css('--amber');
+    const tx = (x, y, s, a = {}) => { const t = S('text', Object.assign({ x, y, 'font-size': 13 * F, 'font-weight': 600, fill: mu, 'font-family': 'Inter' }, a), svg); t.textContent = s; return t; };
+    tx(0, 18, 'Score / 100 after each training stage', { fill: css('--fg'), 'font-weight': 700 });
+    [0, 10, 20, 30].forEach(v => { S('line', { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: ln, 'stroke-width': 1.5 }, svg); tx(x0 - 8, Y(v) + 5, v, { 'text-anchor': 'end', 'font-family': 'JetBrains Mono' }); });
+    S('rect', { x: x0, y: Y(7.5), width: x1 - x0, height: Y(5) - Y(7.5), fill: am, opacity: .35, rx: 3 }, svg);
+    tx(x1, Y(7.5) - 8, 'held-out videos: 5–7.5', { 'text-anchor': 'end', fill: am, 'font-weight': 700 });
+    const d = P.map((p, i) => `${i ? 'L' : 'M'}${X(i)},${Y(p[1])}`).join(' ');
+    const path = S('path', { d, fill: 'none', stroke: vi, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+    P.forEach(([n, v], i) => { S('circle', { cx: X(i), cy: Y(v), r: 7, fill: vi }, svg); tx(X(i), Y(v) - 14, v.toFixed(1), { 'text-anchor': 'middle', fill: vi, 'font-family': 'JetBrains Mono', 'font-weight': 700 });
+      tx(X(i), H - 14, ph ? n.replace('Grounded ', '') : n, { 'text-anchor': 'middle', 'font-size': (ph ? 12 : 12.5) * F }); });
+    tx(0, 44, '● training videos', { fill: vi, 'font-weight': 700 });
+    requestAnimationFrame(() => { path.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.65,0,.25,1)'; path.style.strokeDashoffset = 0; });
+  }
+  onView(svg, draw, .3); onResize(draw);
+})();
+
+/* interactive search */
+(() => {
+  const TARGETS = [
+    { id: 'C009', img: 'assets/C009.jpg', label: 'Seated statue', t: 103, yaw: 94, pitch: 14, zoom: 1.3, box: [418, 316, 762, 754], desc: 'The pale stone statue of a seated woman holding up one knee, with one foot extended forward.' },
+    { id: 'C010', img: 'assets/C010.jpg', label: 'Leaning statue', t: 153.4, yaw: -90, pitch: 0, zoom: 1.19, box: [362, 48, 726, 954], desc: 'The stone statue of a curly-haired standing man leaning forward, one hand resting on a stone pillar.' },
+    { id: 'C012', img: 'assets/C012.jpg', label: 'Stone relief', t: 270.4, yaw: -37, pitch: 0, zoom: 2.0, box: [558, 380, 1022, 824], desc: 'The rectangular pale stone relief with a row of raised human figures.' },
+  ];
+  const PANOS = { '103': 'assets/pano_103.jpg', '153.4': 'assets/pano_153.jpg', '270.4': 'assets/pano_270.jpg' };
+  const D = Math.PI / 180, OUT = 512, BUDGET = 40, HINT = 'Submit when the target is in view. Full credit needs at least half of the target box in view, plus the target centered or zoom of at least 2×.';
+  const view = $('#view'), vctx = view.getContext('2d'), mini = $('#mini'), mctx = mini.getContext('2d'), img = vctx.createImageData(OUT, OUT), cache = {};
+  let st, target = TARGETS[0], pano = null, raf = 0, live = 0;
+  const fresh = () => ({ t: 103, yaw: 0, pitch: 0, zoom: 1, step: 0, done: false });
+  st = fresh();
+  function basis(yaw, pitch) { const y = yaw * D, p = pitch * D, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p); return { f: [sy * cp, sp, cy * cp], r: [cy, 0, -sy], u: [-sy * sp, cp, -cy * sp] }; }
+  const tanHalf = z => 1 / z;
+  function loadPano(t) {
+    if (cache[t]) return Promise.resolve(cache[t]);
+    return new Promise((res, rej) => { const im = new Image(); im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      const sm = document.createElement('canvas'); sm.width = mini.width; sm.height = mini.height; sm.getContext('2d').drawImage(im, 0, 0, sm.width, sm.height);
+      cache[t] = { w: im.width, h: im.height, data: x.getImageData(0, 0, im.width, im.height).data, small: sm }; res(cache[t]); }; im.onerror = rej; im.src = PANOS[t]; });
+  }
+  function render() {
+    raf = 0; if (!pano) return;
+    const { f, r, u } = basis(st.yaw + live, st.pitch), th = tanHalf(st.zoom), W = pano.w, H = pano.h, src = pano.data, dst = img.data; let k = 0;
+    for (let j = 0; j < OUT; j++) { const y = (.5 - (j + .5) / OUT) * 2 * th;
+      for (let i = 0; i < OUT; i++) { const x = ((i + .5) / OUT - .5) * 2 * th;
+        const dx = r[0] * x + u[0] * y + f[0], dy = r[1] * x + u[1] * y + f[1], dz = r[2] * x + u[2] * y + f[2], n = Math.hypot(dx, dy, dz);
+        const lon = Math.atan2(dx, dz), lat = Math.asin(dy / n); let px = (lon / (2 * Math.PI) + .5) * W - .5, py = (.5 - lat / Math.PI) * H - .5;
+        let x0 = Math.floor(px), y0 = Math.floor(py); const fx = px - x0, fy = py - y0; let x1 = x0 + 1, y1 = Math.min(y0 + 1, H - 1); y0 = Math.max(y0, 0); x0 = (x0 + W) % W; x1 = x1 % W;
+        const a = (y0 * W + x0) * 4, b = (y0 * W + x1) * 4, c = (y1 * W + x0) * 4, e = (y1 * W + x1) * 4;
+        for (let ch = 0; ch < 3; ch++) dst[k + ch] = (src[a + ch] * (1 - fx) + src[b + ch] * fx) * (1 - fy) + (src[c + ch] * (1 - fx) + src[e + ch] * fx) * fy;
+        dst[k + 3] = 255; k += 4; } }
+    vctx.putImageData(img, 0, 0); if (st.done && st.overlay) drawOverlay(st.overlay); drawMini(); hud();
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(render); };
+  function drawMini() {
+    const W = mini.width, H = mini.height; mctx.clearRect(0, 0, W, H); mctx.drawImage(pano.small, 0, 0);
+    const { f, r, u } = basis(st.yaw + live, st.pitch), th = tanHalf(st.zoom), pts = [];
+    const edge = (a, b) => { for (let s = 0; s <= 24; s++) { const q = s / 24; pts.push([a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]); } };
+    edge([-1, 1], [1, 1]); edge([1, 1], [1, -1]); edge([1, -1], [-1, -1]); edge([-1, -1], [-1, 1]);
+    mctx.lineWidth = 5; mctx.strokeStyle = '#ffb547'; mctx.shadowColor = 'rgba(0,0,0,.6)'; mctx.shadowBlur = 4; mctx.beginPath(); let prev = null;
+    for (const [a, b] of pts) { const x = a * th, y = b * th, dx = r[0] * x + u[0] * y + f[0], dy = r[1] * x + u[1] * y + f[1], dz = r[2] * x + u[2] * y + f[2];
+      const lon = Math.atan2(dx, dz), lat = Math.asin(dy / Math.hypot(dx, dy, dz)), X = (lon / (2 * Math.PI) + .5) * W, Y = (.5 - lat / Math.PI) * H;
+      if (!prev || Math.abs(X - prev[0]) > W / 2) mctx.moveTo(X, Y); else mctx.lineTo(X, Y); prev = [X, Y]; }
+    mctx.stroke(); mctx.shadowBlur = 0;
+  }
+  function hud() {
+    $('#hudStep').textContent = `Step ${st.step} / ${BUDGET}`; const yaw = ((st.yaw + live + 540) % 360) - 180;
+    $('#hudPose').textContent = `t ${st.t.toFixed(1)} s · yaw ${Math.round(yaw)}° · ${st.zoom}×`;
+    $$('[data-zoom]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.zoom === st.zoom)));
+    $$('[data-seek]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.seek === st.t)));
+    $$('[data-look],[data-zoom],[data-seek],#finish').forEach(b => b.disabled = st.done);
+  }
+  const logEl = $('#log');
+  function log(call, note) { const d = document.createElement('div'); d.innerHTML = `<b>${String(st.step).padStart(2, '0')}</b> ${call}${note ? `  — ${note}` : ''}`; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
+  function spend(call, note) { st.step++; log(call, note); if (st.step >= BUDGET && !st.done) submit(true); }
+  async function seek(t) { $('#loading').hidden = false; try { pano = await loadPano(String(t)); } catch (e) { $('#loading').textContent = 'Could not load the 360° frame.'; return; } $('#loading').hidden = true; st.t = t; schedule(); }
+  function refRays(T) { const b = basis(T.yaw, T.pitch), th = tanHalf(T.zoom), Sz = 1024, [x0, y0, x1, y1] = T.box, pts = [];
+    const pt = (px, py) => { const x = (px / Sz - .5) * 2 * th, y = (.5 - py / Sz) * 2 * th; return [b.r[0] * x + b.u[0] * y + b.f[0], b.r[1] * x + b.u[1] * y + b.f[1], b.r[2] * x + b.u[2] * y + b.f[2]]; };
+    const N = 8; for (let s = 0; s < N; s++) pts.push(pt(x0 + (x1 - x0) * s / N, y0)); for (let s = 0; s < N; s++) pts.push(pt(x1, y0 + (y1 - y0) * s / N));
+    for (let s = 0; s < N; s++) pts.push(pt(x1 - (x1 - x0) * s / N, y1)); for (let s = 0; s < N; s++) pts.push(pt(x0, y1 - (y1 - y0) * s / N));
+    return { poly: pts, center: pt((x0 + x1) / 2, (y0 + y1) / 2) }; }
+  function project(d, b, th) { const z = d[0] * b.f[0] + d[1] * b.f[1] + d[2] * b.f[2]; if (z <= 1e-6) return null; const x = (d[0] * b.r[0] + d[1] * b.r[1] + d[2] * b.r[2]) / z, y = (d[0] * b.u[0] + d[1] * b.u[1] + d[2] * b.u[2]) / z; return [.5 + x / (2 * th), .5 - y / (2 * th)]; }
+  const area = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+  function clip(P) { const E = [[p => p[0] >= 0, (p, q) => { const t = (0 - p[0]) / (q[0] - p[0]); return [0, p[1] + t * (q[1] - p[1])]; }], [p => p[0] <= 1, (p, q) => { const t = (1 - p[0]) / (q[0] - p[0]); return [1, p[1] + t * (q[1] - p[1])]; }],
+      [p => p[1] >= 0, (p, q) => { const t = (0 - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), 0]; }], [p => p[1] <= 1, (p, q) => { const t = (1 - p[1]) / (q[1] - p[1]); return [p[0] + t * (q[0] - p[0]), 1]; }]];
+    let out = P; for (const [inside, cut] of E) { const inp = out; out = []; if (!inp.length) break; for (let i = 0; i < inp.length; i++) { const cur = inp[i], prv = inp[(i + inp.length - 1) % inp.length]; if (inside(cur)) { if (!inside(prv)) out.push(cut(prv, cur)); out.push(cur); } else if (inside(prv)) out.push(cut(prv, cur)); } } return out; }
+  function scoreView() { const T = target, b = basis(st.yaw, st.pitch), th = tanHalf(st.zoom), R = refRays(T), P = R.poly.map(d => project(d, b, th));
+    if (P.some(p => !p)) return { s: 0, frac: 0, P: null }; const frac = area(clip(P)) / Math.max(area(P), 1e-9), c = project(R.center, b, th); let s = 0;
+    if (frac >= .5) s = (st.zoom >= 2 || (c[0] >= .375 && c[0] <= .625 && c[1] >= .375 && c[1] <= .625)) ? 1 : .5; return { s, frac, P }; }
+  function drawOverlay(o) { if (!o.P) return; vctx.save(); vctx.lineWidth = 5; vctx.strokeStyle = o.s === 1 ? '#6fd38a' : o.s === .5 ? '#ffc35c' : '#ff8a5c'; vctx.setLineDash([12, 8]); vctx.beginPath();
+    o.P.forEach((p, i) => { const X = p[0] * OUT, Y = p[1] * OUT; i ? vctx.lineTo(X, Y) : vctx.moveTo(X, Y); }); vctx.closePath(); vctx.stroke(); vctx.setLineDash([]); vctx.strokeStyle = 'rgba(255,255,255,.6)'; vctx.lineWidth = 2; vctx.strokeRect(.375 * OUT, .375 * OUT, .25 * OUT, .25 * OUT); vctx.restore(); }
+  function submit(auto) { const res = $('#result'); if (!auto) spend('finish()'); st.done = true;
+    if (st.t !== target.t) { st.overlay = null; res.innerHTML = `<span class="score sc0">—</span>Submitted at ${st.t.toFixed(1)} s. The annotated box for <b>${target.label.toLowerCase()}</b> is stored only at ${target.t} s in this demo, so seek there to be scored.`; }
+    else { const o = scoreView(); st.overlay = o; const cls = o.s === 1 ? 'sc1' : o.s === .5 ? 'sc05' : 'sc0', t = o.s === .5 ? '½' : String(o.s);
+      const why = o.s === 1 ? (st.zoom >= 2 ? 'At least half visible at 2× or more.' : 'At least half visible and centered.') : o.s === .5 ? 'Visible but off-center. Center it or zoom to 2× for full credit.' : (o.frac > 0 ? `Only ${Math.round(o.frac * 100)}% of the target box is in view.` : 'The target is not in this view.');
+      res.innerHTML = `<span class="score ${cls}">${t}</span>${why} <span style="color:var(--muted)">Used ${st.step} of ${BUDGET} steps. The dashed outline is the annotated box.</span>`; }
+    if (auto) log('auto-submit', 'budget used up'); schedule(); }
+  function reset() { st = fresh(); logEl.innerHTML = ''; $('#result').textContent = HINT; log('episode start', 't=103.0 s, yaw 0°, zoom 1×'); st.step = 0; seek(103); }
+  const tw = $('#targets');
+  TARGETS.forEach(T => { const b = document.createElement('button'); b.className = 'tgt'; b.type = 'button';
+    b.innerHTML = `<img src="${T.img}" alt="Reference image: ${T.label}" width="512" height="512"><span>${T.label}</span>`;
+    b.addEventListener('click', () => { target = T; sync(); reset(); }); tw.appendChild(b); T.btn = b; });
+  function sync() { TARGETS.forEach(T => T.btn.setAttribute('aria-pressed', String(T === target))); $('#desc').textContent = target.desc; }
+  $$('[data-look]').forEach(b => b.addEventListener('click', () => { if (st.done) return; const dir = b.dataset.look, g = +$('#deg').value;
+    if (dir === 'left') st.yaw -= g; if (dir === 'right') st.yaw += g; if (dir === 'up') st.pitch = Math.min(90, st.pitch + g); if (dir === 'down') st.pitch = Math.max(-90, st.pitch - g);
+    spend(`look(direction="${dir}", degrees=${g})`); schedule(); }));
+  $$('[data-zoom]').forEach(b => b.addEventListener('click', () => { if (st.done) return; st.zoom = +b.dataset.zoom; spend(`zoom(level=${st.zoom})`); schedule(); }));
+  $$('[data-seek]').forEach(b => b.addEventListener('click', () => { if (st.done) return; const t = +b.dataset.seek; spend(`seek(seconds=${t})`); seek(t); }));
+  $('#finish').addEventListener('click', () => { if (!st.done) submit(false); });
+  $('#reset').addEventListener('click', reset);
+  const scr = $('#screen'); scr.tabIndex = 0;
+  scr.addEventListener('keydown', e => { const m = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]; if (m) { e.preventDefault(); document.querySelector(`[data-look="${m}"]`).click(); } });
+  // drag to turn: the preview follows the finger; release spends one look() rounded to 10°
+  let dg = null;
+  scr.addEventListener('pointerdown', e => { if (st.done || !pano) return; dg = { x: e.clientX }; scr.setPointerCapture(e.pointerId); });
+  scr.addEventListener('pointermove', e => { if (!dg) return; const fov = 2 * Math.atan(1 / st.zoom) / D; live = -(e.clientX - dg.x) / scr.clientWidth * fov; schedule(); });
+  scr.addEventListener('pointerup', () => { if (!dg) return; dg = null; const g = Math.round(Math.abs(live) / 10) * 10; const dir = live < 0 ? 'left' : 'right'; live = 0;
+    if (g > 0) { st.yaw += dir === 'left' ? -g : g; spend(`look(direction="${dir}", degrees=${g})`); } schedule(); });
+  sync(); reset();
+})();
+
+/* replay */
+(() => {
+  const SQ = [{"p":{"yaw":0,"time":0},"v":"no","c":["seek",{"seconds":53.4}]},{"p":{"yaw":0,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":53.4},"v":"no","c":["seek",{"seconds":272.6}]},{"p":{"yaw":-90,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":272.6},"v":"no","c":["seek",{"seconds":493.8}]},{"p":{"yaw":-180,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":493.8},"v":"no","c":["seek",{"seconds":715.0}]},{"p":{"yaw":90,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":715.0},"v":"no","c":["seek",{"seconds":936.2}]},{"p":{"yaw":0,"time":936.2},"v":"yes","c":["look",{"direction":"left","degrees":34}]},{"p":{"yaw":-34,"time":936.2},"v":"yes","c":["finish",{}]}];
+  const DUR = 2049.2, N = SQ.length, src = i => `assets/traj/step${String(i).padStart(2, '0')}.jpg`;
+  let i = 0, timer = 0; SQ.forEach((_, k) => { const im = new Image(); im.src = src(k); });
+  const film = $('#film');
+  SQ.forEach((s, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Step ${k + 1}`); b.innerHTML = `<img src="${src(k)}" alt="" loading="lazy">`; b.addEventListener('click', () => { stop(); show(k); }); film.appendChild(b); });
+  const ax = $('#axis'), X = t => 20 + 560 * t / DUR;
+  const ph = narrow(ax), F = ph ? 1.8 : 1, LY = ph ? 48 : 36; if (ph) ax.setAttribute('viewBox', '0 0 600 92');
+  S('line', { x1: 20, y1: LY, x2: 580, y2: LY, stroke: 'var(--line)', 'stroke-width': ph ? 12 : 8, 'stroke-linecap': 'round' }, ax);
+  const prog = S('line', { x1: 20, y1: LY, x2: 20, y2: LY, stroke: 'var(--amber)', 'stroke-width': ph ? 12 : 8, 'stroke-linecap': 'round' }, ax);
+  (ph ? [0, 1000, 2000] : [0, 500, 1000, 1500, 2000]).forEach(t => { const tx = S('text', { x: X(t), y: ph ? 88 : 64, 'text-anchor': t === 0 ? 'start' : t === 2000 ? 'end' : 'middle', 'font-size': 12 * F, 'font-weight': 600, fill: 'var(--muted)', 'font-family': 'JetBrains Mono' }, ax); tx.textContent = t + ' s'; });
+  const times = [...new Set(SQ.map(s => s.p.time))];
+  const dots = times.map(t => S('circle', { cx: X(t), cy: LY, r: ph ? 9 : 6, fill: 'var(--card)', stroke: 'var(--muted)', 'stroke-width': 3 }, ax));
+  const cap = S('text', { x: 20, y: ph ? 22 : 14, 'font-size': 12 * F, 'font-weight': 600, fill: 'var(--muted)', 'font-family': 'Inter' }, ax); cap.textContent = 'Video time probed by the agent';
+  const fmt = c => `<tool_call> ${c[0]}(${Object.entries(c[1]).map(([k, v]) => `${k}=${typeof v === 'string' ? `"${v}"` : v}`).join(', ')})`;
+  function show(k) {
+    const prev = i; i = Math.max(0, Math.min(N - 1, k)); const s = SQ[i];
+    const g = $('#rpGhost'); g.src = src(prev); g.style.transition = 'none'; g.style.opacity = .9; g.style.filter = 'none';
+    $('#rpImg').src = src(i); $('#rpImg').style.opacity = 0; requestAnimationFrame(() => { $('#rpImg').style.transition = 'opacity .5s'; $('#rpImg').style.opacity = 1; g.style.transition = 'opacity .9s, filter .9s'; g.style.opacity = 0; g.style.filter = 'blur(6px) saturate(.3)'; });
+    $('#rpStep').textContent = `Step ${i + 1} / 40`; const yaw = ((s.p.yaw + 540) % 360) - 180; $('#rpPose').textContent = `t ${s.p.time.toFixed(1)} s · yaw ${Math.round(yaw)}° · 1×`;
+    const yes = s.v === 'yes'; $('#rpBadge').textContent = `Target visible: ${s.v}`; $('#rpBadge').className = 'rp-badge' + (yes ? ' yes' : '');
+    $('#rpSaid').textContent = `Target visible: ${s.v}`; $('#rpSaid').className = 'said' + (yes ? ' yes' : ''); $('#rpCall').textContent = fmt(s.c); $('#rpRange').value = i;
+    film.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    prog.setAttribute('x2', X(s.p.time));
+    dots.forEach((d, j) => { const t = times[j], cur = t === s.p.time, seen = t <= s.p.time; d.setAttribute('fill', cur ? 'var(--amber)' : seen ? 'var(--muted)' : 'var(--card)'); d.setAttribute('r', (cur ? 9 : 6) * (ph ? 1.5 : 1)); d.setAttribute('stroke', cur ? 'var(--amber)' : 'var(--muted)'); });
+  }
+  function stop() { clearInterval(timer); timer = 0; $('#rpPlay').textContent = '▶ Play'; }
+  function play() { if (timer) return stop(); if (i >= N - 1) show(0); $('#rpPlay').textContent = '❚❚ Pause'; timer = setInterval(() => { if (i >= N - 1) return stop(); show(i + 1); }, 1100); }
+  $('#rpPlay').addEventListener('click', play); $('#rpPrev').addEventListener('click', () => { stop(); show(i - 1); }); $('#rpNext').addEventListener('click', () => { stop(); show(i + 1); });
+  $('#rpRange').addEventListener('input', e => { stop(); show(+e.target.value); });
+  show(0);
+  if (!reduce) onView($('.rp-screen'), () => { if (!timer) play(); }, .5);
+  $('#copyBib').addEventListener('click', () => { const t = $('#bib').textContent, msg = $('#copyMsg');
+    const sel = () => { const r = document.createRange(); r.selectNodeContents($('#bib')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Selected. Press Ctrl/Cmd + C to copy.'; };
+    try { navigator.clipboard.writeText(t).then(() => { msg.textContent = 'Copied.'; }, sel); } catch (e) { sel(); } });
+})();
+</script>
