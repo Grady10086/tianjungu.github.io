@@ -4404,41 +4404,25 @@ main {
   white-space: nowrap;
 }
 
-/* Blog band: a deliberate dark stage in both themes */
+/* Blog band: a tinted band in the site's own blue-teal palette */
 .section-writing {
-  --ink: #F4F9FF;
-  --muted: rgba(232, 240, 250, 0.74);
-  --soft-line: rgba(255, 255, 255, 0.16);
-  --maui: #7CCAD9;
-  --marina: #A3C8EA;
-  --paper: #1E2738;
-  --shadow: rgba(0, 0, 0, 0.5);
-  color: var(--ink);
   background:
-    radial-gradient(700px 420px at 85% 0%, rgba(124, 202, 217, 0.18), transparent 70%),
-    radial-gradient(600px 380px at 5% 100%, rgba(120, 150, 230, 0.16), transparent 70%),
-    linear-gradient(160deg, #1A2232 0%, #141B28 60%, #10262E 100%);
-  border-top: 0;
+    radial-gradient(720px 400px at 88% 0%, color-mix(in srgb, var(--sky) 22%, transparent), transparent 70%),
+    radial-gradient(620px 360px at 4% 100%, color-mix(in srgb, var(--maui) 12%, transparent), transparent 70%),
+    color-mix(in srgb, var(--paper) 92%, var(--canvas));
+  border-top: 1px solid var(--soft-line);
+  border-bottom: 1px solid var(--soft-line);
 }
 
 :root[data-theme="dark"] .section-writing {
   background:
-    radial-gradient(700px 420px at 85% 0%, rgba(124, 202, 217, 0.16), transparent 70%),
-    radial-gradient(600px 380px at 5% 100%, rgba(120, 150, 230, 0.14), transparent 70%),
-    linear-gradient(160deg, #182131 0%, #121926 60%, #0F242B 100%);
+    radial-gradient(720px 400px at 88% 0%, color-mix(in srgb, var(--sky) 16%, transparent), transparent 70%),
+    radial-gradient(620px 360px at 4% 100%, color-mix(in srgb, var(--maui) 10%, transparent), transparent 70%),
+    var(--paper);
 }
 
-.section-writing .essay-links .essay-read,
-:root[data-theme="dark"] .section-writing .essay-links .essay-read {
-  color: #0E1015;
-}
-
-.section-writing .section-heading > p {
-  color: var(--muted);
-}
-
-.section-writing .tool-strip-thumb {
-  box-shadow: 0 0 0 1px var(--soft-line);
+.section-writing .essay-cover {
+  box-shadow: 0 0 0 1px var(--soft-line), 0 26px 50px -34px var(--shadow);
 }
 
 /* News sits lighter after the band */
