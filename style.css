@@ -4040,3 +4040,303 @@ main {
     opacity: 1;
   }
 }
+
+/* ---------- Blog feature + compact tools (2026-12c) ---------- */
+.section-writing {
+  position: relative;
+}
+
+.essay-feature {
+  display: grid;
+  margin-top: 36px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+
+.essay-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--soft-line), 0 30px 60px -36px var(--shadow);
+  translate: 0 var(--parallax, 0px);
+}
+
+.essay-cover::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(160deg, transparent 55%, color-mix(in srgb, var(--maui) 28%, transparent));
+  opacity: 0.6;
+  transition: opacity 500ms ease;
+}
+
+.essay-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+  transition: transform 1400ms var(--ease-out, ease), object-position 1400ms var(--ease-out, ease);
+}
+
+.essay-feature:hover .essay-cover img {
+  transform: scale(1.06);
+  object-position: 62% 50%;
+}
+
+.essay-feature:hover .essay-cover::after {
+  opacity: 1;
+}
+
+.essay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 6px 16px;
+  color: var(--maui);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.essay-meta time {
+  color: var(--muted);
+}
+
+.essay-body h3 {
+  margin: 14px 0 14px;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.essay-body h3 a {
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(90deg, var(--maui), var(--marina)) no-repeat left bottom / 0% 2px;
+  transition: background-size 520ms var(--ease-out, ease);
+}
+
+.essay-feature:hover .essay-body h3 a {
+  background-size: 100% 2px;
+}
+
+.essay-dek {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--muted);
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.essay-toc {
+  display: grid;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+  border-top: 1px solid var(--soft-line);
+}
+
+.essay-toc li {
+  counter-increment: toc;
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.essay-toc a {
+  display: flex;
+  padding: 9px 0;
+  gap: 14px;
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 180ms ease, padding-left 300ms var(--ease-out, ease);
+}
+
+.essay-toc a::before {
+  min-width: 22px;
+  content: counter(toc, decimal-leading-zero);
+  color: var(--maui);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 2;
+}
+
+.essay-toc a:hover,
+.essay-toc a:focus-visible {
+  padding-left: 6px;
+  color: var(--maui);
+}
+
+.essay-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.essay-links a {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.essay-links .essay-read {
+  display: inline-flex;
+  padding: 10px 18px;
+  align-items: center;
+  gap: 8px;
+  color: var(--inverse-text);
+  background: linear-gradient(120deg, var(--maui), var(--marina));
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--maui) 80%, transparent);
+}
+
+:root[data-theme="dark"] .essay-links .essay-read {
+  color: #0E1015;
+}
+
+.essay-links .essay-read svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 300ms var(--ease-out, ease);
+}
+
+.essay-links .essay-read:hover svg {
+  transform: translateX(4px);
+}
+
+/* Compact tool strip */
+.section-writing .tool-strip {
+  display: grid;
+  margin-top: 56px;
+  padding: 18px 0;
+  grid-template-columns: auto 96px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  border-top: 1px solid var(--soft-line);
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.tool-strip-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tool-strip-thumb {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--soft-line);
+}
+
+.tool-strip-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out, ease);
+}
+
+.tool-strip:hover .tool-strip-thumb img {
+  transform: scale(1.08);
+}
+
+.tool-strip-body h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tool-strip-body p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.tool-strip-links {
+  display: flex;
+  gap: 18px;
+}
+
+.tool-strip-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tool-strip-links a:hover {
+  color: var(--maui);
+}
+
+.tool-strip-links svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 860px) {
+  .essay-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .essay-cover {
+    aspect-ratio: 16 / 9;
+  }
+
+  .section-writing .tool-strip {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 12px 16px;
+  }
+
+  .tool-strip-label {
+    grid-column: 1 / -1;
+  }
+
+  .tool-strip-links {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .essay-feature.reveal .essay-cover {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1200ms var(--ease-out, ease);
+  }
+
+  .js .essay-feature.reveal.is-visible .essay-cover {
+    clip-path: inset(-40px -40px -60px -40px);
+  }
+
+  .js .essay-feature.reveal .essay-body > * {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 700ms var(--ease-out, ease), transform 800ms var(--ease-out, ease);
+  }
+
+  .js .essay-feature.reveal.is-visible .essay-body > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .essay-feature .essay-body > :nth-child(2) { transition-delay: 120ms; }
+  .js .essay-feature .essay-body > :nth-child(3) { transition-delay: 200ms; }
+  .js .essay-feature .essay-body > :nth-child(4) { transition-delay: 280ms; }
+  .js .essay-feature .essay-body > :nth-child(5) { transition-delay: 360ms; }
+}

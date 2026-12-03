@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202d">
+  <link rel="stylesheet" href="style.css?v=20261202e">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-REX8G8DYST"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -42,8 +42,8 @@
   </script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="ambient-field.js?v=20261118b" defer></script>
-  <script src="script.js?v=20261201a" defer></script>
-  <script src="motion.js?v=20261202c" defer></script>
+  <script src="script.js?v=20261202e" defer></script>
+  <script src="motion.js?v=20261202e" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -81,8 +81,7 @@
         <a href="#research">Research</a>
         <a href="#news">News</a>
         <a href="#publications">Publications</a>
-        <a href="blog/">Blog</a>
-        <a href="#tools">Tools</a>
+        <a href="#blog">Blog</a>
         <a href="#experience">Experience</a>
         <a class="nav-cv" href="assets/documents/Tianjun_Gu_CV.pdf?v=20261202b" target="_blank" rel="noopener">CV <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
         <button class="theme-toggle icon-button" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme" data-theme-toggle>
@@ -359,37 +358,53 @@
       </div>
     </section>
 
-    <section class="section section-tools" id="tools">
+    <section class="section section-writing" id="blog">
       <div class="shell">
         <div class="section-heading reveal">
           <div>
-            <p class="section-index">Research tools</p>
-            <h2>Built for the work behind the paper.</h2>
+            <p class="section-index">Blog</p>
+            <h2>Essays on where Physical AI goes next.</h2>
           </div>
-          <p>I also build tools that make research easier to inspect, shape, and communicate.</p>
+          <p>Longer arguments that sit between the papers: what current spatial intelligence misses, and what agents should learn instead.</p>
         </div>
 
-        <article class="tool-feature reveal">
-          <a class="tool-preview" href="https://grady10086.github.io/Prismatica/?v=d2d4c6a#workflow" target="_blank" rel="noopener" aria-label="Explore the Prismatica scientific visualization studio">
-            <img src="assets/projects/prismatica-lab.jpg" alt="Prismatica interactive laboratory showing linked scientific plots, editable parameters, and export controls" width="1400" height="991" loading="lazy">
-            <span>Open the live studio <i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+        <article class="essay-feature reveal">
+          <a class="essay-cover" href="blog/physical-ai/en/" aria-label="Read Beyond Geometry: The Next Step for Physical AI">
+            <img src="blog/physical-ai/images/robot-history.webp" alt="Cover illustration for the essay Beyond Geometry" width="2172" height="724" loading="lazy">
           </a>
-          <div class="tool-body">
-            <p class="tool-meta"><span>Independent project</span><span>Open source</span></p>
-            <h3>Prismatica</h3>
-            <p class="tool-tagline">Turn research results into a figure worth examining.</p>
-            <p>Prismatica is an interactive scientific visualization studio for moving from raw results to publication-ready figures. It combines 24 adaptable visual studies with local data editing, linked views, reproducible Python references, and editable SVG export.</p>
-            <ul class="tool-capabilities" aria-label="Prismatica capabilities">
-              <li>Interactive studies</li>
-              <li>Local data workflow</li>
-              <li>Vector export</li>
-            </ul>
-            <div class="tool-links">
-              <a href="https://grady10086.github.io/Prismatica/?v=d2d4c6a#workflow" target="_blank" rel="noopener">Explore Prismatica <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-              <a href="https://github.com/Grady10086/Prismatica" target="_blank" rel="noopener">GitHub <i data-lucide="github" aria-hidden="true"></i></a>
+          <div class="essay-body">
+            <p class="essay-meta"><span>Research essay</span><span>Spatial Intelligence</span><time datetime="2026-11-13">Nov. 13, 2026</time></p>
+            <h3><a href="blog/physical-ai/en/">Beyond Geometry: The Next Step for Physical AI</a></h3>
+            <p class="essay-dek">Robots are becoming more capable, but in spaces where people are active, figuring out what to do first is a capability in itself.</p>
+            <ol class="essay-toc" aria-label="Essay sections">
+              <li><a href="blog/physical-ai/en/#geometry">The limits of geometry</a></li>
+              <li><a href="blog/physical-ai/en/#intent">The dimension of intent</a></li>
+              <li><a href="blog/physical-ai/en/#sim2real">The limits of Sim2Real</a></li>
+              <li><a href="blog/physical-ai/en/#evaluation">Toward interactive decision-making</a></li>
+              <li><a href="blog/physical-ai/en/#action">Proactive behavior driven by intent</a></li>
+            </ol>
+            <div class="essay-links">
+              <a class="essay-read" href="blog/physical-ai/en/">Read the essay <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+              <a href="blog/physical-ai/" hreflang="zh-Hans">中文版</a>
+              <a href="blog/">All posts</a>
             </div>
           </div>
         </article>
+
+        <div class="tool-strip reveal" id="tools">
+          <p class="tool-strip-label">Also building</p>
+          <a class="tool-strip-thumb" href="https://grady10086.github.io/Prismatica/?v=d2d4c6a#workflow" target="_blank" rel="noopener" aria-label="Open Prismatica">
+            <img src="assets/projects/prismatica-lab.jpg" alt="" width="1400" height="991" loading="lazy">
+          </a>
+          <div class="tool-strip-body">
+            <h3>Prismatica</h3>
+            <p>An open-source studio that turns research results into publication-ready, editable SVG figures.</p>
+          </div>
+          <div class="tool-strip-links">
+            <a href="https://grady10086.github.io/Prismatica/?v=d2d4c6a#workflow" target="_blank" rel="noopener">Live studio <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+            <a href="https://github.com/Grady10086/Prismatica" target="_blank" rel="noopener">GitHub <i data-lucide="github" aria-hidden="true"></i></a>
+          </div>
+        </div>
       </div>
     </section>
 

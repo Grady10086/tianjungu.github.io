@@ -119,7 +119,7 @@
 
   /* 6. Magnetic pull on primary links and buttons. */
   if (finePointer && !reduced) {
-    document.querySelectorAll(".nav-cv, .theme-toggle, .profile-links a, .paper-links a, .contact a, .news-toggle").forEach((el) => {
+    document.querySelectorAll(".nav-cv, .theme-toggle, .profile-links a, .paper-links a, .contact a, .news-toggle, .essay-links a, .tool-strip-links a").forEach((el) => {
       el.classList.add("is-magnetic");
       el.addEventListener("pointermove", (event) => {
         const rect = el.getBoundingClientRect();
@@ -176,7 +176,7 @@
 
   /* 8. Scroll-linked depth: hero drifts, publication images parallax. */
   if (!reduced) {
-    const thumbs = [...document.querySelectorAll(".publication-thumb")];
+    const thumbs = [...document.querySelectorAll(".publication-thumb, .essay-cover")];
     let ticking = false;
     const update = () => {
       ticking = false;
