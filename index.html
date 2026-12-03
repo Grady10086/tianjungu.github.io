@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261203d">
+  <link rel="stylesheet" href="style.css?v=20261203e">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-REX8G8DYST"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -170,10 +170,10 @@
           <p class="section-index">Research</p>
           <h2>Selected publications</h2>
           <div class="publication-progress" aria-hidden="true">
-            <span data-scroll-current>01</span><i></i><span>04</span>
+            <span data-scroll-current>01</span><i></i><span>07</span>
           </div>
         </div>
-        <p>Four papers that carry the current agenda, followed by earlier and collaborative work. * denotes equal contribution.</p>
+        <p>Seven papers on spatial intelligence, embodied agents and efficient multimodal models, followed by earlier work. * denotes equal contribution.</p>
       </div>
 
       <div class="publication-list featured-publications" data-scroll-focus data-scroll-counter="[data-scroll-current]">
@@ -241,26 +241,61 @@
           </div>
         </article>
 
+        <article class="publication reveal" id="paper-doraemon" data-scroll-item data-companion="navigate">
+          <span class="paper-index" aria-hidden="true">05</span>
+          <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="DORAEMON memory structure and full method architecture">
+            <div class="media-stage"><img class="media-primary" src="assets/projects/doraemon-fig4.jpg" alt="DORAEMON topological map and hierarchical construction" width="1200" height="708" loading="lazy">
+            <img class="media-secondary" src="assets/projects/doraemon-method.webp" alt="DORAEMON dorsal and ventral streams for memory integration, scene assessment, and action selection" width="1200" height="676" loading="lazy"></div>
+            <button class="media-video" type="button" data-video-open="doraemon-video" aria-label="Play the DORAEMON explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
+            <button class="media-cycle" type="button" data-media-cycle aria-label="Show DORAEMON method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
+          </div>
+          <div class="publication-body">
+            <p class="venue"><span>IEEE TMM · Under Review</span></p>
+            <h3>DORAEMON: Decentralized Ontology-aware Reliable Agent with Enhanced Memory Oriented Navigation</h3>
+            <p class="authors"><strong>Tianjun Gu</strong>, Linfeng Li, Jingyu Gong, Chenghua Gong, Xuhong Wang, Zhizhong Zhang, Yuan Xie, Lizhuang Ma, Xin Tan</p>
+            <p class="summary"><strong>What it contributes.</strong> A zero-shot navigation framework that connects hierarchical semantic-spatial memory, topological memory, and safety-aware VLM planning.</p>
+            <div class="paper-links">
+              <a href="https://arxiv.org/abs/2505.21969" target="_blank" rel="noopener">Paper</a>
+              <a href="https://grady10086.github.io/tianjungu.github.io/doraemon/" target="_blank" rel="noopener">Project</a>
+              <a href="https://github.com/Grady10086/DORAEMON" target="_blank" rel="noopener">Code</a>
+              <a href="doraemon/assets/doraemon-video.mp4" data-video-open="doraemon-video">Video</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="publication reveal" id="paper-efficient-mllm" data-scroll-item data-companion="survey">
+          <span class="paper-index" aria-hidden="true">06</span>
+          <div class="publication-thumb">
+            <img src="assets/projects/efficient-mllm-architecture.jpg" alt="Efficient multimodal large language model architecture" width="1200" height="676" loading="lazy">
+          </div>
+          <div class="publication-body">
+            <p class="venue"><span>Visual Intelligence</span><span class="publication-status">2025</span></p>
+            <h3>Efficient Multimodal Large Language Models: A Survey</h3>
+            <p class="authors">Yizhang Jin*, Jian Li*, <strong>Tianjun Gu*</strong>, Yexin Liu, Bo Zhao, Jinxiang Lai, Zhenye Gan, Yabiao Wang, Chengjie Wang, Xin Tan, Lizhuang Ma</p>
+            <p class="summary"><strong>What it contributes.</strong> A systematic review of efficient MLLMs spanning lightweight vision encoders, visual-token compression, efficient projectors, language models, and training strategies.</p>
+            <div class="paper-links"><a href="https://doi.org/10.1007/s44267-025-00099-6" target="_blank" rel="noopener">Paper</a><a href="https://grady10086.github.io/efficient-mllm-survey/" target="_blank" rel="noopener">Project</a></div>
+          </div>
+        </article>
+
+        <article class="publication reveal" id="paper-low-light" data-scroll-item data-companion="enhance">
+          <span class="paper-index" aria-hidden="true">07</span>
+          <div class="publication-thumb">
+            <img src="assets/projects/low-light-understanding-teaser.jpg" alt="Framework connecting low-light enhancement with semantic understanding" width="1200" height="676" loading="lazy">
+          </div>
+          <div class="publication-body">
+            <p class="venue"><span>ICCV 2025</span><span class="publication-status">Poster</span></p>
+            <h3>From Enhancement to Understanding: Build a Generalized Bridge for Low-light Vision via Semantically Consistent Unsupervised Fine-tuning</h3>
+            <p class="authors">Sen Wang, Shao Zeng, <strong>Tianjun Gu</strong>, Zhizhong Zhang, Ruixin Zhang, Shouhong Ding, Jingyun Zhang, Jun Wang, Xin Tan, Yuan Xie, Lizhuang Ma</p>
+            <p class="summary"><strong>What it contributes.</strong> An unsupervised fine-tuning framework that bridges low-light enhancement and high-level understanding through semantic consistency across generative and discriminative tasks.</p>
+            <div class="paper-links"><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Wang_From_Enhancement_to_Understanding_Build_a_Generalized_Bridge_for_Low-light_ICCV_2025_paper.html" target="_blank" rel="noopener">Paper</a></div>
+          </div>
+        </article>
+
       </div>
 
       <div class="pub-more reveal">
-        <p class="pub-more-label">More publications</p>
+        <p class="pub-more-label">Earlier work</p>
         <ol class="pub-compact">
-          <li id="paper-doraemon">
-            <span class="pub-venue">IEEE TMM · Under Review</span>
-            <div><h3>DORAEMON: Decentralized Ontology-aware Reliable Agent with Enhanced Memory Oriented Navigation</h3><p class="authors"><strong>Tianjun Gu</strong>, Linfeng Li, Jingyu Gong, Chenghua Gong, Xuhong Wang, Zhizhong Zhang, Yuan Xie, Lizhuang Ma, Xin Tan</p></div>
-            <div class="paper-links"><a href="https://arxiv.org/abs/2505.21969" target="_blank" rel="noopener">Paper</a><a href="https://grady10086.github.io/tianjungu.github.io/doraemon/" target="_blank" rel="noopener">Project</a><a href="https://github.com/Grady10086/DORAEMON" target="_blank" rel="noopener">Code</a><a href="doraemon/assets/doraemon-video.mp4" data-video-open="doraemon-video">Video</a></div>
-          </li>
-          <li id="paper-efficient-mllm">
-            <span class="pub-venue">Visual Intelligence · 2025</span>
-            <div><h3>Efficient Multimodal Large Language Models: A Survey</h3><p class="authors">Yizhang Jin*, Jian Li*, <strong>Tianjun Gu*</strong>, Yexin Liu, Bo Zhao, Jinxiang Lai, Zhenye Gan, Yabiao Wang, Chengjie Wang, Xin Tan, Lizhuang Ma</p></div>
-            <div class="paper-links"><a href="https://doi.org/10.1007/s44267-025-00099-6" target="_blank" rel="noopener">Paper</a><a href="https://grady10086.github.io/efficient-mllm-survey/" target="_blank" rel="noopener">Project</a></div>
-          </li>
-          <li id="paper-low-light">
-            <span class="pub-venue">ICCV 2025 · Poster</span>
-            <div><h3>From Enhancement to Understanding: Build a Generalized Bridge for Low-light Vision via Semantically Consistent Unsupervised Fine-tuning</h3><p class="authors">Sen Wang, Shao Zeng, <strong>Tianjun Gu</strong>, Zhizhong Zhang, Ruixin Zhang, Shouhong Ding, Jingyun Zhang, Jun Wang, Xin Tan, Yuan Xie, Lizhuang Ma</p></div>
-            <div class="paper-links"><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Wang_From_Enhancement_to_Understanding_Build_a_Generalized_Bridge_for_Low-light_ICCV_2025_paper.html" target="_blank" rel="noopener">Paper</a></div>
-          </li>
           <li id="paper-sasgan">
             <span class="pub-venue">Journal of Graphics · 2024</span>
             <div><h3>Diversified Generation of Theatrical Masks Based on SASGAN</h3><p class="authors"><strong>Tianjun Gu</strong>, Suya Xiong, Xiao Lin</p></div>
