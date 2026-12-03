@@ -4614,3 +4614,72 @@ main {
     gap: 4px;
   }
 }
+
+/* Blog cover as a full-width panorama (2026-12-03d): the art is 3:1, so show all of it */
+.essay-feature {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 36px);
+}
+.essay-cover {
+  margin-bottom: 0;
+  aspect-ratio: 2172 / 724;
+}
+.essay-cover::after {
+  display: none;
+}
+.essay-cover img {
+  object-position: 50% 50%;
+}
+.essay-feature:hover .essay-cover img {
+  transform: scale(1.025);
+  object-position: 50% 50%;
+}
+.essay-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas: "meta toc" "title toc" "dek toc" "links toc";
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.essay-body > .essay-meta { grid-area: meta; }
+.essay-body > h3 { grid-area: title; }
+.essay-body > .essay-dek { grid-area: dek; }
+.essay-body > .essay-links { grid-area: links; align-self: end; }
+.essay-body > .essay-toc { grid-area: toc; margin-top: 0; }
+@media (max-width: 860px) {
+  .essay-cover { aspect-ratio: 2172 / 724; }
+  .essay-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "meta" "title" "dek" "toc" "links";
+    grid-template-rows: auto;
+  }
+  .essay-body > .essay-links { align-self: start; }
+  .essay-body > .essay-toc { margin-top: 14px; }
+}
+
+/* Prismatica strip: the project's own masthead as cover, large enough to read */
+.section-writing .tool-strip {
+  grid-template-columns: auto clamp(200px, 22vw, 260px) minmax(0, 1fr) auto;
+  gap: 24px;
+}
+.tool-strip-thumb {
+  aspect-ratio: 1200 / 420;
+  border-radius: 6px;
+}
+.tool-strip-thumb img {
+  object-position: 0% 50%;
+}
+.tool-strip:hover .tool-strip-thumb img {
+  transform: scale(1.04);
+}
+.tool-strip-thumb .thumb-dark { display: none; }
+:root[data-theme="dark"] .tool-strip-thumb .thumb-light { display: none; }
+:root[data-theme="dark"] .tool-strip-thumb .thumb-dark { display: block; }
+@media (max-width: 860px) {
+  .section-writing .tool-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tool-strip-thumb { max-width: 420px; }
+}
