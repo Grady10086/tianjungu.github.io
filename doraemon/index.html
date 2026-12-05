@@ -8,6 +8,7 @@
 <meta name="citation_title" content="DORAEMON: Decentralized Ontology-Aware Reliable Agent with Enhanced Memory-Oriented Navigation">
 <meta name="citation_arxiv_id" content="2505.21969">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<style>p,li,dd,dt,figcaption,blockquote,h1,h2,h3,h4,h5,h6{text-wrap:pretty}</style>
 <style>body{margin:0}</style>
 <title>DORAEMON</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1175,3 +1176,5 @@ function cellsUpTo(P,d){const n=Math.min(P.samples.length,Math.floor(d/2)+1);con
 $('#copyBib').onclick=e=>{const b=e.currentTarget;const t=$('#bibtex').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{const r=document.createRange();r.selectNodeContents($('#bibtex'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}).finally(()=>setTimeout(()=>b.textContent='Copy',1600))};
 })();
 </script>
+
+<script src="../no-orphans.js?v=20261205a" defer></script>

@@ -31,6 +31,7 @@
   if (lead && !lead.dataset.split) {
     lead.dataset.split = "1";
     const words = lead.textContent.trim().split(/\s+/);
+    if (words.length > 2) words.splice(-2, 2, words.slice(-2).join("\u00a0"));
     lead.setAttribute("aria-label", lead.textContent.trim());
     lead.innerHTML = words
       .map((word, index) => `<span class="lead-word" aria-hidden="true" style="--w:${index}">${word}</span>`)

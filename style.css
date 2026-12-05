@@ -1,3 +1,6 @@
+/* Avoid single-word last lines. */
+p,li,dd,dt,figcaption,blockquote,h1,h2,h3,h4,h5,h6{text-wrap:pretty}
+
 :root {
   --paper: #EAF2F8;
   --white: #FFFFFF;
@@ -4683,3 +4686,5 @@ main {
   }
   .tool-strip-thumb { max-width: 420px; }
 }
+
+.nowrap { white-space: nowrap; }
