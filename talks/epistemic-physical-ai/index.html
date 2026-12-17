@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epistemic Physical AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --canvas:#F3F7FB; --paper:#EAF2F8; --card:#FFFFFF; --ink:#26364D; --ink2:#45566D; --mute:#6B7C90; --line:#D3DEE8; --soft:#E3ECF4;
+  --marina:#356FAE; --maui:#2F778A; --sky:#86B4CE; --ochre:#B9772E; --brick:#B0553F;
+  --per:#6E7F94; --rev:#2F778A; --inq:#356FAE; --act:#B9772E;
+  --accent:var(--marina);
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#DCE5EE;overflow:hidden}
+body{font-family:var(--sans);font-weight:500;-webkit-font-smoothing:antialiased;color:var(--ink)}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;flex:none;transform-origin:center center;overflow:hidden;background:var(--canvas);box-shadow:0 30px 80px -40px rgba(38,54,77,.45)}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;background:var(--canvas);color:var(--ink);padding:96px 128px 100px;
+  opacity:0;visibility:hidden;transition:opacity .4s ease,transform .45s cubic-bezier(.2,.75,.2,1),visibility 0s linear .4s;font-size:28px;line-height:1.45;font-weight:500;transform:translateX(36px)}
+.slide.back{transform:translateX(-36px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.75,.2,1)}
+.slide[data-act=per]{--accent:var(--per)} .slide[data-act=rev]{--accent:var(--rev)}
+.slide[data-act=inq]{--accent:var(--inq)} .slide[data-act=act]{--accent:var(--act)}
+.kicker{font:600 18px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 26px;display:flex;align-items:center;gap:14px}
+.kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+h1.t{font:600 70px/1.1 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:1560px}
+h1.t em,.em{color:var(--accent);font-weight:600}
+.t .w{display:inline-block}
+.slide.active h1.t .w{animation:wordin .45s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--w) * 25ms + 40ms)}
+@keyframes wordin{from{opacity:0;transform:translateY(.25em);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+p{text-wrap:pretty;margin:0}
+b,strong{font-weight:700}
+em,i{font-style:normal}
+.mono{font-family:var(--mono)}
+.acc{color:var(--accent)}
+.c-per{color:var(--per)} .c-rev{color:var(--rev)} .c-inq{color:var(--inq)} .c-act{color:var(--act)} .c-brick{color:var(--brick)}
+.ref{position:absolute;left:128px;bottom:44px;font:500 16px/1.3 var(--mono);color:var(--mute);letter-spacing:.02em;max-width:1400px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 34px;box-shadow:0 22px 48px -36px rgba(38,54,77,.45)}
+.row{display:flex;gap:48px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.fig{border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 22px 48px -36px rgba(38,54,77,.45)}
+.pic{display:block;align-self:center;max-width:100%;height:auto;max-height:var(--h,720px);border-radius:14px;background:#fff;border:1px solid var(--line);padding:var(--p,14px);box-shadow:0 22px 48px -36px rgba(38,54,77,.45)}
+.cap{align-self:center;margin-top:16px;font:500 20px/1.3 var(--sans);color:var(--mute);text-align:center}
+.fig img{display:block;width:100%;height:100%;object-fit:contain}
+.lab{font:600 16px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.num{font:600 78px/1 var(--serif);letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;gap:8px}
+.stat .l{font-size:22px;color:var(--mute);line-height:1.3}
+.big{font:600 168px/.9 var(--serif);letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums}
+.pill{font:600 19px/1 var(--sans);padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;transition:.25s}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button{font-family:inherit}
+.btn{font:600 20px/1 var(--sans);padding:13px 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.2s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.solid:hover{filter:brightness(1.08);color:#fff}
+.bridge{display:inline-flex;align-items:center;gap:16px;font:600 28px/1.3 var(--sans);color:var(--ink2)}
+.bridge::before{content:"";width:56px;height:2px;background:var(--accent)}
+.hint{font:500 17px/1.2 var(--mono);color:var(--mute);letter-spacing:.04em}
+.hint::before{content:"↳ ";color:var(--accent)}
+
+.slide.flow{display:flex;flex-direction:column}
+.slide.flow>h1.t{margin-bottom:auto;flex:none}
+.slide.flow::after{content:"";margin-top:auto}
+.slide.flow>.kicker{flex:none}
+
+/* entrance + fragments */
+.slide.active .rise{animation:rise .5s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0) * 50ms + 80ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+[data-f]{opacity:0;transform:translateY(12px);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.75,.2,1)}
+[data-f].shown{opacity:1;transform:none}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:34px}
+.bar-row{display:grid;grid-template-columns:320px 1fr 110px;align-items:center;gap:22px;font-size:28px}
+.bar{height:58px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:8px;background:var(--accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar-row .v{font:600 38px/1 var(--serif);text-align:right;font-variant-numeric:tabular-nums}
+
+/* chrome */
+#chrome{position:absolute;inset:0;pointer-events:none;z-index:50}
+#pg{position:absolute;right:64px;bottom:42px;font:600 16px/1 var(--mono);color:var(--mute);letter-spacing:.1em}
+#prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--soft)}
+#prog i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .7s cubic-bezier(.2,.8,.2,1),background .5s}
+#act{position:absolute;right:64px;top:48px;font:600 15px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:22px}
+#act b{font-weight:600;opacity:.4;transition:.4s;display:flex;align-items:center;gap:8px}
+#act b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);opacity:.6}
+#act b.on{opacity:1;color:var(--c)}
+
+/* overview & notes */
+#ov{position:fixed;inset:0;background:rgba(234,242,248,.97);z-index:100;display:none;overflow:auto;padding:48px}
+#ov.on{display:block}
+#ov .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;max-width:1500px;margin:0 auto}
+#ov button{all:unset;cursor:pointer;background:#fff;border:1px solid #D3DEE8;border-radius:14px;padding:18px;color:#26364D;font:600 16px/1.35 Inter,system-ui,sans-serif;min-height:90px;display:flex;flex-direction:column;gap:8px}
+#ov button:hover,#ov button.cur{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+#ov button em{font:600 13px/1 "JetBrains Mono",monospace;font-style:normal;color:var(--c);letter-spacing:.1em}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:36vh;overflow:auto;background:rgba(255,255,255,.97);color:#26364D;font:500 17px/1.55 Inter,system-ui,sans-serif;padding:18px 28px;z-index:90;display:none;border-top:2px solid #356FAE}
+#notes.on{display:block}
+aside.notes{display:none}
+#hint{position:fixed;left:16px;bottom:14px;z-index:80;font:500 12px/1.4 "JetBrains Mono",monospace;color:#6B7C90;opacity:0;transition:opacity .6s}
+body:hover #hint{opacity:.8}
+
+/* ---------- title & field ---------- */
+.field{position:absolute;inset:0;width:1920px;height:1080px}
+#s-title{padding:0}
+#s-title .tt{position:absolute;left:128px;top:250px;max-width:1000px}
+#s-title h1{font:600 150px/.95 var(--serif);letter-spacing:-.025em;margin:0 0 34px;color:var(--ink)}
+#s-title h1 em{color:var(--marina)}
+#s-title .tsub{font:500 44px/1.2 var(--serif);color:var(--ink2);margin:0 0 70px;max-width:900px;text-wrap:balance}
+#s-title .au{font:700 27px/1.3 var(--sans)}
+#s-title .au small{display:block;font-size:21px;color:var(--mute);font-weight:500;margin-top:6px}
+.legend{position:absolute;right:96px;bottom:64px;display:flex;gap:30px;font:500 17px/1 var(--mono);color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend i{width:13px;height:13px;border-radius:50%;display:inline-block}
+
+/* divider */
+.divider{padding:0}
+.divider .in{position:absolute;left:150px;top:300px;max-width:1000px}
+.divider .dn{font:500 260px/.8 var(--serif);color:var(--accent);letter-spacing:-.04em;margin-bottom:44px;opacity:.95}
+.divider h2{font:600 104px/1 var(--serif);margin:0 0 26px;letter-spacing:-.02em}
+.divider p{font:500 32px/1.35 var(--sans);color:var(--mute);max-width:760px;text-wrap:balance}
+
+/* frame vs belief */
+#fb{display:block;width:1664px;height:640px;margin-top:46px;cursor:grab}
+#fb:active{cursor:grabbing}
+
+/* thesis */
+.subst{display:grid;grid-template-columns:420px 640px 1fr;margin-top:70px;font-size:34px;max-width:1660px}
+.subst>div{min-height:128px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.subst .h{min-height:0;padding:0 0 18px}
+.subst .need{font:600 46px/1 var(--serif);letter-spacing:0;gap:22px}
+.subst .need::before{content:"";width:6px;height:44px;border-radius:3px;background:var(--c)}
+.subst .fake{color:var(--ink2)}
+.subst .made{color:var(--ink);font-weight:600}
+/* chain */
+#chain{position:relative;margin-top:170px;height:420px}
+#chain svg{position:absolute;inset:0}
+.node{position:absolute;width:300px;display:flex;flex-direction:column;gap:16px;cursor:pointer}
+.node .dot{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;font:600 36px/1 var(--serif);color:#fff;background:var(--c);box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 14%,transparent);transition:.3s}
+.node:hover .dot{transform:scale(1.08);box-shadow:0 0 0 16px color-mix(in srgb,var(--c) 18%,transparent)}
+.node .nm{font:600 32px/1.1 var(--serif);letter-spacing:0;white-space:nowrap}
+.node .ds{font-size:23px;line-height:1.35;color:var(--ink2);text-wrap:balance}
+.why{position:absolute;top:232px;width:300px;text-align:center;font:600 23px/1.3 var(--serif);color:var(--ink2);text-wrap:balance}
+.why::before{content:"";display:block;margin:0 auto 14px;width:2px;height:64px;background:repeating-linear-gradient(#B7C6D5 0 6px,transparent 6px 12px)}
+.v6{display:flex;flex-direction:column;gap:16px;width:1180px;flex:none}
+.v6 .pic{width:100%;max-height:none}
+.v6opt{font:500 21px/1.3 var(--sans);color:var(--ink2);padding-left:8px}.v6opt span{color:var(--mute);margin-right:6px}
+.v6ans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.v6ans>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font:500 19px/1.35 var(--sans);color:var(--ink2);border-top:4px solid var(--c)}
+.v6ans b{display:block;font:700 21px/1.3 var(--sans);color:var(--ink);margin-bottom:6px}.v6ans b em{font-style:normal;color:var(--c);margin-left:8px}
+
+/* escher */
+.dims{display:flex;gap:10px;flex-wrap:wrap}
+.strip{height:206px;border-radius:14px;overflow:hidden;position:relative;background:#0f141c}
+.strip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+
+/* viewpoint */
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.fr{border-radius:18px;border:1px solid var(--line);background:var(--card);padding:18px 20px 20px;transition:.45s;opacity:.55}
+.fr svg{width:100%;height:190px;display:block}
+.fr .fl{font:600 27px/1.2 var(--serif);margin-top:10px}
+.fr.on{border-color:var(--accent);box-shadow:0 24px 50px -28px color-mix(in srgb,var(--accent) 70%,transparent);transform:translateY(-8px);opacity:1}
+.models{display:flex;gap:12px;margin-top:40px}
+.gap{position:relative;height:420px;margin-top:20px}
+.gapbar{position:absolute;bottom:56px;width:180px;border-radius:12px 12px 0 0;transition:height 1.4s cubic-bezier(.2,.8,.2,1);height:0}
+.gapbar b{position:absolute;top:-64px;left:0;right:0;text-align:center;font:600 50px/1 var(--serif)}
+.gaplab{position:absolute;bottom:12px;width:180px;text-align:center;font-size:21px;color:var(--mute)}
+.gapline{position:absolute;left:250px;width:2px;background:var(--brick);transition:all 1.2s cubic-bezier(.2,.8,.2,1) .9s;opacity:0}
+.gapline span{position:absolute;left:18px;top:50%;transform:translateY(-50%);font:600 40px/1 var(--serif);color:var(--brick);white-space:nowrap}
+
+/* duration */
+#durc{display:block;width:1000px;height:560px;cursor:ew-resize}
+
+/* ledger */
+.ent{display:flex;align-items:center;gap:26px}
+.ent .ic{width:104px;height:104px;border-radius:22px;background:repeating-linear-gradient(45deg,#EAF2F8 0 10px,#F6FAFD 10px 20px);border:2px dashed #9FB3C6;display:grid;place-items:center;font:600 50px var(--serif);color:#7F93A8;transition:.45s}
+.ent.committed .ic{background:var(--rev);border:2px solid var(--rev);color:#fff;transform:scale(1.06)}
+.ent.rejected .ic{background:#F7ECE8;border:2px solid var(--brick);color:var(--brick)}
+.chip{font:600 19px/1 var(--mono);letter-spacing:.14em;padding:11px 16px;border-radius:10px;background:var(--soft);color:var(--mute);transition:.35s}
+.ent.committed .chip{background:var(--rev);color:#fff}
+.ent.rejected .chip{background:var(--brick);color:#fff}
+.meter{position:relative;height:84px}
+.meter .track{position:absolute;left:0;right:0;top:34px;height:12px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--brick) 30%,#fff) 0 25%,var(--soft) 25% 75%,color-mix(in srgb,var(--rev) 30%,#fff) 75% 100%)}
+.meter .th{position:absolute;top:24px;width:2px;height:32px;background:var(--ink2)}
+.meter .knob{position:absolute;top:21px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:var(--ink);border:5px solid #fff;box-shadow:0 6px 18px rgba(38,54,77,.3);transition:left .5s cubic-bezier(.3,1.4,.4,1)}
+.meter .tl{position:absolute;top:66px;font:600 16px/1 var(--mono);color:var(--mute);transform:translateX(-50%)}
+.log{font:500 19px/1.55 var(--mono);color:var(--ink2);height:120px;overflow:hidden;display:flex;flex-direction:column}
+.log div{animation:rise .5s both}
+.rule{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.rule .lab{color:var(--accent)}
+.rule div:last-child{font:500 30px/1.35 var(--serif)}
+
+/* walkthrough */
+.steps{display:flex;flex-direction:column;gap:10px}
+.st{display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:center;padding:16px 22px;border-radius:16px;transition:.45s;opacity:.35}
+.st .k{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:600 26px var(--serif);background:var(--soft);color:var(--ink2);transition:.45s}
+.st h4{margin:0;font:600 30px/1.2 var(--serif)}
+.st p{margin:4px 0 0;font-size:21px;line-height:1.35;color:var(--mute)}
+.st.on{opacity:1;background:var(--card);box-shadow:0 20px 44px -28px rgba(38,54,77,.5)}
+.st.on .k{background:var(--accent);color:#fff}
+.st.done{opacity:.8}
+.st.done .k{background:color-mix(in srgb,var(--accent) 20%,#fff);color:var(--accent)}
+
+/* cross */
+.halves{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin:30px 0 34px}
+.halves span{aspect-ratio:1;border-radius:12px;background:var(--soft);transition:.5s;display:grid;place-items:center;font:600 22px var(--mono);color:#fff}
+.halves span.a{outline:3px solid var(--rev);outline-offset:-3px}
+.halves span.fixed{background:var(--rev)}
+.halves span.trig{background:var(--ochre)}
+
+/* wall */
+.wall .card{padding:40px 40px 44px;flex:1}
+.wall .sym{font:600 96px/1 var(--serif);color:var(--brick)}
+.wall h3{font:600 36px/1.15 var(--serif);margin:20px 0 10px}
+.wall p{font-size:26px;color:var(--ink2);text-wrap:balance}
+.wall .card{min-height:420px}
+
+/* pano */
+.pano{position:relative;height:416px;border-radius:20px;overflow:hidden;background:#0f141c;cursor:crosshair}
+.pano .eq{position:absolute;inset:0;background:url(assets/pano_hero.jpg) center/100% 100% no-repeat;filter:saturate(.75) brightness(.42)}
+.pano .win,.pano .ghost{position:absolute;top:43px;width:330px;height:330px;border-radius:10px}
+.pano .win{border:4px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 20px 50px rgba(0,0,0,.5);background-image:url(assets/pano_hero.jpg);background-size:1664px 416px;transition:left .7s cubic-bezier(.5,0,.2,1),background-position .7s cubic-bezier(.5,0,.2,1)}
+.pano .ghost{border:2px dashed rgba(255,255,255,.55);transition:left .7s cubic-bezier(.5,0,.2,1),opacity .5s}
+.pano .hud{position:absolute;right:20px;top:16px;font:600 18px/1 var(--mono);color:#fff;background:rgba(15,20,28,.65);padding:10px 14px;border-radius:10px;letter-spacing:.06em}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.acts code{font:600 22px/1 var(--mono);padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--inq)}
+.facts{display:flex;gap:56px}
+.facts>div{display:flex;flex-direction:column;gap:6px}
+.facts .v{font:600 46px/1 var(--serif);color:var(--accent)}
+.facts .k{font-size:20px;color:var(--mute)}
+
+/* failures */
+.fails{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fail{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:24px 26px;cursor:pointer;transition:.35s}
+.fail h4{margin:0 0 6px;font:600 31px/1.15 var(--serif)}
+.fail p{margin:0;font-size:20px;line-height:1.35;color:var(--mute)}
+.fail.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink),0 20px 40px -28px rgba(38,54,77,.5)}
+.miss{display:flex;flex-direction:column;gap:14px}
+.miss div{display:flex;align-items:center;gap:18px;padding:18px 24px;border-radius:14px;background:var(--soft);font:500 27px/1.2 var(--serif);color:var(--mute);transition:.4s}
+.miss div i{flex:none;width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor}
+.miss div.on{background:var(--ink);color:#fff;transform:translateX(-10px)}
+.miss div.on i{background:var(--ochre);border-color:var(--ochre)}
+
+/* replay */
+.rp{display:grid;grid-template-columns:580px 1fr;gap:60px;margin-top:40px}
+.view{position:relative;width:580px;height:580px;border-radius:20px;overflow:hidden;background:#0f141c}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+.badge{position:absolute;left:16px;top:16px;font:600 19px/1 var(--mono);padding:10px 14px;border-radius:9px;background:rgba(15,20,28,.78);color:#fff;letter-spacing:.04em;transition:.3s}
+.badge.yes{background:var(--rev)}
+.call{font:600 24px/1.35 var(--mono);background:var(--card);border:1px solid var(--line);color:var(--inq);padding:18px 22px;border-radius:14px;min-height:70px}
+.rpctl{display:flex;gap:12px;align-items:center}
+.tgt{display:flex;gap:18px;align-items:center}
+.tgt img{width:112px;height:112px;object-fit:cover;border-radius:14px;border:3px solid var(--ochre)}
+input[type=range]{accent-color:var(--accent);width:100%;height:26px;cursor:pointer}
+
+/* curriculum */
+.cur4{position:relative;margin-top:40px}
+.cur4 .track{position:absolute;left:43px;right:43px;top:43px;height:4px;background:var(--line);border-radius:2px}
+.cur4 .fill{position:absolute;left:43px;top:43px;height:4px;width:0;background:var(--accent);border-radius:2px;transition:width .9s cubic-bezier(.4,0,.2,1) .2s}
+.slide.active .cur4 .fill{width:54%}
+.cur4 .k{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:600 32px var(--serif);background:var(--accent);color:#fff;position:relative}
+.cur4 .k.ip{background:#fff;border:4px solid var(--accent);color:var(--accent)}
+.cur4 .k.ip::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--accent);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{opacity:.7;transform:scale(.8)}to{opacity:0;transform:scale(1.35)}}
+.cur4 .k.nx{background:#fff;border:4px solid var(--line);color:var(--mute)}
+.cur4 h3{font:600 48px/1.15 var(--serif);margin:30px 0 10px}
+.cur4 .row>div>div:nth-of-type(2){font-size:27px!important}
+.cur4 .s{font:600 16px/1 var(--mono);letter-spacing:.14em;margin-top:14px}
+
+/* loop */
+#loop{width:100%;height:100%}
+#loop .nd{cursor:pointer}
+.agenda{display:flex;flex-direction:column;gap:20px}
+.ag{display:grid;grid-template-columns:58px 1fr;gap:20px;align-items:center;padding:16px 20px;border-radius:16px;transition:.4s}
+.ag .k{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 26px var(--serif);color:#fff;background:var(--c)}
+.ag h4{margin:0;font:600 33px/1.15 var(--serif)}
+.ag p{margin:4px 0 0;font-size:21px;line-height:1.35;color:var(--mute)}
+.ag.hi{background:var(--card);box-shadow:0 20px 44px -28px rgba(38,54,77,.5)}
+
+.sr .card{min-height:400px;justify-content:center;gap:26px!important;padding:44px 40px}
+.sr .num{font-size:76px;white-space:nowrap}
+.sr .card>div:last-child{font-size:26px!important;text-wrap:balance}
+.cur4 .k{transform:scale(1)}
+table.zs{border-collapse:collapse;font-size:26px;width:100%;max-width:1300px}
+table.zs td,table.zs th{padding:14px 18px;border-bottom:1px solid var(--line);text-align:right}
+table.zs th{font:600 16px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+table.zs td:first-child,table.zs th:first-child{text-align:left}
+.xp{max-width:1664px}
+.xr{display:grid;grid-template-columns:560px 1fr;gap:50px;padding:30px 0;border-bottom:1px solid var(--line)}
+.xo{display:flex;flex-direction:column;gap:6px}
+.xo b{font:600 40px/1.1 var(--serif)}
+.xo span{font-size:23px;color:var(--ink2)}
+.xo .d{font:500 18px/1.3 var(--mono);color:var(--mute);margin-top:4px}
+.xr ul{margin:0;padding-left:26px;font-size:26px;line-height:1.45;color:var(--ink)}
+.xr li+li{margin-top:8px}
+.xr li,.ag p,.ag h4{text-wrap:balance}
+.refs{font-size:21px;line-height:1.45;display:flex;flex-direction:column;gap:14px;color:var(--ink2);margin-top:24px}
+.refs b{color:var(--ink)}
+video{display:block}
+.gapcards{flex:0 0 330px;display:flex;flex-direction:column;gap:18px}
+.gapcards .card{padding:22px 28px}
+.gapcards .num{font-size:66px;margin-top:8px}
+.gapcards small{font:600 26px var(--sans);color:var(--mute)}
+.gain{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--rev);border-radius:18px;padding:26px 30px;box-shadow:0 22px 48px -36px rgba(38,54,77,.45);max-width:520px}
+.gain .gv{font:600 54px/1.1 var(--serif);margin-top:12px;font-variant-numeric:tabular-nums}
+.gain .gv span{color:var(--mute);font-weight:500}
+.gain .gd{font:600 96px/1 var(--serif);color:var(--rev);margin-top:8px;letter-spacing:-.02em}
+.gain .gl{font-size:20px;color:var(--mute);margin-top:10px;line-height:1.35;text-wrap:balance}
+.scope{display:flex;gap:16px;justify-content:center;margin-top:22px}
+.scope span{font:500 20px/1 var(--sans);color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:13px 20px}
+.scope b{font-weight:600;color:var(--accent)}
+table.uni{border-collapse:collapse;width:100%;max-width:1664px;font-size:25px;line-height:1.3}
+table.uni th{font:600 16px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:0 22px 16px;border-bottom:2px solid var(--line)}
+table.uni td{padding:26px 22px;white-space:nowrap;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:middle}
+table.uni td:first-child{font:600 29px/1.2 var(--serif);color:var(--ink);white-space:nowrap}
+table.uni td:first-child i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:14px;vertical-align:middle}
+table.uni tr.goal td{background:color-mix(in srgb,var(--marina) 8%,#fff);color:var(--ink);font-weight:600;border-bottom:0}
+table.uni tr.goal td:first-child{border-radius:14px 0 0 14px;color:var(--marina)}
+table.uni tr.goal td:last-child{border-radius:0 14px 14px 0}
+.bb{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.bb>div{display:flex;flex-direction:column}
+.bbf{height:330px;border-radius:16px;background:#fff;border:1px solid var(--line);padding:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 22px 48px -36px rgba(38,54,77,.45)}
+.bbf img{max-width:100%;max-height:100%;display:block}
+.bbf.txt{align-items:center;justify-content:flex-start;padding:30px 34px;background:var(--paper)}
+.bbf ul{margin:0;padding-left:24px;font-size:23px;line-height:1.4;color:var(--ink)}
+.bbf li{text-wrap:balance}
+.bbf li+li{margin-top:12px}
+.bb h3{font:600 36px/1.15 var(--serif);margin:26px 0 8px}
+.bb p{font-size:22px;line-height:1.35;color:var(--ink2);text-wrap:balance}
+.bb .to{margin-top:14px;font:600 19px/1.3 var(--sans);color:var(--marina)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide" id="s-title" data-act="all" data-title="Epistemic Physical AI" data-hook="hero">
+  <canvas class="field" id="hero" width="1920" height="1080"></canvas>
+  <div class="tt">
+    <h1 class="rise" style="--i:0"><em>Epistemic</em><br>Physical AI</h1>
+    <p class="tsub rise" style="--i:1">From Passive Perception to Active World Modeling</p>
+    <div class="au rise" style="--i:2">Tianjun Gu (Grady)<small>NYU AI4CE Lab · East China Normal University</small></div>
+  </div>
+  <div class="legend rise" style="--i:4"><span><i style="background:#C9D5E1"></i>unobserved</span><span><i style="border:2.5px solid #356FAE"></i>uncertain</span><span><i style="background:#2F778A"></i>known</span><span><i style="background:#B9772E"></i>gaze · follows your cursor</span></div>
+  <aside class="notes">Hello everyone, I'm Tianjun Gu, and I also go by Grady. The title of this talk is Epistemic Physical AI. The animation behind me is the whole talk in one picture: an agent holds a belief about the space around it, some of it known, some uncertain, some never observed, and it turns its view towards where its belief is weakest. Most multimodal models today do the opposite: they receive whatever frames they are given and answer from them. I will argue that this passive setup is why they fail at spatial reasoning, and show a path from passive perception to agents that build, revise and actively test a model of the world.</aside>
+</section>
+
+<!-- 3 THESIS -->
+<section class="slide flow" data-act="all" data-title="Four substitutes for knowledge">
+  <div class="kicker rise" style="--i:0">Thesis</div>
+  <h1 class="t">What an agent needs, and what MLLMs use instead</h1>
+  <div class="subst">
+    <div class="h lab rise" style="--i:2">Agent needs</div><div class="h lab rise" style="--i:2">Current MLLMs rely on</div><div class="h lab rise" style="--i:2">Studied in</div>
+    <div class="need rise" style="--i:3;--c:var(--per)">Belief</div><div class="fake rise" style="--i:3">the context window</div><div class="made" data-f="1">EscherVerse, VSI-Super-Wild</div>
+    <div class="need rise" style="--i:4;--c:var(--rev)">Revision</div><div class="fake rise" style="--i:4">attention over more frames</div><div class="made" data-f="2">Palimpsest</div>
+    <div class="need rise" style="--i:5;--c:var(--inq)">Inquiry</div><div class="fake rise" style="--i:5">uniformly sampled frames</div><div class="made" data-f="3">Active Spatial Supersensing</div>
+    <div class="need rise" style="--i:6;--c:var(--act)">Action</div><div class="fake rise" style="--i:6">answering a question</div><div class="made" data-f="4">DORAEMON</div>
+  </div>
+  <aside class="notes">This is the thesis. An epistemic agent needs four things: a belief, a way to revise it, a way to inquire, and a way to act on it. Current multimodal models replace each with something that only resembles it. The context window plays the role of belief. Attention over more frames plays revision. Uniform frame sampling, chosen by whoever built the benchmark, plays inquiry. And answering a question plays action. [click] The first two projects show the context window is not a belief. [click] Palimpsest makes revision explicit. [click] Active Spatial Supersensing makes inquiry a learned policy. [click] DORAEMON tests whether a belief helps an agent act.</aside>
+</section>
+
+<!-- 4 CHAIN -->
+<section class="slide" data-act="all" data-title="One chain of questions" data-hook="chain">
+  <div class="kicker rise" style="--i:0">Roadmap</div>
+  <h1 class="t">Outline</h1>
+  <div id="chain">
+    <svg viewBox="0 0 1664 560" preserveAspectRatio="none"><path d="M40 40 H1400" fill="none" stroke="#D3DEE8" stroke-width="3" stroke-dasharray="8 10"/><path id="chainDraw" d="M40 40 H1400" fill="none" stroke="#26364D" stroke-width="3" stroke-linecap="round"/><circle id="chainHead" r="9" cy="40" cx="40" fill="#B9772E"/></svg>
+    <div class="node rise" data-go="s-escher" style="--i:2;left:0;top:0;--c:var(--per)"><div class="dot">1</div><div class="nm">EscherVerse</div><div class="ds">Viewpoint and dynamics in video</div></div>
+    <div class="node rise" data-go="s-vsi" style="--i:3;left:340px;top:0;--c:var(--per)"><div class="dot">2</div><div class="nm">VSI-Super-Wild</div><div class="ds">State over hours of video</div></div>
+    <div class="node rise" data-go="d2" style="--i:4;left:680px;top:0;--c:var(--rev)"><div class="dot">3</div><div class="nm">Palimpsest</div><div class="ds">An explicit, revisable world</div></div>
+    <div class="node rise" data-go="d3" style="--i:5;left:1020px;top:0;--c:var(--inq)"><div class="dot">4</div><div class="nm">Active Supersensing</div><div class="ds">Learning to search</div></div>
+    <div class="why rise" style="--i:7;left:60px">Would more video fix it?</div>
+    <div class="why rise" style="--i:8;left:400px">Where should the state live?</div>
+    <div class="why rise" style="--i:9;left:740px">What if the evidence was never recorded?</div>
+    <div class="why rise" style="--i:10;left:1080px">Can spatial memory guide physical movement?</div>
+    <div class="node rise" data-go="d4" style="--i:6;left:1360px;top:0;--c:var(--act)"><div class="dot">5</div><div class="nm">DORAEMON</div><div class="ds">Memory that guides action</div></div>
+  </div>
+  <aside class="notes">The projects form one chain, and each result raises the next question. EscherVerse shows that models misread what they see, because they lack a stable frame of reference. The obvious fix is to show them more. VSI-Super-Wild shows that more video makes things worse. So the state has to live outside the context window: Palimpsest builds an explicit world checked against its own evidence. But Palimpsest can only revise with the frames it was given. When the evidence was never captured, the agent has to go and get it: Active Spatial Supersensing. Looking is the cheapest kind of action, and DORAEMON, an earlier 2025 project, shows the same idea when the agent moves through a building. The four questions between the projects are the links: would more video fix it, where should the state live, what if the evidence was never recorded, and can spatial memory guide physical movement. (Each node is clickable.)</aside>
+</section>
+
+<!-- 5 DIVIDER 01 -->
+<section class="slide divider" id="d1" data-act="per" data-title="01 · Passive perception" data-hook="field">
+  <canvas class="field" width="1920" height="1080"></canvas>
+  <div class="in"><div class="dn rise" style="--i:0">01</div><h2 class="rise" style="--i:1">Passive perception</h2><p class="rise" style="--i:2">EscherVerse · VSI-Super-Wild</p></div>
+  <aside class="notes">Part one: passive perception. Two benchmarks, each exposing a different way that watching is not the same as knowing.</aside>
+</section>
+
+<!-- 6 ESCHERVERSE -->
+<section class="slide flow" id="s-escher" data-act="per" data-title="EscherVerse">
+  <div class="kicker rise" style="--i:0">EscherVerse · Nature Communications 2026</div>
+  <h1 class="t">EscherVerse: teleo-spatial reasoning in video</h1>
+  <img class="pic rise" style="--i:2;--h:540px" src="assets/esc_fig1.jpg" alt="EscherVerse Fig. 1: from static geometry to teleo-spatial cognition">
+  <div class="rise" style="--i:3;display:flex;justify-content:center;gap:110px;margin-top:40px">
+    <div class="stat"><span class="num count" style="font-size:60px" data-to="11328">0</span><span class="l">real-world videos</span></div>
+    <div class="stat"><span class="num count" style="font-size:60px" data-to="8000">0</span><span class="l">benchmark questions</span></div>
+    <div class="stat"><span class="num count" style="font-size:60px" data-to="27">0</span><span class="l">VLMs evaluated</span></div>
+    <div class="stat"><span class="num count" style="font-size:60px" data-to="11">0</span><span class="l">human annotators</span></div>
+  </div>
+  <div class="ref">[1] Fig. 1. Gu et al., Nat. Commun. 2026 · arXiv:2601.01547</div>
+  <aside class="notes">EscherVerse moves from static geometry to what we call teleo-spatial cognition. On the left is the usual question, the distance between two objects. On the right is the kind of question EscherVerse asks: where the cup will move if the person is about to drink. It is built from about eleven thousand real-world videos, with an eight-thousand-question benchmark, and we evaluated 27 vision-language models against eleven human annotators.</aside>
+</section>
+
+<!-- 7 VIEWPOINT -->
+<section class="slide flow" data-act="per" data-title="Whose frame of reference?">
+  <div class="kicker rise" style="--i:0">EscherVerse · results</div>
+  <h1 class="t">Models answer from the wrong viewpoint</h1>
+  <div class="rise" style="--i:2;display:flex;gap:56px;align-items:center;justify-content:center">
+    <div class="v6">
+      <img class="pic" src="assets/esc_fig6d_top.jpg" alt="EscherVerse Fig. 6d: golf ball question from the perspective of the man near the flagstick">
+      <div class="v6opt"><span>Options</span>A) left side · B) right side · C) directly in front · D) directly behind</div>
+      <div class="v6ans">
+        <div style="--c:var(--brick)"><b>Gemini-2.5-pro: B<em>✗</em></b>Places the ball relative to the camera, not the man.</div>
+        <div style="--c:var(--brick)"><b>Qwen3-VL-8B: C<em>✗</em></b>Finds the right reference person, gets the direction wrong.</div>
+        <div style="--c:var(--rev)"><b>Escher-8B-Instruct: A<em>✓</em></b>Takes the man's own perspective and answers correctly.</div>
+      </div>
+    </div>
+    <div class="gapcards">
+      <div class="card"><div class="lab">Humans</div><div class="num">90.6</div></div>
+      <div class="card"><div class="lab">Best proprietary VLM</div><div class="num c-brick">57.3</div></div>
+      <div class="card"><div class="lab">Gap</div><div class="num" style="color:var(--ink)">33.4<small> pts</small></div></div>
+    </div>
+  </div>
+  <div class="ref">[1] Fig. 6d: question and frames from the figure, model answers re-set as text; overall accuracy, Fig. 2.</div>
+  <aside class="notes">Panel d of Figure 6. The question asks where the golf ball stops, from the perspective of the man near the flagstick. Gemini answers relative to the camera. Qwen3-VL picks the right person but the wrong direction. Our fine-tuned Escher-8B answers correctly. Overall, humans score 90.6 percent and the best proprietary model 57.3, a gap of about 33 points.</aside>
+</section>
+
+<!-- 8 VSI -->
+<section class="slide flow" id="s-vsi" data-act="per" data-title="VSI-Super-Wild">
+  <div class="kicker rise" style="--i:0">VSI-Super-Wild · ECCV 2026 · Tsinghua Spatial Intelligence Lab</div>
+  <h1 class="t">VSI-Super-Wild: hours of continuous video</h1>
+  <div class="row" style="margin-top:50px;align-items:stretch;gap:64px">
+    <img class="pic rise" style="--i:2;--h:660px;max-width:960px" src="assets/vsw_teaser.jpg" alt="VSI-Super-Wild Fig. 1">
+    <div style="flex:1;display:flex;flex-direction:column;gap:46px;justify-content:center">
+      <div class="grid2 rise" style="--i:3;gap:30px">
+        <div class="stat"><span class="num count" data-to="442">0</span><span class="l">continuous videos</span></div>
+        <div class="stat"><span class="num count" data-to="284.5" data-dec="1">0</span><span class="l">hours</span></div>
+      </div>
+      <div class="rise" style="--i:4;font-size:26px;color:var(--ink2);line-height:1.5">6,980 human-verified questions<br>videos up to several hours, no cuts<br>13 MLLMs evaluated</div>
+    </div>
+  </div>
+  <div class="ref">[2] Fig. 1. Gu et al., ECCV 2026 · arXiv:2607.13681. Work done at Tsinghua SIL with Yiming Li.</div>
+  <aside class="notes">This work was done at the Tsinghua Spatial Intelligence Lab with Yiming Li. If models misread single clips, perhaps more context helps. VSI-Super-Wild tests this directly: 442 continuous, unedited videos, about 285 hours. The four tasks all require a state that persists: camera motion, the order of places, the order in which objects appeared, and counts over the whole video.</aside>
+</section>
+
+<!-- 8b VSI TASKS -->
+<section class="slide flow" data-act="per" data-title="VSI-Super-Wild tasks">
+  <div class="kicker rise" style="--i:0">VSI-Super-Wild · benchmark</div>
+  <h1 class="t">Four tasks that need a persistent state</h1>
+  <img class="pic rise" style="--i:2;--h:680px" src="assets/vsw_tasks.jpg" alt="VSI-Super-Wild Fig. 2: VMR, VPO, VOO, VOC tasks">
+  <div class="ref">[2] Fig. 2.</div>
+  <aside class="notes">The four tasks. Motion orientation recall asks how the camera moved. Place temporal ordering asks the order in which places were visited. Object temporal ordering asks the order in which objects first appeared. Continuous object counting asks how many of something appeared over the whole video. Each needs a state that persists across the full video.</aside>
+</section>
+
+<!-- 9 DURATION -->
+<section class="slide flow" data-act="per" data-title="Longer video, less accurate">
+  <div class="kicker rise" style="--i:0">VSI-Super-Wild · results</div>
+  <h1 class="t">Accuracy drops as videos get longer</h1>
+  <div class="rise" style="--i:2;display:flex;gap:80px;align-items:center;justify-content:center">
+    <img class="pic" style="--h:690px;max-width:1080px" src="assets/vsw_duration.jpg" alt="VSI-Super-Wild: accuracy by duration bin for four models">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <div class="stat"><span class="num c-per">35.0</span><span class="l">open-source mean, 0–10 min</span></div>
+      <div class="stat"><span class="num c-brick">26.3</span><span class="l">open-source mean, &gt; 120 min</span></div>
+    </div>
+  </div>
+  <div class="ref">[2] Accuracy by duration bin, four models; means from Table 2.</div>
+  <aside class="notes">Averaged over open-source models, accuracy falls from 35 percent on videos under ten minutes to 26 percent on videos over two hours. [demo: drag] Individual models vary, but the trend is clear. More observation does not turn into more knowledge: with a context window standing in for a belief, extra frames add noise instead of evidence.</aside>
+</section>
+
+<!-- 10 FAILURE ANATOMY -->
+<section class="slide flow" data-act="per" data-title="Context is not a belief">
+  <div class="kicker rise" style="--i:0">Why it fails</div>
+  <h1 class="t">Two typical failure cases</h1>
+  <div class="row" style="margin-top:30px;align-items:center;gap:56px;justify-content:center">
+    <img class="pic rise" style="--i:2;--h:600px;max-width:1150px" src="assets/vsw_error.jpg" alt="VSI-Super-Wild error analysis: two failure cases">
+    <div style="flex:1;display:flex;flex-direction:column;gap:22px;justify-content:center">
+      <div class="card rise" style="--i:3"><div class="lab" style="color:var(--brick)">Case 1</div><div style="font:600 36px/1.2 var(--serif);margin-top:10px">Semantics replace motion</div></div>
+      <div class="card rise" style="--i:4"><div class="lab" style="color:var(--brick)">Case 2</div><div style="font:600 36px/1.2 var(--serif);margin-top:10px">Occluded objects are forgotten</div></div>
+    </div>
+  </div>
+  <div style="margin-top:44px" data-f="1"><span class="bridge">Next: keep an explicit state outside the context.</span></div>
+  <aside class="notes">The failure cases show why. In the first, the model recognises a walking tour and concludes the camera moves forward; in fact it faces backwards. It substituted scene semantics for motion analysis. In the second, a phone first appears partly occluded; the model dates it to a later, clearer frame. Nothing in the context records what persists, what moved, or what was hidden. [click] So the state has to live outside the context, and be answerable to evidence. That is part two.</aside>
+</section>
+
+<!-- 11 DIVIDER 02 -->
+<section class="slide divider" id="d2" data-act="rev" data-title="02 · Belief and revision" data-hook="field">
+  <canvas class="field" width="1920" height="1080"></canvas>
+  <div class="in"><div class="dn rise" style="--i:0">02</div><h2 class="rise" style="--i:1">Belief and revision</h2><p class="rise" style="--i:2">Palimpsest</p></div>
+  <aside class="notes">Part two: if the context cannot hold the belief, build the belief explicitly.</aside>
+</section>
+
+<!-- 12 PALIMPSEST -->
+<section class="slide flow" data-act="rev" data-title="Palimpsest" data-hook="pal">
+  <div class="kicker rise" style="--i:0">Palimpsest · arXiv 2611.40627</div>
+  <h1 class="t">Palimpsest: build, revise, and read a spatial world</h1>
+  <img class="pic rise" style="--i:2;--h:560px;margin-top:40px" src="assets/pal_teaser.jpg" alt="Palimpsest Fig. 1">
+  <div class="row rise" style="--i:3;margin-top:34px;gap:0" id="palsteps">
+    <div style="flex:1"><div class="lab">01</div><div style="font:600 40px/1.1 var(--serif);margin-top:6px">Build</div><div style="font-size:22px;color:var(--mute);margin-top:4px">3D entities, linked to their frames</div></div>
+    <div style="flex:1"><div class="lab">02</div><div style="font:600 40px/1.1 var(--serif);margin-top:6px">Revise</div><div style="font-size:22px;color:var(--mute);margin-top:4px">revisit weak records, write back</div></div>
+    <div style="flex:1"><div class="lab">03</div><div style="font:600 40px/1.1 var(--serif);margin-top:6px">Read</div><div style="font-size:22px;color:var(--mute);margin-top:4px">programs compute the answer</div></div>
+  </div>
+  <aside class="notes">Palimpsest builds an executable spatial world from video before it sees any question. Tracked masks are lifted to 3D with metric depth and camera poses, and each entity stays linked to the frames that observed it. When a record has weak support, or a question exposes a gap, the agent goes back to those frames and writes supported revisions into the world. Answers are computed by programs that read the world, not by a model that rereads the video.</aside>
+</section>
+
+
+
+<!-- 14 WALKTHROUGH -->
+<section class="slide flow" data-act="rev" data-title="A question exposes a gap" data-hook="walk">
+  <div class="kicker rise" style="--i:0">Palimpsest · method</div>
+  <h1 class="t">Method: build, evolve, and read the world</h1>
+  <div class="row" style="gap:48px;align-items:center">
+    <img class="pic rise" style="--i:2;--h:700px;max-width:1180px" src="assets/pal_method.jpg" alt="Palimpsest Fig. 3: build world, evolve world, read evolved world">
+    <div class="steps" style="flex:1" id="wsteps">
+      <div class="st"><span class="k">1</span><div><h4>No binding</h4><p>“multi-cooker” matches no entity</p></div></div>
+      <div class="st"><span class="k">2</span><div><h4>Revisit</h4><p>frames 1267 and 979</p></div></div>
+      <div class="st"><span class="k">3</span><div><h4>Write back</h4><p>bound to t11 (“coffee maker”)</p></div></div>
+      <div class="st"><span class="k">4</span><div><h4>Read</h4><p>closest surface → D</p></div></div>
+      <div class="st"><span class="k">5</span><div><h4>Persist</h4><p>later questions use the binding</p></div></div>
+    </div>
+  </div>
+  <div class="ref">[3] Fig. 3. An entity is committed if seen in ≥ 2 frames or coverage ≥ 0.5; otherwise it stays a hypothesis.</div>
+  <aside class="notes">The method figure. Build: tracked masks are lifted to 3D; an entity is committed if seen in at least two frames or with enough coverage, otherwise it stays a hypothesis linked to its frames. Evolve: the agent revisits those frames and writes back supported changes. Read: programs compute the answer. One revision from the figure. [click] The question mentions a multi-cooker, but no entity in the world has that name. [click] The agent goes back to the views of a likely entity, frames 1267 and 979. [click] It binds the phrase to entity t11, previously labelled coffee maker; geometry does not change and the edit is logged. [click] A program computes the closest surface to the microwave and selects D. [click] The binding stays in the world, so later questions about this scene use it.</aside>
+</section>
+
+<!-- 14b REVSI -->
+<section class="slide flow" data-act="rev" data-title="ReVSI results by task">
+  <div class="kicker rise" style="--i:0">ReVSI · 380 scenes · 6,158 questions</div>
+  <h1 class="t">Results on ReVSI by task</h1>
+  <div class="rise" style="--i:2;display:flex;gap:90px;align-items:center;justify-content:center">
+    <img class="pic" style="--h:720px;--p:20px" src="assets/pal_circos.jpg" alt="ReVSI Fig. 2: per-task scores for Palimpsest, initial world and direct video">
+    <div style="display:flex;flex-direction:column;gap:34px">
+      <div class="gain"><div class="lab acc">Gain from revision alone</div><div class="gv">42.5 <span>→</span> 67.2</div><div class="gd">+24.7</div><div class="gl">same model and world builder; only revision differs</div></div>
+      <div class="stat"><span class="num c-per" style="font-size:60px">47.3</span><span class="l">direct video, 32 frames</span></div>
+    </div>
+  </div>
+  <div class="ref">[3] Fig. 2. Same Qwen3-VL-8B. 42.5 → 67.2 is controlled; 47.3 vs 67.2 is system-level (Palimpsest adds SAM 3, Depth Anything 3).</div>
+  <aside class="notes">Results on ReVSI, by task. The outer ring is Palimpsest, the middle ring the initial world before any revision, the inner ring the same model answering directly from 32 frames. Palimpsest is ahead on every task; the largest gains are on direction and relative distance. The cleanest number is the gain from revision alone: the same model and the same world builder go from 42.5 before revision to 67.2 after, plus 24.7 points. The comparison with direct video, 47.3, is system-level, because Palimpsest also uses SAM 3 and Depth Anything 3.</aside>
+</section>
+
+<!-- 15 RESULTS -->
+<section class="slide flow" data-act="rev" data-title="Palimpsest results">
+  <div class="kicker rise" style="--i:0">Palimpsest · revision stages</div>
+  <h1 class="t">Most of the gain comes from revision</h1>
+  <img class="pic rise" style="--i:2;--h:660px;--p:24px" src="assets/pal_flow.jpg" alt="Palimpsest Fig. 5: score changes across three revision stages">
+  <div class="ref">[3] Fig. 5.</div>
+  <aside class="notes">On ReVSI, Palimpsest scores 67.2 against 47.3 for the same model answering directly from 32 frames. This is a system-level comparison, since Palimpsest also uses SAM 3 and Depth Anything 3. The initial world, before any revision, scores 42.5, below direct video. The figure follows the same 6,158 questions through three revision stages: 42.5 to 48.8, to 59.3, to 67.2; blue ribbons are questions that improve, brown ones that decline. Each stage adds a significant gain.</aside>
+</section>
+
+<!-- 16 CROSS -->
+<section class="slide flow" data-act="rev" data-title="Knowledge, not computation">
+  <div class="kicker rise" style="--i:0">Palimpsest · reuse across questions</div>
+  <h1 class="t">Revisions made for one question help others</h1>
+  <div class="row" style="gap:80px;align-items:center">
+    <img class="pic rise" style="--i:2;--h:470px;max-width:1000px;--p:26px" src="assets/pal_reuse.jpg" alt="Palimpsest Fig. 6: per-task gains for Cross, Self and their gap">
+    <div class="rise" style="--i:3;flex:0 0 680px;display:flex;flex-direction:column;gap:26px">
+      <div class="rule"><span class="lab">None</span><div><b>47.3</b> no edits</div></div>
+      <div class="rule"><span class="lab">Cross</span><div><b class="c-rev">61.6</b> edits from other questions</div></div>
+      <div class="rule" style="border:0"><span class="lab">Self</span><div><b>67.1</b> edits from its own questions</div></div>
+      <div style="font:600 30px/1.3 var(--sans)">Cross recovers <span class="c-rev">72%</span> of the Self gain.</div>
+    </div>
+  </div>
+  <div class="ref">[3] Sec. 4.5, Fig. 6. Missing-object recovery alone: 51.06 → 58.27 (cross) → 59.30 (all), 87%.</div>
+  <aside class="notes">If a revision were only extra computation for one question, it would help only that question. We split each scene's questions into two halves by ID hash. Without question-triggered revision the score is 47.3. When revisions are triggered only by the other half, the score is 61.6; when each question's own half triggers them, 67.1. So cross-triggered revisions recover 72 percent of the gain. The table shows the gain is shared for direction and relative distance; object size depends most on the question's own trigger. For missing-object recovery alone, the transfer is 87 percent.</aside>
+</section>
+
+<!-- 17 WALL -->
+<section class="slide flow" data-act="rev" data-title="The wall: missing evidence">
+  <div class="kicker rise" style="--i:0">Palimpsest · limitations</div>
+  <h1 class="t">Limits of revising recorded video</h1>
+  <div class="rise" style="--i:2;max-width:1300px">
+    <div class="rule"><span class="lab">Undecided</span><div>If the recorded frames cannot settle a hypothesis, it stays open.</div></div>
+    <div class="rule"><span class="lab">Absence</span><div>Recovery assumes the named object exists in the video.</div></div>
+    <div class="rule" style="border:0"><span class="lab">Object size</span><div>70.7 vs 70.5 for direct video: almost no gain.</div></div>
+  </div>
+  <div style="margin-top:50px" data-f="1"><span class="bridge" style="--accent:var(--inq)">Next: let the agent choose what to observe.</span></div>
+  <div class="ref">[3] Limitations; Table 1.</div>
+  <aside class="notes">Palimpsest has a clear limit. It can only revise using frames someone else chose to record. If those frames cannot settle a hypothesis, it stays open. If the question names an object that was never captured, recovery assumes it exists anyway. And some quantities, like object size, barely improve. [click] The natural next step is to let the agent decide what to observe. That is part three.</aside>
+</section>
+
+<!-- 18 DIVIDER 03 -->
+<section class="slide divider" id="d3" data-act="inq" data-title="03 · Inquiry" data-hook="field">
+  <canvas class="field" width="1920" height="1080"></canvas>
+  <div class="in"><div class="dn rise" style="--i:0">03</div><h2 class="rise" style="--i:1">Active search</h2><p class="rise" style="--i:2">Active Spatial Supersensing · NYU, with Juexiao Zhang and Chen Feng</p></div>
+  <aside class="notes">Part three is my ongoing work at NYU with Juexiao Zhang and Chen Feng: turning observation itself into a learned policy.</aside>
+</section>
+
+<!-- 18b ASSS OVERVIEW -->
+<section class="slide flow" data-act="inq" data-title="Active Spatial Supersensing">
+  <div class="kicker rise" style="--i:0">Active Spatial Supersensing · overview</div>
+  <h1 class="t">Explore, revisit, and evolve a search policy</h1>
+  <img class="pic rise" style="--i:2;--h:720px" src="assets/figure1_overview.jpg" alt="Active Spatial Supersensing Fig. 1: explore, revisit, evolve">
+  <div class="ref">[8] Fig. 1. Work in progress.</div>
+  <aside class="notes">The overview. Explore: the agent searches a recorded 360-degree video for target A from local views. Revisit: it returns to the same video for a new target B, with memory from the first search. Evolve: the search policy is trained to transfer to new videos. The question is whether an agent can learn where to look, rather than receive frames chosen for it.</aside>
+</section>
+
+<!-- 19 SETUP -->
+<section class="slide flow" data-act="inq" data-title="Active search setup">
+  <div class="kicker rise" style="--i:0">Active Spatial Supersensing · protocol</div>
+  <h1 class="t">Task: search a 360° video in 40 steps</h1>
+  <div class="fig rise" style="--i:2;height:740px;align-self:center;aspect-ratio:2400/1410;background:#F9F9F8"><img src="assets/figure2_protocol.jpg" alt="Protocol: read, recall, act, write; bounded memory; objective scoring"></div>
+  <aside class="notes">The setup. The agent gets a target image and a narrow view into a 360-degree video that can last an hour. Each of its 40 steps reads a few memory records, recalls at most two past views, chooses one action — turn, seek in time, zoom, or submit — and writes back to an 8 KiB memory it organises itself. Scoring is objective: zero if the target is absent, a half if visible but off-center, one if centered. Bench336 has 336 targets in 105 of our 117 videos, split by video.</aside>
+</section>
+
+<!-- 20 ZERO-SHOT -->
+<section class="slide flow" data-act="inq" data-title="Zero-shot search results">
+  <div class="kicker rise" style="--i:0">Active Spatial Supersensing · zero-shot results</div>
+  <h1 class="t">Zero-shot MLLMs rarely find the target</h1>
+  <img class="pic rise" style="--i:2;--h:520px;--p:22px" src="assets/figure3_search_and_memory.png" alt="Explore A, Revisit B, and memory effect for six MLLMs">
+  <div class="rise scope" style="--i:3"><span><b>This figure</b> · initial study · 61 targets · 11 videos</span><span><b>Training and evaluation</b> · Bench336 · 336 targets · 105 of 117 videos</span></div>
+  <div class="ref">[8] Fig. 3. Mean score / 100; a: Explore A (n = 61), b: Revisit B, c: effect of inherited memory. Work in progress.</div>
+  <aside class="notes">A note on scope: this figure comes from our initial study, 61 targets in 11 videos. The larger Bench336 set, 336 targets in 105 of our 117 videos, is what we train and evaluate on now. Before training, we evaluated MLLMs zero-shot. Panel a: on the first search, only Gemini-3.8-Flash gets far, at 54.9 out of 100; open models score between 0 and 13. Panel b: on the revisit with a new target, scores stay low. Panel c: inheriting memory from the first search changes the score by only a few points, with wide intervals. Without training, models neither search well nor make use of what they saw.</aside>
+</section>
+
+<!-- 23 CURRICULUM -->
+<section class="slide flow" data-act="inq" data-title="3D first, then 4D">
+  <div class="kicker rise" style="--i:0">Training plan</div>
+  <h1 class="t">Training curriculum</h1>
+  <div class="cur4 rise" style="--i:2">
+    <div class="track"></div><div class="fill"></div>
+    <div class="row" style="gap:36px;position:relative">
+      <div style="flex:1"><div class="k">1A</div><h3>3D SFT</h3><div style="font-size:22px;color:var(--mute)">360° panoramas, 8 steps</div><div class="s c-rev">DONE</div></div>
+      <div style="flex:1"><div class="k">1B</div><h3>3D GRPO</h3><div style="font-size:22px;color:var(--mute)">closed-loop RL</div><div class="s c-rev">DONE</div></div>
+      <div style="flex:1"><div class="k ip">2A</div><h3>4D SFT</h3><div style="font-size:22px;color:var(--mute)">+ seek, hour-long video</div><div class="s acc">IN PROGRESS</div></div>
+      <div style="flex:1"><div class="k nx">2B</div><h3>4D GRPO</h3><div style="font-size:22px;color:var(--mute)">40-step video search</div><div class="s" style="color:var(--mute)">NEXT</div></div>
+    </div>
+  </div>
+  <div style="margin-top:90px" data-f="1"><span class="bridge">Stage 2 is initialised from the Stage 1 model.</span></div>
+  <aside class="notes">The training plan is a curriculum. Stage one teaches search in space only: static 360-degree panoramas with eight steps, first SFT, then multi-step RL in a closed loop. Both are done. Stage two adds time: the seek action in hour-long video, with a 40-step budget. Stage-two SFT is in progress; RL comes next. [click] Stage two starts from the stage-one model, so the search habits learned in space carry over.</aside>
+</section>
+
+<!-- 24 3D RESULTS -->
+<section class="slide flow" data-act="inq" data-title="3D search results">
+  <div class="kicker rise" style="--i:0">HOS-Bench · 360° panoramas · 8 steps</div>
+  <h1 class="t">Stage 1 results on HOS-Bench</h1>
+  <div class="row" style="margin-top:70px;gap:100px;align-items:center">
+    <div class="bars" style="flex:1.6">
+      <div class="lab">Official score (%) · 60-task pilot</div>
+      <div class="bar-row"><span>Qwen2.5-VL-7B</span><div class="bar"><i data-v="0.6" data-max="70" style="background:var(--per)"></i></div><span class="v">0.0</span></div>
+      <div class="bar-row"><span>HVS-3B</span><div class="bar"><i data-v="48.3" data-max="70" style="background:var(--per)"></i></div><span class="v">48.3</span></div>
+      <div class="bar-row"><span><b>Ours · 3D SFT</b></span><div class="bar"><i data-v="60" data-max="70"></i></div><span class="v acc">60.0</span></div>
+      <div class="bar-row"><span><b>Ours · + GRPO</b></span><div class="bar"><i data-v="60" data-max="70" style="background:color-mix(in srgb,var(--inq) 70%,#26364D)"></i></div><span class="v acc">60.0</span></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+      <div class="lab">Ours · 3D SFT · Qwen2.5-VL-7B<br>all 2,400 tasks</div>
+      <div class="big count" data-to="58.3" data-dec="1">0</div>
+      <div style="font:500 28px/1.3 var(--serif)">target in view on <b>74.0%</b></div>
+    </div>
+  </div>
+  <div style="margin-top:60px" data-f="1"><span class="bridge">Next: what we learned from training, and an early 4D pilot.</span></div>
+  <div class="ref">[8] Work in progress. GRPO: hardest level +5.0, strict centering 28.3 → 21.7.</div>
+  <aside class="notes">Stage one results on HOS-Bench, an external 360-degree search benchmark. The base model scores zero. HVS-3B, trained specifically for 360-degree search with SFT and RL, scores 48. Our 3D SFT model, Qwen2.5-VL-7B, scores 60, and the same model scores 58.3 on all 2,400 tasks, with the target in view 74 percent of the time. RL keeps the score and helps the hardest level by 5 points, but loosens strict centering, from 28.3 to 21.7, so I do not claim it improves everything. [click] Next: what made training work, and an early pilot in hour-long video.</aside>
+</section>
+
+<!-- 22 SELF REPORT -->
+<section class="slide flow" data-act="inq" data-title="Training diagnostics">
+  <div class="kicker rise" style="--i:0">Active Spatial Supersensing · training diagnostics</div>
+  <h1 class="t">Training diagnostics</h1>
+  <div class="row sr" style="margin-top:70px;gap:30px;align-items:stretch">
+    <div class="card rise" style="--i:2;flex:1;display:flex;flex-direction:column;gap:14px"><div class="lab acc">01 · No signal</div><div class="num">pass@4 = 0</div><div style="font-size:23px;color:var(--ink2)">base model: <span style="white-space:nowrap">65–74%</span> of actions as text</div></div>
+    <div class="card rise" style="--i:3;flex:1;display:flex;flex-direction:column;gap:14px"><div class="lab acc">02 · Self-report</div><div style="font:600 50px/1.1 var(--serif);color:var(--accent)">“Target visible:<br>yes&nbsp;/&nbsp;no”</div><div style="font-size:23px;color:var(--ink2)">stated before every action; the agent now stops on the target</div></div>
+    <div class="card rise" style="--i:4;flex:1;display:flex;flex-direction:column;gap:14px"><div class="lab acc">03 · Self-correction</div><div class="num">0.21 → 0.50</div><div style="font-size:23px;color:var(--ink2)">precision of “visible”, DAgger-style</div></div>
+  </div>
+  <div class="ref">[8] Early 4D development runs, Qwen2.5-VL-7B, 61-target study.</div>
+  <aside class="notes">Three lessons from training. First, you cannot start with RL: the base model writes most actions as plain text, pass at four is zero, there is no reward to learn from. Second, recognising the target is not the same as stopping: models that imitated scanning kept turning with the target in view. Making the agent state, before each action, whether it sees the target fixed it. Third, relabelling its own rollouts with ground truth more than doubled the precision of that statement. The decisive change was epistemic: the agent had to report what it knows, and be corrected on it.</aside>
+</section>
+
+<!-- 21 REPLAY -->
+<section class="slide" data-act="inq" data-title="Early 4D pilot" data-hook="replay">
+  <div class="kicker rise" style="--i:0">Early 4D pilot · dev protocol · held-out 34-min video</div>
+  <h1 class="t">Early 4D pilot: a systematic space–time sweep emerges</h1>
+  <div class="rp">
+    <div class="view rise" style="--i:2"><img id="rpA" src="assets/traj/step00.jpg" alt="Agent view"><img id="rpB" src="assets/traj/step00.jpg" alt="" style="opacity:0"><span class="badge" id="rpBadge">Target visible: no</span></div>
+    <div class="rise" style="--i:3;display:flex;flex-direction:column;gap:24px">
+      <div class="tgt"><img src="assets/traj/target.jpg" alt="Target image"><div><div class="lab">Target</div><div style="font:500 28px/1.25 var(--serif)">arcade machine</div></div><div style="margin-left:auto;text-align:right"><div class="lab">Step</div><div style="font:600 64px/1 var(--serif)" class="acc"><span id="rpStep">1</span><span style="font-size:30px;color:var(--mute)"> / 19</span></div></div></div>
+      <svg id="rpAxis" viewBox="0 0 900 130" style="width:100%;height:130px"></svg>
+      <div class="row" style="gap:28px;align-items:center">
+        <svg id="rpDial" viewBox="0 0 160 160" style="width:150px;height:150px;flex:none"></svg>
+        <div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="lab">Next action</div><div class="call" id="rpCall"></div></div>
+      </div>
+      <div class="rpctl"><button class="btn solid" id="rpPlay">Pause</button><button class="btn" id="rpPrev">◀</button><button class="btn" id="rpNext">▶</button><input type="range" id="rpR" min="0" max="18" value="0" style="flex:1" aria-label="Episode step"></div>
+    </div>
+  </div>
+  <div class="ref">[8] Qwen2.5-VL-7B, SFT + self-correction + one RL round. Dev protocol: 20 held-out targets, 4 videos, mean 7.5 / 100.</div>
+  <aside class="notes">Finally, an early 4D pilot, and the behaviour that emerges in it. Please read it with its context: on our development protocol, 20 held-out targets in 4 videos, this checkpoint averages only 7.5 out of 100. The episode is one of its successes, not a typical run. It is a 7B model after supervised fine-tuning, self-correction and one round of RL, on a held-out 34-minute video. Watch the time axis. It sweeps 360 degrees at one moment, jumps forward in time, sweeps again: 53 seconds, 272, 494, 715. At 936 seconds it sees the machine, says so, turns 34 degrees left to center it, and finishes. It covers space and time systematically, and stops when it knows. Making this the typical case is what Stage 2 is for.</aside>
+</section>
+
+<!-- 25 DIVIDER 04 -->
+<section class="slide divider" id="d4" data-act="act" data-title="04 · Action" data-hook="field">
+  <canvas class="field" width="1920" height="1080"></canvas>
+  <div class="in"><div class="dn rise" style="--i:0">04</div><h2 class="rise" style="--i:1">Action</h2><p class="rise" style="--i:2">DORAEMON · a 2025 precursor</p></div>
+  <aside class="notes">DORAEMON is a 2025 precursor: it came before the other projects, and it is where the idea of a structured memory for action started. Looking is the cheapest action. Part four asks whether the same kind of structured memory helps an agent move through a building.</aside>
+</section>
+
+<!-- 25b DORAEMON METHOD -->
+<section class="slide flow" data-act="act" data-title="DORAEMON method">
+  <div class="kicker rise" style="--i:0">DORAEMON · 2025 precursor · method</div>
+  <h1 class="t">DORAEMON: dorsal and ventral streams</h1>
+  <img class="pic rise" style="--i:2;--h:680px" src="assets/dor_fig2.jpg" alt="DORAEMON Fig. 2: dorsal stream topological map and ventral stream RAG-VLM">
+  <div class="ref">[4] Fig. 2. Training-free; arXiv:2505.21969.</div>
+  <aside class="notes">DORAEMON's architecture. The dorsal stream keeps a hierarchical topological map: where things are, built bottom-up from observations and retrieved top-down. The ventral stream uses a retrieval-augmented VLM to describe what the target looks like and where it is usually found. A policy VLM combines both to choose the next action. Nothing is trained.</aside>
+</section>
+
+<!-- 26 DORAEMON -->
+<section class="slide flow" data-act="act" data-title="DORAEMON results" data-hook="video">
+  <div class="kicker rise" style="--i:0">DORAEMON · 2025 precursor · results</div>
+  <h1 class="t">Results on HM3D and in a real office</h1>
+  <img class="pic rise" style="--i:2;max-width:1500px;--p:22px" src="assets/dor_table1.jpg" alt="DORAEMON Table 1: HM3Dv2 ObjectNav and GOAT">
+  <div class="rise" style="--i:3;display:flex;gap:14px;align-self:center;margin-top:28px">
+    <video id="dvid" src="assets/real1.mp4" poster="assets/real1.jpg" muted loop playsinline style="height:300px;border-radius:14px;background:#0f141c"></video>
+    <img src="assets/real2.jpg" alt="Real-world trial" style="height:300px;border-radius:14px">
+  </div>
+  <div class="rise" style="--i:4;align-self:center;margin-top:12px;font:500 20px/1.3 var(--sans);color:var(--mute)">Zero-shot deployment in a real office: language-specified object navigation</div>
+  <div class="ref">[4] Table 1. AORI: area overlap redundancy index (lower is better). Real-office runs are qualitative.</div>
+  <aside class="notes">DORAEMON is a 2025 precursor, and it answers the question Palimpsest left open: does a structured belief improve action? It is training-free: a vision-language model plus a hierarchical topological memory of where things are, and a compiled description of what it is looking for. On HM3D object navigation it reaches 62 percent success against 52 for VLMNav, and it revisits places less. It also runs on a real robot in an office without retraining. The memory is worth something because it changes what the agent does.</aside>
+</section>
+
+<!-- 26u UNIFIED VIEW -->
+<section class="slide flow" data-act="all" data-title="One world model">
+  <div class="kicker rise" style="--i:0">Unified view</div>
+  <h1 class="t">Four projects, one epistemic world model</h1>
+  <table class="uni rise" style="--i:2">
+    <tr><th>Project</th><th>World representation</th><th>Updated by</th><th>Used for</th></tr>
+    <tr style="--c:var(--per)"><td><i></i>EscherVerse · VSI-Super-Wild</td><td>context window of evaluated MLLMs</td><td>nothing persists</td><td>answering directly</td></tr>
+    <tr style="--c:var(--act)"><td><i></i>DORAEMON · 2025</td><td>topological and semantic map</td><td>each new observation</td><td>choosing where to move</td></tr>
+    <tr style="--c:var(--rev)"><td><i></i>Palimpsest</td><td>3D entities tied to frames</td><td>checks on recorded frames</td><td>programs that answer</td></tr>
+    <tr style="--c:var(--inq)"><td><i></i>Active Supersensing</td><td>memory the agent writes</td><td>observations the agent chooses</td><td>deciding where to look</td></tr>
+    <tr class="goal" style="--c:var(--ink)"><td><i></i>Epistemic world model</td><td>3D/4D belief, dynamics, open hypotheses</td><td>observation and intervention</td><td>predict, act, test</td></tr>
+  </table>
+  <aside class="notes">One view of the four projects. EscherVerse and VSI-Super-Wild evaluate models whose only world state is the context window, so nothing persists. DORAEMON, in 2025, kept an explicit map and memory that guided where to move. Palimpsest made the world explicit and revisable, checked against recorded frames. Active Supersensing gives the agent control over which observations come in. The last row is where these converge: an epistemic world model, an explicit 3D and 4D belief that includes dynamics and intent, keeps open hypotheses, and is updated by observations and interventions the agent chooses, and used to predict, act and test.</aside>
+</section>
+
+<!-- 26c INDUSTRY -->
+<section class="slide flow" data-act="all" data-title="Industry experience">
+  <div class="kicker rise" style="--i:0">Industry experience</div>
+  <h1 class="t">Internships</h1>
+  <div class="xp rise" style="--i:2">
+    <div class="xr"><div class="xo"><b>Meituan</b><span>LongCat team · Foundation Model Research Intern</span><span class="d">Mar.–Sep. 2026</span></div>
+      <ul><li>LongCat-Flash-Omni post-training [5]: targeted multilingual and multimodal data, supervised fine-tuning, systematic evaluation</li><li>End-to-end GUI-agent data engine for LongCat-Flash: generation, quality control, post-training</li><li>Evaluation design for interactive world models: benchmarks and memory-oriented tests</li></ul></div>
+    <div class="xr" style="border:0"><div class="xo"><b>Tencent Youtu Lab</b><span>Research Intern</span><span class="d">Jun. 2025 – Mar. 2026</span></div>
+      <ul><li>Led Palimpsest [3]: an executable spatial world, built and revised from video</li><li>Data, training pipelines and evaluation for Youtu foundation-model post-training</li></ul></div>
+  </div>
+  <aside class="notes">My industry experience. At Meituan's LongCat team the work was engineering for a production foundation model: post-training data, fine-tuning and evaluation for LongCat-Flash-Omni, an end-to-end GUI-agent data engine with quality control, and evaluation design for interactive world models. At Tencent Youtu Lab I led Palimpsest and supported foundation-model post-training. An earlier internship at Baidu is in the appendix.</aside>
+</section>
+
+<!-- 26v BUILDING BLOCKS -->
+<section class="slide flow" data-act="all" data-title="Building blocks">
+  <div class="kicker rise" style="--i:0">Foundations for the next step</div>
+  <h1 class="t">Three building blocks from other work</h1>
+  <div class="bb">
+    <div class="rise" style="--i:2"><div class="bbf"><img src="assets/emllm_arch_paper.jpg" alt="Efficient MLLM architectures"></div><h3>Efficient MLLMs [7]</h3><p>cheaper perception per step makes longer search affordable</p><span class="to">→ search under a compute budget</span></div>
+    <div class="rise" style="--i:3"><div class="bbf txt"><ul><li>multi-turn reward design → rewards for looking and acting</li><li>video → trajectories → embodied search</li><li>audio-visual RL → agents that respond over many turns</li></ul></div><h3>Interactive post-training [5]</h3><p>what carries over to embodied search</p><span class="to">→ RL for agents that intervene</span></div>
+    <div class="rise" style="--i:4"><div class="bbf"><img src="assets/game_fig2.jpg" alt="Evolution of game-playing AI paradigms"></div><h3>Game agents [6]</h3><p>many worlds with different rules, where actions change the state</p><span class="to">→ from watching to intervening</span></div>
+  </div>
+  <div class="ref">[7] Fig. 2. [5] Meituan LongCat, 2026. [6] Fig. 2, TMLR 2026; full figures in the appendix.</div>
+  <aside class="notes">Three pieces of my other work feed directly into the next step. The efficient-MLLM survey matters because every observation costs compute, so cheaper perception buys a longer search. From the LongCat work, what carries over is the method rather than the product: reward design over many turns, and turning video into action trajectories. Both are what an agent that searches and intervenes will need. And the game-agent survey covers many worlds with different rules where actions change the state, the setting we move to once the agent can act.</aside>
+</section>
+
+<!-- 27 LOOP -->
+<section class="slide flow" data-act="all" data-title="Next steps">
+  <div class="kicker rise" style="--i:0">Research agenda · closing the loop</div>
+  <h1 class="t">Next steps</h1>
+  <div class="agenda" style="max-width:1500px;gap:14px">
+    <div class="ag rise" style="--i:2;--c:var(--rev)"><span class="k">1</span><div><h4>Turn open hypotheses into search targets</h4><p>records Palimpsest cannot settle become goals for the active agent [3, 8]</p></div></div>
+    <div class="ag rise" style="--i:3;--c:var(--inq)"><span class="k">2</span><div><h4>Reward information gain</h4><p>score an observation by how much it changes the world state, not only by target visibility</p></div></div>
+    <div class="ag rise" style="--i:4;--c:var(--act)"><span class="k">3</span><div><h4>From read-only 360° video to physical intervention</h4><p>actions that change the scene; multi-turn RL [5] and game worlds [6]</p></div></div>
+    <div class="ag rise" style="--i:5;--c:var(--per)"><span class="k">4</span><div><h4>Back to EscherVerse: physical dynamics and human intent</h4><p>predict how things move and what people intend, then test the prediction by acting [1]</p></div></div>
+    <div class="ag rise" style="--i:6;--c:var(--ink2)"><span class="k">5</span><div><h4>Search under a compute budget</h4><p>efficient MLLMs set how much observation is affordable [7]</p></div></div>
+  </div>
+  <aside class="notes">Next steps, which close the loop. First, connect parts two and three: hypotheses that Palimpsest cannot settle become targets for the active agent. Second, change the reward: score observations by how much they change the world state, not only by whether the target is in view. Third, the big step: move from reading a recorded 360-degree video to physical intervention, with actions that change the scene; the multi-turn RL work from LongCat and the game worlds are the starting points. Fourth, this brings us back to where the talk began: EscherVerse asked about physical dynamics and human intent, and an agent that can act can test its predictions about both. Fifth, every observation costs compute, so efficient models decide how much search is affordable.</aside>
+</section>
+
+<!-- 28 CLOSING -->
+<section class="slide" data-act="all" data-title="Summary" data-plain data-hook="hero2" style="padding:0">
+  <canvas class="field" id="hero2" width="1920" height="1080" style="opacity:.6"></canvas>
+  <div style="position:absolute;left:128px;top:200px;max-width:1150px">
+    <div class="kicker rise" style="--i:0">Summary</div>
+    <div class="agenda" style="gap:28px">
+      <div class="ag rise" style="--i:1;--c:var(--per)"><span class="k">1</span><div><h4>A context window does not act as a persistent world state.</h4><p>EscherVerse · VSI-Super-Wild</p></div></div>
+      <div class="ag rise" style="--i:2;--c:var(--rev)"><span class="k">2</span><div><h4>An explicit world can be revised, and revisions carry over.</h4><p>Palimpsest</p></div></div>
+      <div class="ag rise" style="--i:3;--c:var(--inq)"><span class="k">3</span><div><h4>Missing evidence has to be found by acting.</h4><p>Active Spatial Supersensing · DORAEMON</p></div></div>
+    </div>
+    <div class="rise" style="--i:4;font:600 64px/1 var(--serif);margin-top:70px">Thank you</div>
+  </div>
+  <div class="rise" style="--i:5;position:absolute;left:128px;bottom:100px;font:700 25px/1.4 var(--sans)">Tianjun Gu (Grady)<span style="color:var(--mute);font-weight:500"> · grady10086.github.io/tianjungu.github.io · Grady10086@gmail.com</span></div>
+  <aside class="notes">To summarise. First, a context window does not act as a persistent world state: models lose the frame of reference and get worse on longer video. Second, an explicit world can be checked and revised, and the revisions carry over to other questions. Third, when evidence was never recorded, the agent has to find it by acting, which needed training the agent to state what it sees. Thank you.</aside>
+</section>
+
+<!-- 29 REFERENCES -->
+<section class="slide" data-act="all" data-title="References" data-plain>
+  <div class="kicker">References</div>
+  <div class="refs">
+    <div><b>[1]</b> T. Gu, J. Gong, Z. Zhang, Y. Xie, L. Ma, X. Tan, A. V. Vasilakos. Vision-language models lag human performance on physical dynamics and intent reasoning. Nature Communications (2026); arXiv:2601.01547.</div>
+    <div><b>[2]</b> T. Gu*, T. Xin*, K. Zhang*, B. Yang, K.-C. Chua, P. Li, X. Zhang, Y. Chen, Q. Zhao, Q. Xie, J. Liu, Y. Lu, Y. Han, M. Pavone, Y. Li. Towards Spatial Supersensing in the Wild. ECCV 2026, pp. 419–436. arXiv:2607.13681. *Equal contribution.</div>
+    <div><b>[3]</b> T. Gu, S. Zeng, R. Zhang, C. Gong, H. Li, H. Wang, Y. Xie, J. Gong, J. Zhang, J. Wang, R. Guo, L. Ma, S. Ding, X. Tan. Palimpsest: Spatial Belief Improvement through Self-Evolving Agents. arXiv:2611.40627 (2026), under review.</div>
+    <div><b>[4]</b> T. Gu, L. Li, X. Wang, C. Gong, J. Gong, Z. Zhang, Y. Xie, L. Ma, X. Tan. DORAEMON: Decentralized Ontology-aware Reliable Agent with Enhanced Memory Oriented Navigation. arXiv:2505.21969 (2025); under review at IEEE TMM.</div>
+    <div><b>[5]</b> Meituan LongCat Team. LongCat-Flash-Omni Technical Report. arXiv:2511.00279 (2025).</div>
+    <div><b>[6]</b> K. Zhang, D. Liu, Q. Zhao, T. Xin, Y. Su, H. Wang, H. Yin, H. Ma, P. Li, T. Gu, X. Wu, X. Zhang, Y. Li, Z. Chen, Y. Li. Towards Generalist Game Agents: A Survey of Foundation Models in Virtual Worlds. Transactions on Machine Learning Research (2026); arXiv:2605.09965.</div>
+    <div><b>[7]</b> Y. Jin*, J. Li*, T. Gu*, Y. Liu, B. Zhao, J. Lai, Z. Gan, Y. Wang, C. Wang, X. Tan, L. Ma. Efficient multimodal large language models: a survey. Visual Intelligence 3, Article 27 (2025). *Equal contribution.</div>
+    <div><b>[8]</b> T. Gu, J. Zhang, C. Feng. Active Spatial Supersensing: Distilling Ephemeral Views into Transferable Search Policies. Work in progress (2026).</div>
+    <div><b>[9]</b> S. Wang, S. Zeng, T. Gu, Z. Zhang, R. Zhang, S. Ding, J. Zhang, J. Wang, X. Tan, Y. Xie, L. Ma. From Enhancement to Understanding: Build a Generalized Bridge for Low-light Vision via Semantically Consistent Unsupervised Fine-tuning. ICCV 2025.</div>
+  </div>
+  <aside class="notes">References.</aside>
+</section>
+
+<!-- 30a APPENDIX OTHER -->
+<section class="slide flow" data-act="all" data-plain data-title="Appendix · other work">
+  <div class="kicker rise" style="--i:0">Appendix · other work</div>
+  <h1 class="t">Low-light vision and earlier industry work</h1>
+  <div class="rise" style="--i:2;display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center">
+    <div style="display:flex;flex-direction:column">
+      <img class="pic" style="--h:520px" src="assets/iccv_fig3.jpg" alt="ICCV 2025 Fig. 3: SCUF framework">
+      <div class="cap">From enhancement to understanding · ICCV 2025 [9]</div>
+    </div>
+    <div class="card" style="padding:40px 44px">
+      <div class="xo"><b>Baidu</b><span>MEG · AIGC Algorithm Intern</span><span class="d">Jan. 2024 – Jul. 2025</span></div>
+      <ul style="margin:22px 0 0;padding-left:26px;font-size:25px;line-height:1.45"><li>LoRA datasets and fine-tuning for image generation; character consistency +38 pp</li><li>Automated multi-character LoRA training for a Baidu Wenku feature</li></ul>
+    </div>
+  </div>
+  <div class="ref">[9] Fig. 3, SCUF framework.</div>
+  <aside class="notes">Appendix. Our ICCV 2025 paper on low-light vision: an unsupervised fine-tuning framework with cycle generation, caption consistency and reflectance consistency. And my earlier internship at Baidu, on LoRA data and fine-tuning for image generation.</aside>
+</section>
+
+<!-- 30b APPENDIX GAME -->
+<section class="slide flow" data-act="all" data-plain data-title="Appendix · game agents survey">
+  <div class="kicker rise" style="--i:0">Appendix · TMLR 2026</div>
+  <h1 class="t">A survey of foundation models as game agents</h1>
+  <div class="rise" style="--i:2;display:flex;gap:50px;align-items:center;justify-content:center">
+    <img class="pic" style="--h:660px;max-width:900px" src="assets/game_fig1.jpg" alt="Game survey Fig. 1: research landscape by dataset, model, harness and benchmark">
+    <img class="pic" style="--h:660px;max-width:700px" src="assets/game_fig2.jpg" alt="Game survey Fig. 2: evolution of game-playing AI paradigms">
+  </div>
+  <div class="ref">[6] Fig. 1 (landscape: dataset, model, harness, benchmark, 2013–2026) and Fig. 2 (paradigm shift).</div>
+  <aside class="notes">I am also a co-author of a survey on generalist game agents, published in TMLR. Figure 1 organises the field along time and four pillars: datasets, models, harnesses and benchmarks. Figure 2 shows the shift from symbolic systems and reinforcement learning to foundation models and open-ended intelligence. Games matter here because they give many worlds with different rules, which is the same transfer question as moving between scenes.</aside>
+</section>
+
+<div id="chrome"><div id="act"></div><div id="pg"></div><div id="prog"><i></i></div></div>
+</div></div>
+<div id="ov"><div class="g" id="ovg"></div></div>
+<div id="notes"></div>
+<div id="hint">← → navigate · O overview · N notes · P presenter · F fullscreen</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const stage = $('#stage'), slides = $$('.slide');
+const C = { ink:'#26364D', ink2:'#45566D', mute:'#6B7C90', line:'#D3DEE8', soft:'#E3ECF4', marina:'#356FAE', maui:'#2F778A', sky:'#86B4CE', ochre:'#B9772E', brick:'#B0553F', per:'#6E7F94' };
+const ACTC = { per:C.per, rev:C.maui, inq:C.marina, act:C.ochre, all:C.marina };
+const ACTN = [['per','Perceive'],['rev','Revise'],['inq','Inquire'],['act','Act']];
+const SERIF = '"Source Serif 4", Georgia, serif', SANS = 'Inter, system-ui, sans-serif', MONO = '"JetBrains Mono", Menlo, monospace';
+let cur = 0, frag = 0;
+
+/* scale */
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+const toStage = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+
+/* split headline words */
+$$('h1.t').forEach(h => { let w = 0; const walk = n => { [...n.childNodes].forEach(c => {
+  if (c.nodeType === 3) { const parts = c.textContent.split(/(\s+)/); const frag = document.createDocumentFragment();
+    parts.forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--w', w++); s.textContent = p; frag.appendChild(s); } }); c.replaceWith(frag); }
+  else if (c.nodeType === 1 && c.tagName !== 'BR') { if (c.tagName === 'EM') { c.classList.add('w'); c.style.setProperty('--w', w++); } else walk(c); } }); }; walk(h); });
+
+/* chrome */
+$('#act').innerHTML = ACTN.map(([k,n]) => `<b data-a="${k}" style="--c:${ACTC[k]}">${n}</b>`).join('');
+const maxF = s => Math.max(0, ...$$('[data-f]', s).map(e => +e.dataset.f));
+const HOOK = {};
+
+function enterSlide(s){
+  s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+  $$('.bar>i[data-v]', s).forEach(b => { b.style.width = '0'; setTimeout(() => b.style.width = (b.dataset.v / b.dataset.max * 100) + '%', 150); });
+  $$('.count', s).forEach(c => countUp(c));
+}
+function leaveSlide(s){ const h = HOOK[s.dataset.hook]; if (h && h.leave) h.leave(s); }
+function render(entered, prevIdx){
+  const s = slides[cur];
+  slides.forEach((x, i) => { if (i !== cur) { x.classList.remove('active'); x.classList.toggle('back', i > cur); } });
+  if (entered) { if (prevIdx != null && slides[prevIdx] && prevIdx !== cur) leaveSlide(slides[prevIdx]); s.classList.remove('back'); enterSlide(s); }
+  $$('[data-f]', s).forEach(e => e.classList.toggle('shown', +e.dataset.f <= frag));
+  const h = HOOK[s.dataset.hook]; if (h) { if (entered && h.enter) h.enter(s); if (h.frag) h.frag(s, frag); }
+  const pi = $('#prog i'); pi.style.width = ((cur + 1) / slides.length * 100) + '%'; pi.style.background = ACTC[s.dataset.act];
+  $$('#act b').forEach(b => b.classList.toggle('on', b.dataset.a === s.dataset.act));
+  $('#act').style.visibility = (cur === 0 || s.classList.contains('divider') || s.hasAttribute('data-plain')) ? 'hidden' : 'visible';
+  $('#pg').textContent = cur === 0 ? '' : `${String(cur+1).padStart(2,'0')} / ${slides.length}`;
+  const n = $('aside.notes', s); $('#notes').innerHTML = `<b style="color:#356FAE">${cur+1}. ${s.dataset.title}</b> &nbsp; ${n ? n.innerHTML : ''}`;
+  history.replaceState(null, '', '#' + (cur + 1));
+  $$('#ovg button').forEach((b, i) => b.classList.toggle('cur', i === cur));
+  presenterUpdate();
+}
+function go(i, f = 0){ i = Math.max(0, Math.min(slides.length - 1, i)); const p = cur, ent = i !== cur; cur = i; frag = f; render(ent, p); }
+function next(){ if (frag < maxF(slides[cur])) { frag++; render(false); } else if (cur < slides.length - 1) go(cur + 1, 0); }
+function prev(){ if (frag > 0) { frag--; render(false); } else if (cur > 0) go(cur - 1, maxF(slides[cur - 1])); }
+window.deck = { next, prev, go };
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const inRange = e.target && e.target.type === 'range', k = e.key;
+  if (['ArrowRight','PageDown',' ','Enter'].includes(k) && !(inRange && k === 'ArrowRight')) { e.preventDefault(); next(); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(k) && !(inRange && k === 'ArrowLeft')) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(slides.length - 1);
+  else if (k === 'o' || k === 'O' || k === 'Escape') { if (k === 'Escape' && !$('#ov').classList.contains('on')) return; $('#ov').classList.toggle('on'); }
+  else if (k === 'n' || k === 'N') $('#notes').classList.toggle('on');
+  else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); }
+  else if (k === 'p' || k === 'P') openPresenter();
+});
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && stage.contains(b)) setTimeout(() => b.blur(), 0); });
+
+/* overview */
+const ovg = $('#ovg');
+slides.forEach((s, i) => { const b = document.createElement('button'); b.style.setProperty('--c', ACTC[s.dataset.act]); b.innerHTML = `<em>${String(i+1).padStart(2,'0')}</em>${s.dataset.title}`; b.onclick = () => { $('#ov').classList.remove('on'); go(i); }; ovg.appendChild(b); });
+
+function countUp(el){ const to = +el.dataset.to, dec = +(el.dataset.dec || 0), t0 = performance.now(), D = 420;
+  const fmt = v => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
+  const tick = t => { const p = Math.min(1, (t - t0) / D), e = p < 0 ? 0 : 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(tick); };
+  el.textContent = fmt(0); requestAnimationFrame(tick); }
+function tween(el, to, dec, ms = 800){ const from = parseFloat(el.textContent.replace(/[^\d.\-]/g, '')) || 0, t0 = performance.now(), pre = el.dataset.pre || '';
+  cancelAnimationFrame(el._r); const tk = t => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3), v = from + (to - from) * e; el.textContent = (pre && v >= 0 ? pre : '') + v.toFixed(dec); if (p < 1) el._r = requestAnimationFrame(tk); }; el._r = requestAnimationFrame(tk); }
+
+/* presenter */
+let pw = null, t0 = null;
+function openPresenter(){
+  pw = window.open('', 'epi-presenter', 'width=1100,height=760'); if (!pw) return;
+  pw.document.open();
+  pw.document.write(`<!doctype html><title>Presenter · Epistemic Physical AI</title><style>
+  body{margin:0;background:#F3F7FB;color:#26364D;font:500 20px/1.55 Inter,system-ui,sans-serif;padding:28px 34px}
+  .top{display:flex;gap:24px;align-items:baseline;justify-content:space-between}
+  #pt{font:600 32px/1.2 "Source Serif 4",Georgia,serif}#pn{font:600 16px "JetBrains Mono",monospace;color:#6B7C90}
+  #tm{font:600 44px "JetBrains Mono",monospace;color:#356FAE}#nx{color:#6B7C90;margin:10px 0 18px;font-size:18px}
+  #pnotes{font-size:24px;line-height:1.6;max-width:1000px}button{font:600 18px Inter,sans-serif;padding:12px 20px;border-radius:12px;border:1px solid #D3DEE8;background:#fff;color:#26364D;cursor:pointer;margin-right:8px}
+  </style><div class="top"><div><div id="pn"></div><div id="pt"></div></div><div id="tm">00:00</div></div><div id="nx"></div>
+  <div style="margin-bottom:18px"><button id="bp">◀ Prev</button><button id="bn">Next ▶</button><button id="br">Reset timer</button></div><div id="pnotes"></div>`);
+  pw.document.close();
+  pw.document.getElementById('bp').onclick = () => prev();
+  pw.document.getElementById('bn').onclick = () => next();
+  pw.document.getElementById('br').onclick = () => { t0 = Date.now(); };
+  pw.addEventListener('keydown', e => { if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); next(); } if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); prev(); } });
+  t0 = Date.now(); presenterUpdate();
+}
+setInterval(() => { if (pw && !pw.closed && t0) { const s = Math.floor((Date.now() - t0) / 1000); pw.document.getElementById('tm').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; } }, 1000);
+function presenterUpdate(){
+  if (!pw || pw.closed) return; const s = slides[cur], n = $('aside.notes', s), nx = slides[cur + 1], d = pw.document;
+  d.getElementById('pn').textContent = `Slide ${cur+1} / ${slides.length} · build ${frag} / ${maxF(s)}`;
+  d.getElementById('pt').textContent = s.dataset.title; d.getElementById('nx').textContent = nx ? `Next: ${nx.dataset.title}` : 'End';
+  d.getElementById('pnotes').innerHTML = n ? n.innerHTML.replace(/\[(click|demo[^\]]*)\]/g, '<b style="color:#B9772E">[$1]</b>') : '';
+}
+
+/* ---------- belief field (title, closing, dividers) ---------- */
+function field(cv, o = {}){
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const AX = o.ax ?? 1400, AY = o.ay ?? 540, R = o.r ?? 460, SQ = .82, dense = o.dense ?? 1;
+  let rnd = o.seed ?? 7; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  const COLS = o.cols || [C.maui, C.marina, C.sky, C.ochre];
+  const pts = [];
+  for (let c = 0; c < 13 * dense; c++) { const a = rand() * 6.283, d = 130 + rand() * (R - 140), cx = AX + Math.cos(a) * d, cy = AY + Math.sin(a) * d * SQ, col = COLS[c % COLS.length], n = 6 + Math.floor(rand() * 9);
+    for (let k = 0; k < n; k++) pts.push({ x: cx + (rand() - .5) * 90, y: cy + (rand() - .5) * 70, c: col, k: 0, s: 2.6 + rand() * 3.4, ph: rand() * 6 }); }
+  for (let k = 0; k < 80 * dense; k++) { const a = rand() * 6.283, d = 80 + rand() * R; pts.push({ x: AX + Math.cos(a) * d, y: AY + Math.sin(a) * d * SQ, c: COLS[k % COLS.length], k: 0, s: 1.6 + rand() * 2, ph: rand() * 6 }); }
+  let th = -0.4, tgt = th, last = 0, raf = 0, run = false, manual = 0;
+  const HALF = 0.21, RANGE = R + 60;
+  const ang = p => Math.atan2((p.y - AY) / SQ, p.x - AX);
+  const dA = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+  function pick(){ let best = th, bv = -1; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283 - Math.PI; let v = 0; for (const p of pts) if (Math.abs(dA(ang(p), a)) < HALF) v += (1 - p.k); v *= 1 - 0.35 * Math.min(1, Math.abs(dA(a, th)) / Math.PI); if (v > bv) { bv = v; best = a; } } tgt = th + dA(best, th); }
+  if (o.interactive) {
+    cv.closest('.slide').addEventListener('pointermove', e => { const [x, y] = toStage(cv, e); const a = Math.atan2((y - AY) / SQ, x - AX); tgt = th + dA(a, th); manual = performance.now(); });
+  }
+  function frame(t){
+    if (!run) return; raf = requestAnimationFrame(frame);
+    if (t - manual > 2200 && t - last > 1700) { last = t; pick(); }
+    th += (tgt - th) * (t - manual < 2200 ? 0.09 : 0.035);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1.2; for (let r = 120; r <= R + 40; r += 120) { ctx.strokeStyle = 'rgba(53,111,174,.10)'; ctx.beginPath(); ctx.ellipse(AX, AY, r, r * SQ, 0, 0, 7); ctx.stroke(); }
+    const g = ctx.createRadialGradient(AX, AY, 10, AX, AY, RANGE); g.addColorStop(0, 'rgba(185,119,46,.30)'); g.addColorStop(1, 'rgba(185,119,46,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(AX, AY);
+    for (let i = -10; i <= 10; i++) { const a = th + HALF * i / 10; ctx.lineTo(AX + Math.cos(a) * RANGE, AY + Math.sin(a) * RANGE * SQ); } ctx.closePath(); ctx.fill();
+    const time = t / 1000;
+    for (const p of pts) {
+      const inC = Math.abs(dA(ang(p), th)) < HALF;
+      if (inC) p.k += (1 - p.k) * 0.035; else p.k *= 0.99975;
+      const k = p.k, tw = .5 + .5 * Math.sin(time * 1.3 + p.ph);
+      if (k < .12) { ctx.fillStyle = `rgba(150,168,188,${.38 + .18 * tw})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * .8, 0, 7); ctx.fill(); continue; }
+      if (k < .5) { ctx.strokeStyle = p.c; ctx.globalAlpha = .35 + k * .6; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.s + 6 * (1 - k), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; continue; }
+      ctx.fillStyle = p.c; ctx.globalAlpha = .5 + .5 * k; ctx.beginPath(); ctx.arc(p.x, p.y, p.s + .8, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      if (inC && k < .9) { ctx.strokeStyle = 'rgba(185,119,46,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(AX, AY); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    }
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(AX, AY, 10, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(38,54,77,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(AX, AY, 21 + 6 * Math.sin(time * 2), 0, 7); ctx.stroke();
+  }
+  return { start(){ if (run) return; run = true; last = 0; raf = requestAnimationFrame(frame); }, stop(){ run = false; cancelAnimationFrame(raf); } };
+}
+const H1 = field($('#hero'), { interactive: true }), H2 = field($('#hero2'), { ax: 1520, ay: 560, r: 400, seed: 11, interactive: true });
+HOOK.hero = { enter(){ H1.start(); }, leave(){ H1.stop(); } };
+HOOK.hero2 = { enter(){ H2.start(); }, leave(){ H2.stop(); } };
+const DF = new Map();
+HOOK.field = { enter(s){ const cv = $('canvas', s); if (!DF.has(cv)) DF.set(cv, field(cv, { ax: 1460, ay: 560, r: 400, seed: 3 + DF.size * 5, dense: .8, interactive: true, cols: [ACTC[s.dataset.act], C.sky, ACTC[s.dataset.act], C.ochre] })); DF.get(cv).start(); }, leave(s){ const f = DF.get($('canvas', s)); f && f.stop(); } };
+
+/* ---------- chain ---------- */
+HOOK.chain = { enter(s){ const p = $('#chainDraw', s), hd = $('#chainHead', s), L = 1360, t0 = performance.now();
+  p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  const tk = t => { const q = Math.min(1, Math.max(0, (t - t0 - 150) / 1300)), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; p.style.strokeDashoffset = L * (1 - e); hd.setAttribute('cx', 40 + L * e); if (q < 1 && s.classList.contains('active')) requestAnimationFrame(tk); }; requestAnimationFrame(tk); } };
+$$('.node[data-go]').forEach(n => n.addEventListener('click', () => go(slides.indexOf($('#' + n.dataset.go)))));
+
+/* ---------- palimpsest steps cycle ---------- */
+(() => { let tm = 0, k = 0; const cols = () => $$('#palsteps > div');
+  const set = i => cols().forEach((c, j) => { c.style.transition = '.5s'; c.style.opacity = j === i ? 1 : .35; c.style.transform = j === i ? 'translateY(-6px)' : 'none'; c.querySelector('div:nth-child(2)').style.color = j === i ? 'var(--rev)' : ''; });
+  HOOK.pal = { enter(){ k = 0; set(0); clearInterval(tm); tm = setInterval(() => set(k = (k + 1) % 3), 1800); }, leave(){ clearInterval(tm); cols().forEach(c => { c.style.opacity = 1; }); } }; })();
+
+/* ---------- walkthrough ---------- */
+HOOK.walk = { frag(s, f){ $$('#wsteps .st', s).forEach((st, i) => { st.classList.toggle('on', i === f - 1); st.classList.toggle('done', i < f - 1); }); } };
+(() => { const s = $('[data-hook=walk]'); for (let i = 1; i <= 5; i++) { const m = document.createElement('i'); m.dataset.f = i; m.style.display = 'none'; s.appendChild(m); } })();
+
+/* ---------- replay ---------- */
+(() => {
+  const SQ = [{"p":{"yaw":0,"time":0},"v":"no","c":["seek",{"seconds":53.4}]},{"p":{"yaw":0,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":53.4},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":53.4},"v":"no","c":["seek",{"seconds":272.6}]},{"p":{"yaw":-90,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":272.6},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":272.6},"v":"no","c":["seek",{"seconds":493.8}]},{"p":{"yaw":-180,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":493.8},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":90,"time":493.8},"v":"no","c":["seek",{"seconds":715.0}]},{"p":{"yaw":90,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-180,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":-90,"time":715.0},"v":"no","c":["look",{"direction":"right","degrees":90}]},{"p":{"yaw":0,"time":715.0},"v":"no","c":["seek",{"seconds":936.2}]},{"p":{"yaw":0,"time":936.2},"v":"yes","c":["look",{"direction":"left","degrees":34}]},{"p":{"yaw":-34,"time":936.2},"v":"yes","c":["finish",{}]}];
+  const DUR = 2049.2, N = SQ.length, src = i => `assets/traj/step${String(i).padStart(2, '0')}.jpg`;
+  SQ.forEach((_, k) => { const im = new Image(); im.src = src(k); });
+  const NS = 'http://www.w3.org/2000/svg', S = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+  const ax = $('#rpAxis'), X = t => 20 + 860 * t / DUR;
+  S('text', { x: 20, y: 22, 'font-size': 17, 'font-weight': 600, fill: C.mute, 'font-family': 'JetBrains Mono', 'letter-spacing': 2 }, ax).textContent = 'VIDEO TIME PROBED';
+  S('line', { x1: 20, y1: 66, x2: 880, y2: 66, stroke: C.soft, 'stroke-width': 10, 'stroke-linecap': 'round' }, ax);
+  const pr = S('line', { x1: 20, y1: 66, x2: 20, y2: 66, stroke: C.marina, 'stroke-width': 10, 'stroke-linecap': 'round' }, ax);
+  [0, 500, 1000, 1500, 2000].forEach(t => { S('text', { x: X(t), y: 112, 'text-anchor': t ? (t === 2000 ? 'end' : 'middle') : 'start', 'font-size': 17, 'font-weight': 600, fill: C.mute, 'font-family': 'JetBrains Mono' }, ax).textContent = t + ' s'; });
+  const times = [...new Set(SQ.map(s => s.p.time))];
+  const dots = times.map(t => S('circle', { cx: X(t), cy: 66, r: 9, fill: '#fff', stroke: '#A5B4C4', 'stroke-width': 3.5 }, ax));
+  const dl = $('#rpDial');
+  S('circle', { cx: 80, cy: 80, r: 66, fill: '#fff', stroke: C.line, 'stroke-width': 2 }, dl);
+  [['0°', 80, 30], ['90', 128, 86], ['180', 80, 140], ['−90', 32, 86]].forEach(([t, x, y]) => S('text', { x, y, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: '#A5B4C4', 'font-family': 'JetBrains Mono' }, dl).textContent = t);
+  const wedge = S('path', { fill: 'rgba(53,111,174,.22)', stroke: C.marina, 'stroke-width': 2.5 }, dl);
+  S('circle', { cx: 80, cy: 80, r: 6, fill: C.ink }, dl);
+  const fmt = c => `${c[0]}(${Object.entries(c[1]).map(([k, v]) => `${k}=${typeof v === 'string' ? `"${v}"` : v}`).join(', ')})`;
+  let i = 0, tm = 0, playing = true, front = 'A', shownYaw = 0;
+  function wedgeAt(yaw){ const a = (yaw - 90) * Math.PI / 180, h = 0.42, r = 62; const p1 = [80 + r * Math.cos(a - h), 80 + r * Math.sin(a - h)], p2 = [80 + r * Math.cos(a + h), 80 + r * Math.sin(a + h)]; wedge.setAttribute('d', `M80 80 L${p1[0]} ${p1[1]} A${r} ${r} 0 0 1 ${p2[0]} ${p2[1]} Z`); }
+  function show(k){
+    i = k; const s = SQ[k];
+    const A = $('#rpA'), B = $('#rpB'), on = front === 'A' ? B : A, off = front === 'A' ? A : B;
+    on.src = src(k); on.style.opacity = 1; off.style.opacity = 0; front = front === 'A' ? 'B' : 'A';
+    const b = $('#rpBadge'); b.textContent = `Target visible: ${s.v}`; b.classList.toggle('yes', s.v === 'yes');
+    $('#rpCall').textContent = fmt(s.c); $('#rpStep').textContent = k + 1; $('#rpR').value = k;
+    pr.setAttribute('x2', X(s.p.time));
+    dots.forEach((d, j) => { const t = times[j], seen = SQ.slice(0, k + 1).some(q => q.p.time === t), now = t === s.p.time; d.setAttribute('fill', now ? (s.v === 'yes' ? C.maui : C.marina) : seen ? C.ink : '#fff'); d.setAttribute('stroke', now ? '#fff' : seen ? C.ink : '#A5B4C4'); d.setAttribute('r', now ? 12 : 9); });
+    let d = s.p.yaw - shownYaw; while (d > 180) d -= 360; while (d < -180) d += 360; const from = shownYaw, t0 = performance.now();
+    const tick = t => { const p = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - p, 3); shownYaw = from + d * e; wedgeAt(shownYaw); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  }
+  function play(){ clearInterval(tm); playing = true; $('#rpPlay').textContent = 'Pause'; tm = setInterval(() => { if (i >= N - 1) { clearInterval(tm); playing = false; $('#rpPlay').textContent = 'Replay'; return; } show(i + 1); }, 1500); }
+  function pause(){ clearInterval(tm); playing = false; $('#rpPlay').textContent = 'Play'; }
+  $('#rpPlay').onclick = () => { if (playing) pause(); else { if (i >= N - 1) show(0); play(); } };
+  $('#rpPrev').onclick = () => { pause(); show(Math.max(0, i - 1)); };
+  $('#rpNext').onclick = () => { pause(); show(Math.min(N - 1, i + 1)); };
+  $('#rpR').addEventListener('input', e => { pause(); show(+e.target.value); });
+  HOOK.replay = { enter(){ shownYaw = 0; show(0); setTimeout(play, 900); }, leave: pause };
+})();
+
+/* ---------- video ---------- */
+HOOK.video = { enter(){ const v = $('#dvid'); v.currentTime = 0; v.play().catch(() => {}); }, leave(){ $('#dvid').pause(); } };
+
+/* start */
+const h0 = parseInt(location.hash.slice(1), 10); cur = (h0 >= 1 && h0 <= slides.length) ? h0 - 1 : 0; frag = 0;
+let tx0 = null; addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 50 && !e.target.closest('canvas,.pano,input')) (dx < 0 ? next : prev)(); tx0 = null; });
+addEventListener('hashchange', () => { const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= slides.length && h - 1 !== cur) go(h - 1); });
+render(true, null);
+})();
+</script>
+</body>
+</html>
