@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261216u">
+  <link rel="stylesheet" href="style.css?v=20261221d">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-REX8G8DYST"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -42,8 +42,8 @@
   </script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="ambient-field.js?v=20261118b" defer></script>
-  <script src="script.js?v=20261202e" defer></script>
-  <script src="motion.js?v=20261205a" defer></script>
+  <script src="script.js?v=20261221d" defer></script>
+  <script src="motion.js?v=20261221d" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -113,7 +113,7 @@
         <div class="profile-affiliations" aria-label="Current affiliations">
           <p class="aside-label">Current affiliations</p>
           <div><strong>NYU CREO / AI4CE</strong><span>Visiting Research Intern</span></div>
-          <div><strong>DMCV Lab</strong><span>Graduate Researcher · SJTU–ECNU</span></div>
+          <div><strong>DMCV Lab</strong><span>Graduate Researcher · ECNU</span></div>
         </div>
       </aside>
 
@@ -125,17 +125,31 @@
         </div>
 
         <div class="profile-bio">
-          <p>I am a visiting research intern at the <strong>AI4CE Lab, NYU CREO</strong> working with Prof. Chen Feng, and an M.S. student at <strong>East China Normal University</strong> (<span class="nowrap">SJTU–ECNU</span> DMCV Lab) advised by Prof. Lizhuang Ma and Prof. Xin Tan. Previously, I visited the <strong>Tsinghua Spatial Intelligence Lab</strong> with Prof. Yiming Li and worked on multimodal foundation models at <strong>Meituan LongCat</strong>, <strong>Tencent Youtu</strong>, and <strong>Baidu</strong>.</p>
+          <p>I am a visiting research intern at the <strong>AI4CE Lab, NYU CREO</strong> working with Prof. Chen Feng, and an M.S. student at <strong>East China Normal University</strong> (DMCV Lab) advised by Prof. Lizhuang Ma and Prof. Xin Tan. Previously, I visited the <strong>Tsinghua Spatial Intelligence Lab</strong> with Prof. Yiming Li and worked on multimodal foundation models at <strong>Meituan LongCat</strong>, <strong>Tencent Youtu</strong>, and <strong>Baidu</strong>.</p>
           <p>My research connects spatial evaluation, test-time belief revision, and post-training. <a href="#paper-escher">EscherVerse</a> and <a href="#paper-vsi">VSI-Super-Wild</a> test how models reason about physical dynamics and track world state over long video; <a href="#paper-sesb">Palimpsest</a> lets a spatial memory revise itself; <a href="active-spatial-supersensing/">active spatial supersensing</a> trains agents with multi-scale SFT and RL to decide where to look.</p>
         </div>
 
-        <nav class="hero-cycle" aria-label="Research cycle">
-          <a class="is-cycle-active" href="#focus-observe" data-cycle-link="observe" data-cycle-index="1"><span>01</span><strong>Sense</strong><small>Active spatial perception</small></a>
-          <i aria-hidden="true"></i>
-          <a href="#focus-reason" data-cycle-link="revise" data-cycle-index="2"><span>02</span><strong>Reason</strong><small>Physical dynamics &amp; intent</small></a>
-          <i aria-hidden="true"></i>
-          <a href="#focus-evolve" data-cycle-link="evolve" data-cycle-index="3"><span>03</span><strong>Evolve</strong><small>World memory &amp; policies</small></a>
-        </nav>
+        <div class="hero-stage">
+          <div class="hero-stage-text">
+            <nav class="hero-cycle" aria-label="Research cycle">
+              <a class="is-cycle-active" href="#focus-observe" data-cycle-link="observe" data-cycle-index="1"><span>01</span><strong>Sense</strong><small>Active spatial perception</small></a>
+              <i aria-hidden="true"></i>
+              <a href="#focus-reason" data-cycle-link="revise" data-cycle-index="2"><span>02</span><strong>Reason</strong><small>Physical dynamics &amp; intent</small></a>
+              <i aria-hidden="true"></i>
+              <a href="#focus-evolve" data-cycle-link="evolve" data-cycle-index="3"><span>03</span><strong>Evolve</strong><small>World memory &amp; policies</small></a>
+            </nav>
+            <div class="hero-captions">
+              <p class="is-current" data-cycle-caption="observe"><a href="#paper-vsi">VSI-Super-Wild</a> asks what a model still knows about a place after walking through it once.</p>
+              <p data-cycle-caption="revise"><a href="#paper-escher">EscherVerse</a> asks what happens next in a scene, and what the person intends to do.</p>
+              <p data-cycle-caption="evolve"><a href="#paper-sesb">Palimpsest</a> builds a spatial world from video and revises it as new evidence arrives.</p>
+            </div>
+          </div>
+          <div class="hero-preview" aria-hidden="true">
+            <figure class="is-current" data-cycle-clip="observe" data-src="assets/motion/hero-sense.mp4"><img src="assets/motion/hero-sense.jpg" alt="" width="640" height="360"></figure>
+            <figure data-cycle-clip="revise" data-src="assets/motion/hero-reason.mp4"><img src="assets/motion/hero-reason.jpg" alt="" width="640" height="360"></figure>
+            <figure data-cycle-clip="evolve" data-src="assets/motion/hero-evolve.mp4"><img src="assets/motion/hero-evolve.jpg" alt="" width="640" height="360"></figure>
+          </div>
+        </div>
 
         <div class="availability"><span aria-hidden="true"></span>Applying for Fall 2027 PhD programs · Open to 2027 research internships</div>
       </div>
@@ -180,8 +194,8 @@
       <div class="publication-list featured-publications" data-scroll-focus data-scroll-counter="[data-scroll-current]">
         <article class="publication reveal" id="paper-escher" data-scroll-item data-companion="intent">
           <span class="paper-index" aria-hidden="true">01</span>
-          <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="EscherVerse concept and construction method">
-            <div class="media-stage"><img class="media-primary" src="assets/projects/escher-panel-a.jpg" alt="EscherVerse concept contrasting geometric perception with teleo-spatial intelligence" width="1200" height="676" loading="lazy">
+          <div class="publication-thumb publication-dual" data-figure-loop="assets/motion/escherverse.mp4" data-dual-media tabindex="0" role="group" aria-label="EscherVerse concept and construction method">
+            <div class="media-stage"><img class="media-primary" src="assets/motion/escherverse.jpg" alt="EscherVerse concept contrasting geometric perception with teleo-spatial intelligence" width="1200" height="676" loading="lazy">
             <img class="media-secondary" src="assets/projects/escher-pipeline.webp" alt="EscherVerse data construction, model generation, and human verification pipeline" width="1200" height="676" loading="lazy"></div>
             <button class="media-video" type="button" data-video-open="escherverse-video" aria-label="Play the EscherVerse explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show EscherVerse method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
@@ -197,8 +211,8 @@
 
         <article class="publication reveal" id="paper-vsi" data-scroll-item data-companion="world">
           <span class="paper-index" aria-hidden="true">02</span>
-          <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="VSI-Super-Wild tasks and benchmark construction method">
-            <div class="media-stage"><img class="media-primary" src="assets/projects/vsi-teaser.jpg" alt="VSI-Super-Wild teaser illustrating agent, object, and environment world-state reasoning" width="1200" height="676">
+          <div class="publication-thumb publication-dual" data-figure-loop="assets/motion/vsi-super-wild.mp4" data-dual-media tabindex="0" role="group" aria-label="VSI-Super-Wild tasks and benchmark construction method">
+            <div class="media-stage"><img class="media-primary" loading="lazy" src="assets/motion/vsi-super-wild.jpg" alt="VSI-Super-Wild teaser illustrating agent, object, and environment world-state reasoning" width="1200" height="676">
             <img class="media-secondary" src="assets/projects/vsi-pipeline.webp" alt="VSI-Super-Wild video collection, metadata generation, QA synthesis, and verification pipeline" width="1200" height="676" loading="lazy"></div>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show VSI-Super-Wild method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
           </div>
@@ -213,8 +227,8 @@
 
         <article class="publication reveal" id="paper-asss" data-scroll-item data-companion="observe">
           <span class="paper-index" aria-hidden="true">03</span>
-          <div class="publication-thumb">
-            <img src="assets/projects/asss-overview.jpg" alt="Active Spatial Supersensing: explore a 360-degree video, revisit it with memory for a new target, then evolve a search policy that transfers to a new scene" width="1200" height="600" loading="lazy">
+          <div class="publication-thumb" data-figure-loop="assets/motion/active-supersensing.mp4?v=3">
+            <img src="assets/motion/active-supersensing.jpg?v=3" alt="Active Spatial Supersensing: an agent explores a courtyard, revisits it with memory for a new target, then carries the learned search policy into a new scene" width="1200" height="676" loading="lazy">
           </div>
           <div class="publication-body">
             <p class="venue"><span>Work in progress</span></p>
@@ -227,8 +241,8 @@
 
         <article class="publication reveal" id="paper-sesb" data-scroll-item data-companion="belief">
           <span class="paper-index" aria-hidden="true">04</span>
-          <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="Palimpsest teaser and method">
-            <div class="media-stage"><img class="media-primary" src="assets/projects/palimpsest-teaser.webp" alt="Palimpsest teaser showing how an agent builds, revisits, evolves, and reads a persistent spatial world belief" width="1671" height="978" loading="lazy">
+          <div class="publication-thumb publication-dual" data-figure-loop="assets/motion/palimpsest.mp4" data-dual-media tabindex="0" role="group" aria-label="Palimpsest teaser and method">
+            <div class="media-stage"><img class="media-primary" src="assets/motion/palimpsest.jpg" alt="Palimpsest teaser showing how an agent builds, revisits, evolves, and reads a persistent spatial world belief" width="1200" height="676" loading="lazy">
             <img class="media-secondary" src="assets/projects/palimpsest-method.webp" alt="Palimpsest method for building, evolving, and reading layered spatial beliefs" width="1200" height="676" loading="lazy"></div>
             <button class="media-video" type="button" data-video-open="palimpsest-video" aria-label="Play the Palimpsest explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
             <button class="media-cycle" type="button" data-media-cycle aria-label="Show Palimpsest method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
@@ -244,11 +258,11 @@
 
         <article class="publication reveal" id="paper-doraemon" data-scroll-item data-companion="navigate">
           <span class="paper-index" aria-hidden="true">05</span>
-          <div class="publication-thumb publication-dual" data-dual-media tabindex="0" role="group" aria-label="DORAEMON memory structure and full method architecture">
-            <div class="media-stage"><img class="media-primary" src="assets/projects/doraemon-fig4.jpg" alt="DORAEMON topological map and hierarchical construction" width="1200" height="708" loading="lazy">
-            <img class="media-secondary" src="assets/projects/doraemon-method.webp" alt="DORAEMON dorsal and ventral streams for memory integration, scene assessment, and action selection" width="1200" height="676" loading="lazy"></div>
+          <div class="publication-thumb publication-dual" data-figure-loop="assets/motion/doraemon.mp4" data-dual-media tabindex="0" role="group" aria-label="DORAEMON full method architecture and memory structure">
+            <div class="media-stage"><img class="media-primary" src="assets/motion/doraemon.jpg" alt="DORAEMON dorsal and ventral streams for memory integration, scene assessment, and action selection" width="1200" height="676" loading="lazy">
+            <img class="media-secondary" src="assets/projects/doraemon-fig4.jpg" alt="DORAEMON topological map and hierarchical construction" width="1200" height="708" loading="lazy"></div>
             <button class="media-video" type="button" data-video-open="doraemon-video" aria-label="Play the DORAEMON explainer video"><i data-lucide="play" aria-hidden="true"></i>Video</button>
-            <button class="media-cycle" type="button" data-media-cycle aria-label="Show DORAEMON method figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
+            <button class="media-cycle" type="button" data-media-cycle aria-label="Show DORAEMON memory figure"><span data-media-count>1 / 2</span><i class="cycle-forward" data-lucide="arrow-right"></i><i class="cycle-back" data-lucide="arrow-left"></i></button>
           </div>
           <div class="publication-body">
             <p class="venue"><span>IEEE TMM · Under Review</span></p>
@@ -330,7 +344,7 @@
           <li id="paper-sasgan">
             <span class="pub-venue">Journal of Graphics · 2024</span>
             <div><h3>Diversified Generation of Theatrical Masks Based on SASGAN</h3><p class="authors"><strong>Tianjun Gu</strong>, Suya Xiong, Xiao Lin</p></div>
-            <div class="paper-links"><a href="https://doi.org/10.11996/JG.j.2095-302X.2024010102" target="_blank" rel="noopener">Paper</a></div>
+            <div class="paper-links"><a href="http://www.txxb.com.cn/EN/10.11996/JG.j.2095-302X.2024010102" target="_blank" rel="noopener">Paper</a></div>
           </li>
         </ol>
       </div>
@@ -417,7 +431,7 @@
           <li><time>2025</time><span class="news-category is-publication">Publication</span><p><a href="https://doi.org/10.1007/s44267-025-00099-6" target="_blank" rel="noopener">Efficient Multimodal Large Language Models: A Survey</a> was published in <em>Visual Intelligence</em>.</p></li>
           <li><time>2025</time><span class="news-category is-publication">Publication</span><p><a href="https://openaccess.thecvf.com/content/ICCV2025/html/Wang_From_Enhancement_to_Understanding_Build_a_Generalized_Bridge_for_Low-light_ICCV_2025_paper.html" target="_blank" rel="noopener">From Enhancement to Understanding</a> was accepted to ICCV 2025 as a poster.</p></li>
           <li><time>Sep. 2024</time><span class="news-category is-experience">Experience</span><p>Joined the DMCV Lab as a research master's student, advised by Prof. Xin Tan and Prof. Lizhuang Ma.</p></li>
-          <li><time>2024</time><span class="news-category is-publication">Publication</span><p><a href="https://doi.org/10.11996/JG.j.2095-302X.2024010102" target="_blank" rel="noopener">Diversified Generation of Theatrical Masks Based on SASGAN</a> was published in the <em>Journal of Graphics</em>.</p></li>
+          <li><time>2024</time><span class="news-category is-publication">Publication</span><p><a href="http://www.txxb.com.cn/EN/10.11996/JG.j.2095-302X.2024010102" target="_blank" rel="noopener">Diversified Generation of Theatrical Masks Based on SASGAN</a> was published in the <em>Journal of Graphics</em>.</p></li>
         </ol>
         <button class="news-toggle" type="button" aria-expanded="false" aria-controls="news-list" data-news-toggle>
           <span>Show all updates</span><i data-lucide="chevron-down" aria-hidden="true"></i>
@@ -438,7 +452,7 @@
             <ol class="exp-list">
             <li><time>Jul. 2026 — Present</time><div><h4>Visiting Research Intern <span>· NYU CREO / AI4CE Lab</span></h4><p>Leading <a href="active-spatial-supersensing/"><em>Active Spatial Supersensing</em></a>: search policies that distill fleeting views into transferable spatial knowledge.</p></div></li>
             <li><time>Nov. 2025 — Jun. 2026</time><div><h4>Visiting Research Intern <span>· Tsinghua Spatial Intelligence Lab</span></h4><p>First author of <em>VSI-Super-Wild</em> (ECCV 2026): 442 videos, 284.52 hours, and 6,980 verified QA pairs for long-horizon world-state reasoning.</p></div></li>
-            <li><time>Sep. 2024 — Present</time><div><h4>Graduate Researcher <span>· SJTU–ECNU DMCV Lab</span></h4><p>Built <em>DORAEMON</em> (state-of-the-art zero-shot navigation) and <em>EscherVerse</em> (<em>Nature Communications</em>; 11,328 videos, 27 VLMs evaluated).</p></div></li>
+            <li><time>Sep. 2024 — Present</time><div><h4>Graduate Researcher <span>· DMCV Lab</span></h4><p>Built <em>DORAEMON</em> (state-of-the-art zero-shot navigation) and <em>EscherVerse</em> (<em>Nature Communications</em>; 11,328 videos, 27 VLMs evaluated).</p></div></li>
             </ol>
           </div>
           <div class="exp-column reveal">
@@ -511,6 +525,6 @@
       <source src="doraemon/assets/doraemon-video.mp4" type="video/mp4">
     </video>
   </dialog>
-<script src="no-orphans.js?v=20261205a" defer></script>
+<script src="no-orphans.js?v=20261221d" defer></script>
 </body>
 </html>

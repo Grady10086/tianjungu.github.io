@@ -1,5 +1,5 @@
-/* Motion layer: hero entrance, aurora + spotlight, portrait tilt,
-   cursor glow, magnetic links, heading wipes, research-cycle autoplay. */
+/* Motion layer: hero entrance, quiet aurora, portrait tilt, heading wipes,
+   research-cycle clips, and paper figures that move on hover. */
 (() => {
   const root = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,7 +9,7 @@
 
   root.classList.add("motion-ready");
 
-  /* 1. Name: split into letters that rise in, then carry a slow sheen. */
+  /* 1. Name: split into letters that rise in once. */
   const name = profile?.querySelector("h1");
   if (name && !name.dataset.split) {
     const text = name.textContent.trim();
@@ -38,32 +38,13 @@
       .join(" ");
   }
 
-  /* 3. Hero aurora + pointer spotlight. */
+  /* 3. Hero aurora. */
   if (profile && !profile.querySelector(".hero-aurora")) {
     const aurora = document.createElement("div");
     aurora.className = "hero-aurora";
     aurora.setAttribute("aria-hidden", "true");
-    aurora.innerHTML = "<b></b><b></b><b></b><em></em>";
+    aurora.innerHTML = "<b></b><b></b><b></b>";
     profile.prepend(aurora);
-
-    if (finePointer && !reduced) {
-      let tx = 0.6, ty = 0.3, cx = tx, cy = ty, raf = null;
-      const tick = () => {
-        cx = lerp(cx, tx, 0.08);
-        cy = lerp(cy, ty, 0.08);
-        profile.style.setProperty("--spot-x", `${(cx * 100).toFixed(2)}%`);
-        profile.style.setProperty("--spot-y", `${(cy * 100).toFixed(2)}%`);
-        raf = Math.abs(cx - tx) + Math.abs(cy - ty) > 0.001 ? requestAnimationFrame(tick) : null;
-      };
-      profile.addEventListener("pointermove", (event) => {
-        const rect = profile.getBoundingClientRect();
-        tx = (event.clientX - rect.left) / rect.width;
-        ty = (event.clientY - rect.top) / rect.height;
-        profile.classList.add("is-spotlit");
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-      profile.addEventListener("pointerleave", () => profile.classList.remove("is-spotlit"));
-    }
   }
 
   /* 4. Portrait: 3D tilt with a moving glare. */
@@ -96,55 +77,79 @@
     });
   }
 
-  /* 5. Soft cursor glow across the page. */
-  if (finePointer && !reduced) {
-    const glow = document.createElement("div");
-    glow.className = "cursor-glow";
-    glow.setAttribute("aria-hidden", "true");
-    document.body.appendChild(glow);
-    let gx = innerWidth / 2, gy = innerHeight / 3, x = gx, y = gy, raf = null;
-    const tick = () => {
-      x = lerp(x, gx, 0.14);
-      y = lerp(y, gy, 0.14);
-      glow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      raf = Math.abs(x - gx) + Math.abs(y - gy) > 0.4 ? requestAnimationFrame(tick) : null;
-    };
-    window.addEventListener("pointermove", (event) => {
-      gx = event.clientX;
-      gy = event.clientY;
-      glow.classList.add("is-on");
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => glow.classList.remove("is-on"));
-  }
+  /* 5. Short silent clips, created only when first needed. */
+  const canPlayClips = !reduced && !navigator.connection?.saveData;
+  const clipFor = (host, src) => {
+    let video = host.querySelector("video.clip");
+    if (!video) {
+      video = document.createElement("video");
+      video.className = "clip";
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.tabIndex = -1;
+      video.setAttribute("aria-hidden", "true");
+      video.addEventListener("playing", () => host.classList.add("is-playing"));
+      video.src = src;
+      host.appendChild(video);
+    }
+    return video;
+  };
+  const playClip = (video) => { video.play()?.catch(() => {}); };
 
-  /* 6. Magnetic pull on primary links and buttons. */
-  if (finePointer && !reduced) {
-    document.querySelectorAll(".nav-cv, .theme-toggle, .profile-links a, .paper-links a, .contact a, .news-toggle, .essay-links a, .tool-strip-links a").forEach((el) => {
-      el.classList.add("is-magnetic");
-      el.addEventListener("pointermove", (event) => {
-        const rect = el.getBoundingClientRect();
-        const dx = (event.clientX - rect.left - rect.width / 2) / rect.width;
-        const dy = (event.clientY - rect.top - rect.height / 2) / rect.height;
-        el.style.setProperty("--mag-x", `${(dx * 8).toFixed(2)}px`);
-        el.style.setProperty("--mag-y", `${(dy * 6).toFixed(2)}px`);
-      });
-      el.addEventListener("pointerleave", () => {
-        el.style.setProperty("--mag-x", "0px");
-        el.style.setProperty("--mag-y", "0px");
-      });
+  /* 6. Paper figures move while their row is hovered; on touch screens, while centred. */
+  if (canPlayClips) {
+    document.querySelectorAll("[data-figure-loop]").forEach((thumb) => {
+      const host = thumb.querySelector(".media-stage") || thumb;
+      const row = thumb.closest(".publication") || thumb;
+      let wait = null;
+      const start = () => {
+        clearTimeout(wait);
+        wait = setTimeout(() => playClip(clipFor(host, thumb.dataset.figureLoop)), 140);
+      };
+      const stop = () => {
+        clearTimeout(wait);
+        const video = host.querySelector("video.clip");
+        if (!video) return;
+        host.classList.remove("is-playing");
+        video.pause();
+        wait = setTimeout(() => { video.currentTime = 0; }, 320);
+      };
+      if (finePointer) {
+        row.addEventListener("pointerenter", start);
+        row.addEventListener("pointerleave", stop);
+      } else if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), {
+          rootMargin: "-22% 0px -22%", threshold: 0.6,
+        }).observe(thumb);
+      }
     });
   }
 
   /* 7. Research cycle autoplay while the hero is on screen. */
   const cycleLinks = [...document.querySelectorAll("[data-cycle-link]")];
   const cycleNav = document.querySelector(".hero-cycle");
+  const heroStage = document.querySelector(".hero-stage") || cycleNav;
   if (cycleLinks.length && cycleNav && profile && !reduced) {
-    const period = 3600;
+    const period = 8000; // one full clip per stage
     let heroVisible = true;
     let paused = false;
     let timer = null;
     const activeIndex = () => Math.max(0, cycleLinks.findIndex((link) => link.classList.contains("is-cycle-active")));
+    const syncClip = () => {
+      if (!canPlayClips) return;
+      profile.querySelectorAll("[data-cycle-clip]").forEach((figure) => {
+        if (figure.classList.contains("is-current") && heroVisible) {
+          const video = clipFor(figure, figure.dataset.src);
+          video.currentTime = 0;
+          playClip(video);
+        } else {
+          figure.querySelector("video.clip")?.pause();
+        }
+      });
+    };
+    profile.addEventListener("cyclechange", syncClip);
     const restartBar = () => {
       cycleNav.classList.remove("is-timing");
       void cycleNav.offsetWidth;
@@ -162,17 +167,17 @@
       restartBar();
     };
     cycleNav.style.setProperty("--cycle-period", `${period}ms`);
-    cycleNav.addEventListener("pointerenter", () => { paused = true; cycleNav.classList.remove("is-timing"); });
-    cycleNav.addEventListener("pointerleave", () => { paused = false; schedule(); });
+    heroStage.addEventListener("pointerenter", () => { paused = true; cycleNav.classList.remove("is-timing"); });
+    heroStage.addEventListener("pointerleave", () => { paused = false; syncClip(); schedule(); });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([entry]) => {
         const was = heroVisible;
         heroVisible = entry.intersectionRatio > 0.35;
-        if (heroVisible && !was) schedule();
-        if (!heroVisible) cycleNav.classList.remove("is-timing");
+        if (heroVisible && !was) { syncClip(); schedule(); }
+        if (!heroVisible && was) { cycleNav.classList.remove("is-timing"); syncClip(); }
       }, { threshold: [0, 0.35, 0.6] }).observe(profile);
     }
-    setTimeout(schedule, 1600);
+    setTimeout(() => { syncClip(); schedule(); }, 1600);
   }
 
   /* 8. Scroll-linked depth: hero drifts, publication images parallax. */

@@ -6,9 +6,18 @@
   var CJK = /[　-〿㐀-鿿＀-￯]$/;
 
   function wrapTail(node, start) {
+    // In a flex or grid parent the tail would become its own item and pick up the gap,
+    // so box the whole text first.
+    if (/flex|grid/.test(getComputedStyle(node.parentNode).display)) {
+      var box = document.createElement("span");
+      box.style.cssText = "all: unset";
+      node.parentNode.insertBefore(box, node);
+      box.appendChild(node);
+    }
     var tail = node.splitText(start);
     var span = document.createElement("span");
-    span.style.whiteSpace = "nowrap";
+    // Ignore any "span" rules of the surrounding component.
+    span.style.cssText = "all: unset; white-space: nowrap";
     tail.parentNode.insertBefore(span, tail);
     span.appendChild(tail);
   }

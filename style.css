@@ -979,8 +979,8 @@ body.companion-active .wordmark-mark img {
 
 .news-layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 70px;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 40px;
 }
 
 .section-title h2,
@@ -3632,8 +3632,8 @@ body.companion-active .wordmark-mark img {
 }
 
 /* ---------- Motion layer (2026-12b) ----------
-   Hero entrance, aurora and spotlight, portrait tilt, cursor glow,
-   magnetic links, heading wipes, image reveals, cycle autoplay. */
+   Hero entrance, quiet aurora, portrait tilt, heading wipes,
+   image reveals, cycle autoplay. */
 :root {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --header-bg: rgba(243, 247, 251, 0.74);
@@ -3685,8 +3685,8 @@ main {
   width: 460px;
   height: 460px;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.8;
+  filter: blur(80px);
+  opacity: 0.42;
   animation: aurora-drift 22s ease-in-out infinite alternate;
 }
 
@@ -3716,19 +3716,7 @@ main {
 }
 
 :root[data-theme="dark"] .hero-aurora b {
-  opacity: 0.4;
-}
-
-.hero-aurora em {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(520px circle at var(--spot-x, 60%) var(--spot-y, 30%), color-mix(in srgb, var(--marina) 18%, transparent), transparent 68%);
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-
-.profile.is-spotlit .hero-aurora em {
-  opacity: 1;
+  opacity: 0.24;
 }
 
 @keyframes aurora-drift {
@@ -3737,23 +3725,10 @@ main {
   100% { transform: translate3d(50px, -30px, 0) scale(0.94); }
 }
 
-/* Name: letters and sheen */
+/* Name: letters rise in once */
 .profile h1 .h1-char {
   display: inline-block;
   font-style: normal;
-  color: transparent;
-  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 42%, var(--maui) 50%, var(--marina) 54%, var(--ink) 62%, var(--ink) 100%);
-  background-size: 420% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: name-sheen 7s var(--ease-out) infinite;
-  animation-delay: calc(2.2s + var(--i) * 55ms);
-}
-
-@keyframes name-sheen {
-  0% { background-position: 100% 0; }
-  34%, 100% { background-position: 0% 0; }
 }
 
 .profile-main {
@@ -3786,33 +3761,6 @@ main {
 
 .profile-photo.is-tilting .photo-glare {
   opacity: 1;
-}
-
-/* Cursor glow */
-.cursor-glow {
-  position: fixed;
-  z-index: 0;
-  top: 0;
-  left: 0;
-  width: 620px;
-  height: 620px;
-  margin: -310px 0 0 -310px;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--maui) 13%, transparent), transparent 62%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 500ms ease;
-  will-change: transform;
-}
-
-.cursor-glow.is-on {
-  opacity: 1;
-}
-
-/* Magnetic links */
-.is-magnetic {
-  translate: var(--mag-x, 0px) var(--mag-y, 0px);
-  transition: translate 260ms var(--ease-out), color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
 /* Research cycle: timer bar under the active stage */
@@ -4032,7 +3980,6 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora b,
-  .profile h1 .h1-char,
   .availability span {
     animation: none;
   }
@@ -4699,3 +4646,124 @@ main {
     grid-template-columns: 104px clamp(200px, 22vw, 260px) minmax(0, 1fr) auto;
   }
 }
+
+/* ---------- Research motion (2026-12-21) ---------- */
+.clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.is-playing > .clip { opacity: 1; }
+
+/* Paper figures: the still and its moving version must line up exactly */
+.media-stage > .clip { z-index: 1; }
+.publication-dual.is-secondary .clip { opacity: 0; }
+.publication [data-figure-loop] img,
+.publication:hover [data-figure-loop] img,
+.publication.is-scroll-active [data-figure-loop] img { transform: none; }
+
+/* Hero: three stages on the left, the matching clip on the right */
+.hero-stage {
+  display: grid;
+  margin-top: 28px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 32px;
+}
+
+.hero-stage .hero-cycle { margin-top: 0; }
+
+.hero-captions {
+  display: grid;
+  margin-top: 14px;
+}
+
+.hero-captions p {
+  max-width: 54ch;
+  margin: 0;
+  grid-area: 1 / 1;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 360ms ease, visibility 0s 360ms;
+}
+
+.hero-captions p.is-current {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms ease 120ms, visibility 0s;
+}
+
+.hero-captions a {
+  color: var(--marina);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-captions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.hero-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--surface);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--soft-line), 0 18px 36px -24px var(--shadow);
+}
+
+.hero-preview figure {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+
+.hero-preview figure.is-current { opacity: 1; }
+
+.hero-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .hero-captions,
+  .motion-ready .hero-preview {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 700ms var(--ease-out) 1300ms, transform 800ms var(--ease-out) 1300ms;
+  }
+
+  .motion-in .hero-captions,
+  .motion-in .hero-preview {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .hero-preview { width: 100%; max-width: 460px; }
+}
+
+/* The caption says what each stage means, so the stage labels stay on one line */
+.hero-stage .hero-cycle a small { display: none; }
+.hero-stage .hero-cycle a { min-height: 40px; }
+.hero-stage .hero-cycle a::after { bottom: 4px; }
+.focus-intro h2 { text-wrap: balance; }
+.focus-statement { text-wrap: pretty; }

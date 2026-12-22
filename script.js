@@ -57,6 +57,13 @@ const setCycleState = (activeLink) => {
   cycleLines.forEach((line, index) => line.classList.toggle("is-cycle-complete", index < activeIndex - 1));
   profile.dataset.cycleActive = activeLink.dataset.cycleLink;
   profile.style.setProperty("--cycle-progress", String(activeIndex / cycleLinks.length));
+  const stage = activeLink.dataset.cycleLink;
+  if (profile.dataset.cycleStage === stage) return;
+  profile.dataset.cycleStage = stage;
+  profile.querySelectorAll("[data-cycle-caption], [data-cycle-clip]").forEach((item) => {
+    item.classList.toggle("is-current", (item.dataset.cycleCaption || item.dataset.cycleClip) === stage);
+  });
+  profile.dispatchEvent(new CustomEvent("cyclechange"));
 };
 
 cycleLinks.forEach((link) => {
