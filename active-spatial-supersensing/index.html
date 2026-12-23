@@ -102,6 +102,11 @@ nav.top a.l:hover{color:var(--amber)}
 .lk.soon{opacity:.55;cursor:default}
 .lk.soon:hover{background:transparent;color:var(--hero-fg);border-color:rgba(243,241,250,.35)}
 .lk small{font-size:.72rem;opacity:.8}
+@media(max-width:480px){
+  .hero .cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .lk{justify-content:center;padding-inline:.3rem;gap:.3rem}
+  .hero .lk.soon{flex-wrap:wrap}
+}
 .hint{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:1.4rem;font:600 .74rem var(--f-mono);color:rgba(243,241,250,.55);letter-spacing:.1em;text-transform:uppercase}
 .hud-hero{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));font:600 .76rem var(--f-mono);color:rgba(243,241,250,.7);display:grid;gap:.2rem}
 .hud-hero b{color:#ffb547;font-weight:600}
@@ -329,6 +334,7 @@ footer .wrap{display:flex;gap:1rem;align-items:flex-start}
     <p class="aff">New York University</p>
     <div class="cta">
       <a class="lk main" href="#try">Try the search</a>
+      <a class="lk" href="../talks/active-spatial-supersensing/">Slides</a>
       <a class="lk" href="#replay">Agent replay</a>
       <a class="lk" href="#bibtex">BibTeX</a>
       <span class="lk soon" aria-disabled="true">Paper <small>soon</small></span>

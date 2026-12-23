@@ -4636,12 +4636,18 @@ main {
 
 .nowrap { white-space: nowrap; }
 
-/* Talks strip sits directly above the Prismatica strip: one shared rule between them */
+/* Keep a single divider and align subsequent talks under the first thumbnail. */
+#talks .tool-strip-thumb img {
+  object-position: 50% 22%;
+}
 .section-writing .talk-strip + .tool-strip {
   margin-top: 0;
   border-top: 0;
 }
 @media (min-width: 861px) {
+  .talk-strip + .talk-strip .tool-strip-thumb {
+    grid-column: 2;
+  }
   .section-writing .tool-strip {
     grid-template-columns: 104px clamp(200px, 22vw, 260px) minmax(0, 1fr) auto;
   }
