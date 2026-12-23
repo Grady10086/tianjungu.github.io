@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F3F7FB">
-  <meta name="description" content="Tianjun Gu builds multimodal foundation models and embodied agents that actively gather visual evidence, revise persistent world beliefs, and learn transferable policies for the physical world.">
+  <meta name="description" content="Tianjun Gu studies how embodied agents gather visual evidence, revise their understanding of the world, and use past experience to guide new searches.">
   <meta property="og:title" content="Tianjun Gu | Academic Homepage">
-  <meta property="og:description" content="Tianjun Gu builds multimodal foundation models and embodied agents that actively gather visual evidence, revise persistent world beliefs, and learn transferable policies for the physical world.">
+  <meta property="og:description" content="Tianjun Gu studies how embodied agents gather visual evidence, revise their understanding of the world, and use past experience to guide new searches.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://grady10086.github.io/tianjungu.github.io/">
   <meta property="og:image" content="https://grady10086.github.io/tianjungu.github.io/assets/social-preview.jpg">
@@ -15,7 +15,7 @@
   <meta property="og:image:alt" content="Tianjun Gu — research on embodied and multimodal intelligence">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Tianjun Gu | Academic Homepage">
-  <meta name="twitter:description" content="Tianjun Gu builds multimodal foundation models and embodied agents that actively gather visual evidence, revise persistent world beliefs, and learn transferable policies for the physical world.">
+  <meta name="twitter:description" content="Tianjun Gu studies how embodied agents gather visual evidence, revise their understanding of the world, and use past experience to guide new searches.">
   <meta name="twitter:image" content="https://grady10086.github.io/tianjungu.github.io/assets/social-preview.jpg">
   <link rel="canonical" href="https://grady10086.github.io/tianjungu.github.io/">
   <title>Tianjun Gu | Academic Homepage</title>
@@ -121,12 +121,12 @@
         <div class="profile-main">
           <p class="eyebrow">Physical AI · Multimodal Foundation Models</p>
           <h1>Tianjun Gu</h1>
-          <p class="profile-lead">I post-train multimodal foundation models and build embodied agents that actively gather visual evidence, revise persistent world beliefs, and learn transferable policies for the physical world.</p>
+          <p class="profile-lead">I post-train multimodal foundation models and build embodied agents. I study how they gather visual evidence, revise their beliefs, and decide what to observe next.</p>
         </div>
 
         <div class="profile-bio">
           <p>I am a visiting research intern at the <strong>AI4CE Lab, NYU CREO</strong> working with Prof. Chen Feng, and an M.S. student at <strong>East China Normal University</strong> (DMCV Lab) advised by Prof. Lizhuang Ma and Prof. Xin Tan. Previously, I visited the <strong>Tsinghua Spatial Intelligence Lab</strong> with Prof. Yiming Li and worked on multimodal foundation models at <strong>Meituan LongCat</strong>, <strong>Tencent Youtu</strong>, and <strong>Baidu</strong>.</p>
-          <p>My research connects spatial evaluation, test-time belief revision, and post-training. <a href="#paper-escher">EscherVerse</a> and <a href="#paper-vsi">VSI-Super-Wild</a> test how models reason about physical dynamics and track world state over long video; <a href="#paper-sesb">Palimpsest</a> lets a spatial memory revise itself; <a href="active-spatial-supersensing/">active spatial supersensing</a> trains agents with multi-scale SFT and RL to decide where to look.</p>
+          <p>My research connects spatial evaluation, test-time belief revision, and post-training. <a href="#paper-escher">EscherVerse</a> and <a href="#paper-vsi">VSI-Super-Wild</a> test how models reason about physical dynamics and track changes in long videos. <a href="#paper-sesb">Palimpsest</a> studies how new evidence can correct spatial memory. In <a href="active-spatial-supersensing/">Active Spatial Supersensing</a>, I ask how spatial understanding can guide the search for evidence in the first place.</p>
         </div>
 
         <div class="hero-stage">
@@ -160,12 +160,12 @@
         <p class="section-index">Research interests</p>
         <p class="focus-mode" aria-hidden="true"><span>Research progression</span><strong data-focus-mode>Sense</strong></p>
         <h2 id="focus-title">How can an agent learn a world it cannot fully observe?</h2>
-        <p class="focus-statement">Three connected steps: actively acquire the spatial evidence a task needs, reason about the physical dynamics and human intent behind what is seen, and evolve persistent world representations and search policies as new experience arrives.</p>
+        <p class="focus-statement">I study how agents choose what to observe, infer physical dynamics and human intent from partial views, and revise their understanding as new evidence arrives.</p>
       </div>
       <div class="focus-grid" data-scroll-focus>
         <article id="focus-observe" data-scroll-item data-companion="observe" data-focus-label="Sense">
           <span>01</span>
-          <div><h3><small>Ephemeral views</small><i aria-hidden="true">&rarr;</i> Spatial supersensing through active perception</h3><p>Instead of passively watching a stream, an agent should decide where and when to look, and distill fleeting observations into persistent spatial knowledge and search policies that transfer to new scenes.</p><div class="focus-evidence"><span>Representative work</span><a href="#paper-asss">Active Spatial Supersensing</a><a href="#paper-vsi">VSI-Super-Wild</a></div></div>
+          <div><h3><small>Ephemeral views</small><i aria-hidden="true">&rarr;</i> Spatial supersensing through active perception</h3><p>Several explanations can fit the same view. Can an agent use its understanding of the scene to choose an observation that distinguishes between them?</p><div class="focus-evidence"><span>Representative work</span><a href="#paper-asss">Active Spatial Supersensing</a><a href="#paper-vsi">VSI-Super-Wild</a></div></div>
         </article>
         <article id="focus-reason" data-scroll-item data-companion="remember" data-focus-label="Reason">
           <span>02</span>
@@ -173,7 +173,7 @@
         </article>
         <article id="focus-evolve" data-scroll-item data-companion="evolve" data-focus-label="Evolve">
           <span>03</span>
-          <div><h3><small>New evidence</small><i aria-hidden="true">&rarr;</i> Evolving world representations &amp; policies</h3><p>New evidence should update only the entities, relations, and events it bears on—preserving provenance, separating real world change from earlier error, and distilling exploration into transferable policies.</p><div class="focus-evidence"><span>Representative work</span><a href="#paper-sesb">Palimpsest</a><a href="#paper-asss">Active Spatial Supersensing</a></div></div>
+          <div><h3><small>New evidence</small><i aria-hidden="true">&rarr;</i> Evolving world representations &amp; policies</h3><p>A new observation may reveal that the world changed or that an earlier belief was wrong. I study how agents revise those beliefs and whether a search strategy learned in one scene can help in another.</p><div class="focus-evidence"><span>Representative work</span><a href="#paper-sesb">Palimpsest</a><a href="#paper-asss">Active Spatial Supersensing</a></div></div>
         </article>
       </div>
     </section>
@@ -228,13 +228,13 @@
         <article class="publication reveal" id="paper-asss" data-scroll-item data-companion="observe">
           <span class="paper-index" aria-hidden="true">03</span>
           <div class="publication-thumb" data-figure-loop="assets/motion/active-supersensing.mp4?v=3">
-            <img src="assets/motion/active-supersensing.jpg?v=3" alt="Active Spatial Supersensing: an agent explores a courtyard, revisits it with memory for a new target, then carries the learned search policy into a new scene" width="1200" height="676" loading="lazy">
+            <img src="assets/motion/active-supersensing.jpg?v=3" alt="Experimental design for Active Spatial Supersensing. An agent searches a courtyard, reuses its observations for a new target, then tests a written policy in a different scene." width="1200" height="676" loading="lazy">
           </div>
           <div class="publication-body">
             <p class="venue"><span>Work in progress</span></p>
-            <h3>Active Spatial Supersensing: Distilling Ephemeral Views into Transferable Search Policies</h3>
+            <h3>Active Spatial Supersensing</h3>
             <p class="authors"><strong>Tianjun Gu</strong>, Juexiao Zhang, Chen Feng</p>
-            <p class="summary"><strong>What it contributes.</strong> An agent searches a recorded 360° world by turning, seeking and zooming, keeps what it saw as compact memory, and distills that experience into a search policy that carries to new scenes.</p>
+            <p class="summary"><strong>What it contributes.</strong> Bench336 tests active search for 336 targets in 105 real 360° videos. After video fine-tuning, Qwen3-VL-8B’s search score without memory tools rose from 0 to 18.75 out of 100. Whether policies written from prior searches improve performance in new scenes remains open.</p>
             <div class="paper-links"><a href="active-spatial-supersensing/">Project</a><a href="talks/active-spatial-supersensing/">Slides</a></div>
           </div>
         </article>
@@ -390,7 +390,7 @@
           </a>
           <div class="tool-strip-body">
             <h3>Active Spatial Supersensing</h3>
-            <p>How do models learn to search real 360° videos, and can one search help them find a different target?</p>
+            <p>Can past observations help an agent find a new target in the same video? Can a written strategy help when the scene changes?</p>
           </div>
           <div class="tool-strip-links">
             <a href="talks/active-spatial-supersensing/" aria-label="Open slides for Active Spatial Supersensing">Open slides <i data-lucide="arrow-right" aria-hidden="true"></i></a>
@@ -463,7 +463,7 @@
           <div class="exp-column reveal">
             <h3>Research</h3>
             <ol class="exp-list">
-            <li><time>Jul. 2026 — Present</time><div><h4>Visiting Research Intern <span>· NYU CREO / AI4CE Lab</span></h4><p>Leading <a href="active-spatial-supersensing/"><em>Active Spatial Supersensing</em></a>: search policies that distill fleeting views into transferable spatial knowledge.</p></div></li>
+            <li><time>Jul. 2026 — Present</time><div><h4>Visiting Research Intern <span>· NYU CREO / AI4CE Lab</span></h4><p>Leading <a href="active-spatial-supersensing/"><em>Active Spatial Supersensing</em></a>, a project on training agents to search 360° videos and testing whether their search strategies transfer across scenes.</p></div></li>
             <li><time>Nov. 2025 — Jun. 2026</time><div><h4>Visiting Research Intern <span>· Tsinghua Spatial Intelligence Lab</span></h4><p>First author of <em>VSI-Super-Wild</em> (ECCV 2026): 442 videos, 284.52 hours, and 6,980 verified QA pairs for long-horizon world-state reasoning.</p></div></li>
             <li><time>Sep. 2024 — Present</time><div><h4>Graduate Researcher <span>· DMCV Lab</span></h4><p>Built <em>DORAEMON</em> (state-of-the-art zero-shot navigation) and <em>EscherVerse</em> (<em>Nature Communications</em>; 11,328 videos, 27 VLMs evaluated).</p></div></li>
             </ol>
